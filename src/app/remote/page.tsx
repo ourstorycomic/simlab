@@ -20,9 +20,9 @@ import {
   localRemoteTransport,
   remoteSyncService,
   type RemoteActionPayload,
-  type RemoteMotionPayload,
 } from "@/lib/remoteSyncService";
-import { phoneMotionFresh, PHONE_SIGNAL_TIMEOUT } from "@/lib/phoneControl";
+import { PHONE_SIGNAL_TIMEOUT } from "@/lib/phoneControl";
+import { phoneControllerPacket, phoneHttpDue, phoneNetworkReady, PHONE_SEND_INTERVAL, PHONE_UI_INTERVAL } from "@/lib/phoneController";
 import {
   Smartphone,
   RotateCcw,
@@ -66,8 +66,9 @@ function RemoteController() {
   const [armed, setArmed] = useState(false),
     [touch, setTouch] = useState({ x: 0, y: 0 });
   const [manualRoll, setManualRoll] = useState(0),
-    [clock, setClock] = useState(Date.now());
-  const [networkLatency, setNetworkLatency] = useState<number | null>(null);
+    [, setClock] = useState(Date.now());
+  const network = useRef({ latency: null as number | null, at: 0 });
+  const lastHttp = useRef(-Infinity);
   const httpBusy = useRef(false);
   const [feedback, setFeedback] = useState({
     cameraTracked: false,
@@ -77,9 +78,11 @@ function RemoteController() {
     chemicalFormula: "",
     liquidColor: "#1686b5",
     controlHint: "",
+    inputMode: "phone",
+    pourStage: "calibrate",
     at: 0,
   });
-  const sensors = useDeviceSensors();
+  const sensors = useDeviceSensors(PHONE_UI_INTERVAL);
   const sender = useRef<ReturnType<
     typeof remoteSyncService.connectFromPhone
   > | null>(null);
@@ -89,40 +92,17 @@ function RemoteController() {
   const joining = useRef(false),
     attempted = useRef(false),
     lastAction = useRef(0);
-  const packetRef = useRef<RemoteMotionPayload>({ pitch: 0, roll: 0 });
-  const sensorFresh =
-    mode === "sensor" &&
-    sensors.calibrated &&
-    phoneMotionFresh(sensors.lastUpdated, clock);
-  const networkReady =
-    !httpOnly ||
-    (networkLatency !== null && networkLatency <= PHONE_SIGNAL_TIMEOUT);
-  const ready =
-    (trackingMode === "camera" ||
-      mode === "touch" ||
-      (sensorFresh &&
-        (trackingMode !== "inertial" ||
-          (sensors.linearMotionAvailable &&
-            phoneMotionFresh(sensors.motionUpdatedAt || 0, clock))))) &&
-    networkReady;
-  const roll = mode === "touch" ? manualRoll : sensorFresh ? sensors.roll : 0;
-  const pitch = sensorFresh ? sensors.pitch : 0;
-  const feedbackFresh = clock - feedback.at < 1500;
-  packetRef.current = {
-    trackingMode,
-    trackingEpoch,
-    orientationTracked: sensorFresh,
-    positionX: sensors.positionX,
-    positionY: sensors.positionY,
-    pitch,
-    roll,
-    yaw: 0,
-    touchX: touch.x,
-    touchY: touch.y,
-    pourArmed: armed && ready,
-    calibrated: ready,
-    isShaking: sensorFresh && sensors.isShaking,
-  };
+  // `clock` schedules stale-signal checks. Its previous tick must not be used as
+  // "now": a new sensor sample can be newer than that tick and falsely disarm the phone.
+  const now = Date.now();
+  const networkLatency = network.current.latency;
+  const networkReady = phoneNetworkReady(networkLatency, network.current.at, now);
+  const feedbackFresh = now - feedback.at < 1500;
+  const controls = useRef({ mode, trackingMode, trackingEpoch, touch, manualRoll, armed });
+  controls.current = { mode, trackingMode, trackingEpoch, touch, manualRoll, armed };
+  const preview = phoneControllerPacket({ ...controls.current, sensor: sensors, networkReady, now });
+  const ready = preview.calibrated;
+  const { roll, pitch } = preview;
 
   const receive = useCallback((action: RemoteActionPayload) => {
     if (action.origin !== "laptop" || action.timestamp <= lastAction.current)
@@ -137,6 +117,8 @@ function RemoteController() {
         chemicalFormula: action.chemicalFormula || "",
         liquidColor: action.liquidColor || "#1686b5",
         controlHint: action.controlHint || "",
+        inputMode: action.inputMode || "phone",
+        pourStage: action.pourStage || "calibrate",
         at: Date.now(),
       });
     } else if (action.type === "clean" || action.type === "select_chemical")
@@ -175,6 +157,8 @@ function RemoteController() {
           );
         session.current = nextSession;
         sequence.current = 0;
+        network.current = { latency: null, at: 0 };
+        lastHttp.current = -Infinity;
         // Laptop and phone clocks can differ; deduplicate within the laptop's timeline.
         lastAction.current = 0;
         sender.current?.disconnect();
@@ -218,36 +202,27 @@ function RemoteController() {
     }
   }, [initialRoom, connect]);
   useEffect(() => {
-    const timer = setInterval(() => setClock(Date.now()), 150);
+    const timer = setInterval(() => setClock(Date.now()), 100);
     return () => clearInterval(timer);
   }, []);
 
   const sendSnapshot = useCallback(
-    (stop = false, http = true) => {
+    (stop = false, forceHttp = false) => {
       if (!room) return;
-      const sensor = deviceSensors.getData();
-      const sensorAlive =
-        trackingMode === "camera" ||
-        mode !== "sensor" ||
-        phoneMotionFresh(sensor.lastUpdated, Date.now());
+      const now = Date.now();
+      const live = phoneControllerPacket({ ...controls.current, sensor: deviceSensors.getData(),
+        networkReady: phoneNetworkReady(network.current.latency, network.current.at, now), now });
       const packet = {
-        ...packetRef.current,
-        pourArmed:
-          !stop &&
-          !document.hidden &&
-          sensorAlive &&
-          packetRef.current.pourArmed,
-        calibrated:
-          !stop &&
-          !document.hidden &&
-          sensorAlive &&
-          packetRef.current.calibrated,
+        ...live,
+        pourArmed: !stop && !document.hidden && live.pourArmed,
+        calibrated: !document.hidden && live.calibrated,
         sessionId: session.current,
         sequence: ++sequence.current,
         sentAt: Date.now(),
       };
       sender.current?.sendMotion(packet);
-      if (http && (!httpBusy.current || stop)) {
+      if ((forceHttp || stop || phoneHttpDue(now, lastHttp.current, Boolean(sender.current))) && (!httpBusy.current || stop)) {
+        lastHttp.current = now;
         if (!stop) httpBusy.current = true;
         const started = performance.now();
         const controller = new AbortController();
@@ -265,14 +240,14 @@ function RemoteController() {
             const data = await response.json();
             const elapsed = performance.now() - started;
             if (!response.ok || elapsed > PHONE_SIGNAL_TIMEOUT) {
-              setNetworkLatency(Infinity);
+              network.current = { latency: Infinity, at: Date.now() };
               return;
             }
-            setNetworkLatency(elapsed);
+            network.current = { latency: elapsed, at: Date.now() };
             for (const action of data.actions || []) receive(action);
           })
           .catch(() => {
-            setNetworkLatency(Infinity);
+            network.current = { latency: Infinity, at: Date.now() };
           })
           .finally(() => {
             if (budget) clearTimeout(budget);
@@ -280,12 +255,11 @@ function RemoteController() {
           });
       }
     },
-    [room, mode, trackingMode, receive],
+    [room, receive],
   );
   useEffect(() => {
     if (!room) return;
-    let frame = 0;
-    const timer = setInterval(() => sendSnapshot(false, ++frame % 2 === 0), 80);
+    const timer = setInterval(() => sendSnapshot(), PHONE_SEND_INTERVAL);
     const stop = () => {
       setArmed(false);
       sendSnapshot(true);
@@ -308,7 +282,7 @@ function RemoteController() {
   }, [room, sendSnapshot]);
   // The release packet must bypass periodic throttling.
   useEffect(() => {
-    sendSnapshot(!armed);
+    sendSnapshot(!armed, true);
   }, [armed, sendSnapshot]);
   useEffect(() => {
     if (!ready || !feedbackFresh) setArmed(false);
@@ -337,11 +311,13 @@ function RemoteController() {
       body: JSON.stringify({ roomId: room, action: next }),
     });
   };
-  const activate = async () => {
+  const activate = async (positionMode: "touch" | "inertial" | "camera" = "touch") => {
     setArmed(false);
     setError("");
     if (await sensors.requestPermission()) {
       sensors.calibrateZero();
+      setTrackingMode(positionMode);
+      setTrackingEpoch(sessionId());
       setMode("sensor");
     } else setError(deviceSensors.getData().permissionError);
   };
@@ -364,7 +340,7 @@ function RemoteController() {
   };
 
   return (
-    <main className="remote-page">
+    <main className="remote-page" data-controller-active={Boolean(room && mode !== "setup")}>
       <WorkspaceGuide
         guide={
           !room
@@ -457,14 +433,14 @@ function RemoteController() {
                   ? "Đang kiểm tra độ trễ kết nối…"
                   : "Đường truyền chậm · đã khóa rót. Dùng kết nối Wi‑Fi hoặc HTTPS ổn định."
                 : feedbackFresh
-                  ? "Máy tính đang nhận điều khiển"
+                  ? feedback.inputMode === "desktop" ? "Máy tính đang dùng chuột & bàn phím" : "Đã nối với bàn thực hành"
                   : "Đang chờ phản hồi từ máy tính…"}
             </small>
           </div>
           {mode === "setup" ? (
             <section className="remote-setup">
               <p className="remote-eyebrow">01 / CHỌN CÁCH ĐIỀU KHIỂN</p>
-              <h1>Thử chuyển động trước.</h1>
+              <h1>Chọn cách điều khiển lọ.</h1>
               <p>
                 Giữ điện thoại theo chiều dọc, hơi ngả về phía bạn. Bấm bật cảm
                 biến rồi giữ yên để lấy mốc 0°.
@@ -472,12 +448,12 @@ function RemoteController() {
               <button
                 className="remote-primary"
                 onClick={() => {
-                  setTrackingMode("inertial");
                   void activate();
                 }}
               >
-                <Smartphone size={17} /> Dùng cảm biến điện thoại
+                <Smartphone size={17} /> Nghiêng điện thoại + chọn vị trí trên màn hình
               </button>
+              <small>Góc lọ theo góc điện thoại. Bảng chạm đặt vị trí lọ, không cần webcam.</small>
               <button
                 className="remote-primary"
                 onClick={() => {
@@ -488,7 +464,7 @@ function RemoteController() {
                   setMode("touch");
                 }}
               >
-                Theo dõi điện thoại bằng webcam
+                Nâng & di chuyển điện thoại bằng webcam
               </button>
               <button
                 onClick={() => {
@@ -505,9 +481,22 @@ function RemoteController() {
                 mở bằng địa chỉ HTTP trong Wi-Fi, hãy dùng bảng chạm hoặc bản
                 web HTTPS.
               </p>
+              <button onClick={() => void activate("inertial")}>
+                Thử nâng bằng cảm biến gia tốc (có thể trôi vị trí)
+              </button>
             </section>
           ) : (
             <>
+              <div className="remote-mode-bar">
+                <span>{trackingMode === "camera" ? "Webcam theo dõi vị trí" : trackingMode === "inertial" ? "Gia tốc + góc điện thoại" : mode === "sensor" ? "Góc điện thoại + bảng vị trí" : "Bảng chạm"}</span>
+                <button onClick={() => { setArmed(false); setMode("setup"); }}>Đổi cách điều khiển</button>
+              </div>
+              {feedbackFresh && feedback.inputMode === "desktop" && (
+                <div className="remote-warning" role="status">
+                  Chuột đang giữ quyền điều khiển trên máy tính.
+                  <button onClick={() => action({ type: "take_control" })}>Điều khiển bằng điện thoại</button>
+                </div>
+              )}
               {trackingMode === "camera" && (
                 <section className="remote-marker-panel">
                   <h1>Nâng điện thoại · bình nâng theo</h1>
@@ -532,7 +521,7 @@ function RemoteController() {
                   >
                     Đặt lại vị trí chuẩn
                   </button>
-                  <button onClick={() => void activate()}>
+                  <button onClick={() => void activate("camera")}>
                     Bật thêm cảm biến góc (HTTPS)
                   </button>
                   <small>
@@ -645,6 +634,7 @@ function RemoteController() {
                     <button
                       onClick={() => {
                         setMode("touch");
+                        setTrackingMode("touch");
                         setArmed(false);
                       }}
                     >
@@ -654,7 +644,7 @@ function RemoteController() {
                   </p>
                 )}
               </section>
-              <section className="remote-position">
+              {trackingMode !== "camera" && <section className="remote-position">
                 <div className="remote-section-title">
                   <h2>02 / Đưa lọ đến cốc</h2>
                   <button
@@ -667,8 +657,7 @@ function RemoteController() {
                   </button>
                 </div>
                 <p>
-                  Kéo chấm để di chuyển lọ. Góc nghiêng chỉ xoay lọ, không tự
-                  kéo lọ về cốc.
+                  {trackingMode === "inertial" ? "Bảng chạm đặt mốc vị trí; chuyển động nâng điện thoại cộng thêm vào mốc này." : "Kéo chấm để nâng và dịch lọ. Hoặc đặt lọ vào vị trí rót bằng nút bên dưới."}
                 </p>
                 <div
                   className="remote-touchpad"
@@ -678,6 +667,7 @@ function RemoteController() {
                     movePad(event);
                   }}
                   onPointerMove={movePad}
+                  onPointerUp={(event) => { if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId); }}
                   onPointerCancel={() => setArmed(false)}
                 >
                   <span className="remote-pad-label">Nâng lên ↑</span>
@@ -733,7 +723,7 @@ function RemoteController() {
                     }
                   />
                 </label>
-              </section>
+              </section>}
               <section className="remote-pour">
                 <h2>03 / Giữ nút, nghiêng về phía cốc</h2>
                 <p>
@@ -741,11 +731,13 @@ function RemoteController() {
                   trên cốc, giữ nút bên dưới rồi nghiêng sang phải khoảng
                   30–65°. Thả nút để dừng ngay.
                 </p>
+                <div className="remote-pour-dock">
                 <button
                   className={`remote-hold ${armed ? "is-armed" : ""}`}
                   disabled={
                     !ready ||
                     !feedbackFresh ||
+                    feedback.inputMode === "desktop" ||
                     (trackingMode === "camera" && !feedback.cameraTracked)
                   }
                   onPointerDown={(event) => {
@@ -784,6 +776,7 @@ function RemoteController() {
                       ? feedback.controlHint
                       : "Chưa có phản hồi mới · rót đã khóa"}
                 </p>
+                </div>
                 <div className="remote-readings">
                   <div>
                     <span>Lọ trên máy tính</span>

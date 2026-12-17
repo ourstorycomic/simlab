@@ -51,19 +51,16 @@ export default function DeviceMotionControlBar({
       <ol className="device-steps">
         <li>Quét QR hoặc nhập mã 6 số trên điện thoại.</li>
         <li>
-          Chọn theo dõi bằng webcam để nâng và di chuyển bình thật; hoặc dùng
-          cảm biến trên HTTPS.
+          Trên điện thoại, chọn cảm biến góc + bảng vị trí (HTTPS), hoặc bảng chạm nếu đang dùng HTTP.
         </li>
         <li>
           {subject === "chemistry"
-            ? "Nâng và di chuyển điện thoại trước webcam để đưa lọ lên cốc. Giữ nút cho phép rót rồi nghiêng; thả để dừng."
+            ? "Bấm Đưa lọ tới vị trí rót, nghiêng điện thoại về cốc rồi giữ Cho phép rót. Muốn nâng bình theo vị trí điện thoại, chọn chế độ webcam và hướng màn hình có dấu về camera."
             : "Chuyển động nghiêng được gửi đến bàn đang mở. Bật quyền điều khiển trong bảng thiết lập của bài nếu có."}
         </li>
       </ol>
       <p className="device-note">
-        Nghiêng trái và lắc ngang không tự rót. Camera theo dõi dấu trên màn
-        hình điện thoại. Chế độ chỉ cảm biến ước lượng vị trí ngắn hạn; có nút
-        cân bằng lại.
+        Đã ghép nối chưa có nghĩa cảm biến đã bật. Kiểm tra góc hiển thị trên điện thoại trước khi rót. Tắt camera nhận diện tay vẫn dùng được chuột, bàn phím và cảm biến góc điện thoại.
       </p>
       <RemotePairingModal
         isOpen={pairing}

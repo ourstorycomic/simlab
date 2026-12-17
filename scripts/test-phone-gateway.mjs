@@ -25,6 +25,9 @@ try {
   assert.equal((await post({ action: "join", roomId: "999999" })).status, 403);
   assert.equal(forwarded, before, "unrelated application data was forwarded");
   assert.equal((await post({ action: "join", roomId: "123456" })).status, 200);
+  const controlAction = action => fetch(base + "/api/remote/sync", { method: "POST", headers: { cookie, "Content-Type": "application/json" }, body: JSON.stringify({roomId:"123456",action}) });
+  assert.equal((await controlAction({type:"take_control",origin:"phone",timestamp:Date.now()})).status,200);
+  assert.equal((await controlAction({type:"take_control",origin:"laptop",timestamp:Date.now()})).status,403);
   const csrf = await fetch(base + "/api/remote/sync", { method: "POST", headers: { cookie, origin: "https://unrelated.example" }, body: '{}' });
   assert.equal(csrf.status, 403);
   console.log("PASS phone test gateway: private entry, secure cookie, single room, room creation blocked, classroom/API/files blocked, cross-origin writes blocked");

@@ -64,6 +64,7 @@ import {
   type PourMotion,
 } from "@/lib/vesselMotion";
 import Lab3DFullHandModel from "./Lab3DFullHandModel";
+import { simulatorRestHandPoints } from "@/lib/simulatorHand";
 import Lab3DAITeacher from "./Lab3DAITeacher";
 import Lab3DAITutorVoice from "./Lab3DAITutorVoice";
 import Lab3DReactionEffects from "./Lab3DReactionEffects";
@@ -328,6 +329,7 @@ function InteractiveVessel({
   isHovered,
   isCabinetModalOpen = false,
   isPhoneActive = false,
+  dragMode = "move",
   onSelect,
   onDesktopStart,
   onDesktopPose,
@@ -339,6 +341,7 @@ function InteractiveVessel({
   isHovered: boolean;
   isCabinetModalOpen?: boolean;
   isPhoneActive?: boolean;
+  dragMode?: "move" | "lift" | "tilt";
   onSelect: () => void;
   onDesktopStart: (id: string) => boolean;
   onDesktopPose: (id: string, pose: DesktopPose) => void;
@@ -435,7 +438,7 @@ function InteractiveVessel({
           const plane = new THREE.Plane(new THREE.Vector3(0,1,0),-item.position[1]);
           const point = event.ray.intersectPlane(plane,new THREE.Vector3()) || new THREE.Vector3(...item.position);
           const distance = camera.position.distanceTo(event.point);
-          drag.current={id:event.pointerId,x:event.clientX,y:event.clientY,pose:{position:[...item.position],tilt:item.tiltAngle,pitch:item.pitchAngle||0},plane,offset:new THREE.Vector3(...item.position).sub(point),mode:event.shiftKey?"lift":event.altKey?"tilt":"move",scale:2*distance*Math.tan(48*Math.PI/360)/Math.max(1,size.height)};
+          drag.current={id:event.pointerId,x:event.clientX,y:event.clientY,pose:{position:[...item.position],tilt:item.tiltAngle,pitch:item.pitchAngle||0},plane,offset:new THREE.Vector3(...item.position).sub(point),mode:event.shiftKey?"lift":event.altKey?"tilt":dragMode,scale:2*distance*Math.tan(48*Math.PI/360)/Math.max(1,size.height)};
           (event.target as Element & {setPointerCapture:(id:number)=>void}).setPointerCapture(event.pointerId);
         }}
         onPointerMove={(event: ThreeEvent<PointerEvent>) => {
@@ -566,7 +569,7 @@ function InteractiveVessel({
             </mesh>
           )}
 
-          {item.heldBy === "phone" && (
+          {(item.heldBy === "phone" || item.heldBy === "user") && (
             <group position={[0, gripY, 0]}>
               <Lab3DHoldingHand showSleeve={false} scale={1} />
             </group>
@@ -579,6 +582,7 @@ function InteractiveVessel({
 
 // ─── 2. Main 3D Canvas Content Orchestrator ───
 interface SceneContentProps {
+  dragMode: "move" | "lift" | "tilt";
   desktopMode: boolean;
   desktopDragging: boolean;
   onDesktopStart: (id: string) => boolean;
@@ -637,6 +641,7 @@ interface SceneContentProps {
 }
 
 function SceneContent({
+  dragMode,
   desktopMode,
   desktopDragging,
   onDesktopStart,
@@ -689,6 +694,7 @@ function SceneContent({
   const pinkyWasActiveRef = useRef<boolean>(false);
   const lastShakeTimeRef = useRef<number>(0);
   const phoneFeedbackRef = useRef(0);
+  const lastItemsPublish = useRef(0);
 
   const cameraSettings = useMemo(
     () => chemistryCameraPreset(cameraPreset, size.width / size.height),
@@ -787,7 +793,10 @@ function SceneContent({
           if (pourState.active !== pose.pouring)
             setPourState({ ...pourState, active: pose.pouring });
         }
-        setItems([...itemsRef.current]);
+        if (performance.now() - lastItemsPublish.current >= 50) {
+          lastItemsPublish.current = performance.now();
+          setItems([...itemsRef.current]);
+        }
       }
       return;
     }
@@ -920,12 +929,16 @@ function SceneContent({
       stateChanged = true;
     };
     let controlHint =
-      sensorData.trackingMode === "camera" && !opticalPose
+      desktopMode ? "Bàn thực hành đang dùng chuột & bàn phím · bấm Điều khiển bằng điện thoại trên điện thoại để nhận quyền"
+      : !phoneMotionFresh(sensorData.lastUpdated, Date.now()) ? "Chưa có tín hiệu chuyển động mới · kiểm tra điện thoại đang mở bộ điều khiển"
+      : !sensorData.calibrated ? "Đã ghép nối · chọn cách điều khiển và bật cảm biến trên điện thoại"
+      : sensorData.trackingMode === "camera" && !opticalPose
         ? "Chưa thấy dấu trên điện thoại · bật webcam và hướng màn hình về camera"
         : "Chạm và kéo để đưa lọ lên phía trên cốc";
+    let pourStage = desktopMode ? "desktop" : !isPhoneActive ? "calibrate" : "tracking";
     if (bottle && beaker) {
       if (
-        !desktopMode && bottle.heldBy !== "user" && isPhoneActive &&
+        isPhoneActive &&
         (sensorData.trackingMode !== "camera" || opticalPose)
       ) {
         bottle.heldBy = "phone";
@@ -969,6 +982,7 @@ function SceneContent({
           targetFill: beaker.fillLevel,
         });
         controlHint = gate.hint;
+        pourStage = gate.stage;
         if (gate.active)
           transferControlled(bottle, beaker, gate.intensity, gate.mouth);
         stateChanged = true;
@@ -1000,6 +1014,8 @@ function SceneContent({
           liquidColor: bottle.liquidColor,
           controlHint,
           cameraTracked: Boolean(opticalPose),
+          inputMode: desktopMode ? "desktop" : "phone",
+          pourStage,
         });
       }
     }
@@ -1069,7 +1085,8 @@ function SceneContent({
       setHoveredItemId(closestHoverItem);
     }
 
-    if (stateChanged) {
+    if (stateChanged && performance.now() - lastItemsPublish.current >= 50) {
+      lastItemsPublish.current = performance.now();
       setItems([...currentList]);
     }
   });
@@ -1112,6 +1129,7 @@ function SceneContent({
           isHovered={hoveredItemId === it.id}
           isCabinetModalOpen={isCabinetModalOpen}
           isPhoneActive={it.heldBy === "phone"}
+          dragMode={dragMode}
           onSelect={() => setSelectedItemId(it.id)}
           onDesktopStart={onDesktopStart}
           onDesktopPose={onDesktopPose}
@@ -1131,7 +1149,7 @@ function SceneContent({
 
       {/* Bàn tay 3D được hiển thị toàn cục ở page.tsx trên layer z-[60] (ở phía trước thanh Tab) */}
       <React.Suspense fallback={null}>
-        <TrackedWorkbenchHands hand={handStateRef} />
+        <TrackedWorkbenchHands hand={handStateRef} items={itemsRef} />
       </React.Suspense>
 
       {/* Nhân vật Cô Giáo AI Đồng Hành 3D (Đứng bên phải bàn thí nghiệm Y = -0.48 trên sàn, đối diện học sinh) */}
@@ -1169,23 +1187,16 @@ function SceneContent({
 
 function TrackedWorkbenchHands({
   hand,
+  items,
 }: {
   hand: MutableRefObject<HandState>;
+  items: MutableRefObject<InteractiveWorkbenchItem[]>;
 }) {
-  const [visible, setVisible] = useState(false);
-  const visibleRef = useRef(false);
-  useFrame(() => {
-    const state = hand.current;
-    const next = Boolean(
-      state.detected || state.leftHand?.detected || state.rightHand?.detected,
-    );
-    // Keep the model allocated after first use; its own frame handler hides it on tracking loss.
-    if (next && !visibleRef.current) {
-      visibleRef.current = true;
-      setVisible(true);
-    }
-  });
-  return visible ? <Lab3DFullHandModel handStateRef={hand} workbench /> : null;
+  const idlePose = useMemo(simulatorRestHandPoints, []);
+  const fallbackPose = useCallback(() =>
+    items.current.some(item => item.heldBy === "phone" || item.heldBy === "user") ? null : idlePose,
+  [items, idlePose]);
+  return <Lab3DFullHandModel handStateRef={hand} workbench fallbackPose={fallbackPose} />;
 }
 
 // ─── Bảng cử chỉ tay (hiển thị trong hướng dẫn) ───
@@ -1196,21 +1207,20 @@ const GESTURE_GUIDE: { icon: string; name: string; action: string }[] = [
     action: "Di chuyển con trỏ, trỏ vào nút / hóa chất để chọn",
   },
   {
-    icon: "🤏",
-    name: "Chụm ngón cái + trỏ",
-    action:
-      "Chụm gần dụng cụ để cầm. Trỏ ngón trỏ và giữ 1 giây để chọn nút được hỗ trợ.",
+    icon: "✌️",
+    name: "Hai ngón hình chữ V",
+    action: "Cuộn danh sách hóa chất; đưa tay lên hoặc xuống trong khung camera.",
   },
   { icon: "🤙", name: "Chỉ giơ ngón út", action: "Mở / đóng tủ hóa chất" },
   {
-    icon: "✊",
-    name: "Nắm tay và nghiêng lọ",
-    action: "Nắm gần lọ để cầm, xòe để đặt lại; nghiêng gần cốc và giữ để rót.",
+    icon: "📱",
+    name: "Cầm và nghiêng dụng cụ",
+    action: "Dùng điện thoại đã ghép hoặc chuột & bàn phím. Ký hiệu tay không cầm hay rót dụng cụ.",
   },
   {
-    icon: "🖐️",
-    name: "Xòe tay ở mép trên / dưới",
-    action: "Cuộn danh sách hóa chất lên / xuống",
+    icon: "⌨️",
+    name: "Tay mô phỏng khi tắt webcam",
+    action: "Tay 3D vẫn hiện. Kéo chuột hoặc dùng phím mũi tên để di chuyển bình, Page Up để nâng, Q/E để nghiêng.",
   },
   {
     icon: "🤟",
@@ -1270,6 +1280,7 @@ export default function Lab3DScene({
   const [show3DTeacher, setShow3DTeacher] = useState(false);
   const [isFixedCamera, setIsFixedCamera] = useState(false);
   const [desktopMode, setDesktopMode] = useState(true);
+  const [dragMode,setDragMode] = useState<"move"|"lift"|"tilt">("move");
   const [desktopDragging, setDesktopDragging] = useState(false);
   const viewportRef = useRef<HTMLDivElement>(null);
   const [inspectorOpen, setInspectorOpen] = useState(false);
@@ -1368,7 +1379,7 @@ export default function Lab3DScene({
   const [selectedItemId, setSelectedItemId] =
     useState<string>("bottle-reagent");
 
-  const { lastUpdated: phoneLastUpdated } = useDeviceSensors();
+  const { lastUpdated: phoneLastUpdated } = useDeviceSensors(150);
   const isPhoneConnected = Boolean(
     phoneLastUpdated && Date.now() - phoneLastUpdated < 4000,
   );
@@ -1983,6 +1994,10 @@ export default function Lab3DScene({
     const obstacles = itemsRef.current.filter((entry) => entry.id !== item.id).map((entry) => ({position:entry.position,height:getVesselMouthHeight(entry.type)}));
     const pose = stepDesktopPose({position:item.position,tilt:item.tiltAngle,pitch:item.pitchAngle||0},action,getVesselMouthHeight(item.type),obstacles,fine);
     handleDesktopPose(item.id,pose);
+    if (action === "place") {
+      itemsRef.current = itemsRef.current.map(entry => entry.id === item.id ? { ...entry, heldBy: null } : entry);
+      setItems([...itemsRef.current]);
+    }
   }, [selectedItemId,handleDesktopPose,isCabinetModalOpen,showReactionDetail]);
   const takeDesktopControl = useCallback(() => {
     setDesktopMode(true);
@@ -2135,6 +2150,7 @@ export default function Lab3DScene({
               <React.Suspense fallback={null}>
                 <SceneContent
                   desktopMode={desktopMode}
+                  dragMode={dragMode}
                   desktopDragging={desktopDragging}
                   onDesktopStart={handleDesktopStart}
                   onDesktopPose={handleDesktopPose}
@@ -2220,7 +2236,7 @@ export default function Lab3DScene({
                 : "Kéo để nhìn quanh · Cuộn để thu phóng · Nhấp thiết bị để tìm hiểu"}
           </div>
         </div>
-        <DesktopVesselControls selectedId={selectedItemId} onSelect={setSelectedItemId} onCommand={(action)=>desktopStep(action)} disabled={!!pourState} phoneMode={!desktopMode} onDesktop={takeDesktopControl} onPhone={()=>window.dispatchEvent(new CustomEvent("open-remote-pairing"))} position={selectedVessel.position} tilt={selectedVessel.tiltAngle}/>
+        <DesktopVesselControls selectedId={selectedItemId} onSelect={setSelectedItemId} onCommand={(action)=>desktopStep(action)} disabled={!!automaticPourRef.current} phoneMode={!desktopMode} onDesktop={takeDesktopControl} onPhone={()=>window.dispatchEvent(new CustomEvent("open-remote-pairing"))} position={selectedVessel.position} tilt={selectedVessel.tiltAngle} dragMode={dragMode} onDragMode={setDragMode}/>
         <div className="studio-transport">
           <button
             className="studio-primary"

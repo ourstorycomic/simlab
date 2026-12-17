@@ -86,14 +86,16 @@ export function phoneBottlePose(motion: PhoneMotion, rest: Position3) {
   return {
     position: [
       rest[0] +
+        clamp(motion.touchX || 0, -1, 1) * 0.72 +
         (motion.trackingMode === "inertial"
           ? clamp(motion.positionX || 0, -0.4, 0.4)
-          : clamp(motion.touchX || 0, -1, 1) * 0.72),
+          : 0),
       rest[1] +
         0.04 +
+        clamp(motion.touchY || 0, 0, 1) * 0.42 +
         (motion.trackingMode === "inertial"
           ? clamp(motion.positionY || 0, -0.2, 0.55)
-          : clamp(motion.touchY || 0, 0, 1) * 0.42),
+          : 0),
       rest[2],
     ] as Position3,
     tilt: -MathUtils.degToRad(roll),
@@ -143,35 +145,38 @@ export function controlledPourGate(input: {
     Math.hypot(mouth[0] - input.receiver[0], mouth[2] - input.receiver[2]) <
     0.068;
   const angle = Math.abs(input.tilt);
-  const active =
-    input.armed &&
-    input.fresh &&
-    input.calibrated &&
-    !input.shaking &&
-    directed &&
-    aligned &&
-    mouth[1] > rimY + 0.025 &&
-    angle > MathUtils.degToRad(28) &&
-    Math.abs(input.pitch) < MathUtils.degToRad(28) &&
-    input.sourceFill > 0.001 &&
-    input.targetFill < 0.9;
+  const stage = !input.fresh ? "offline"
+    : !input.calibrated ? "calibrate"
+    : input.sourceFill <= 0.001 ? "empty"
+    : input.targetFill >= 0.9 ? "full"
+    : input.shaking ? "shaking"
+    : mouth[1] <= rimY + 0.025 ? "raise"
+    : Math.abs(input.pitch) >= MathUtils.degToRad(28) ? "pitch"
+    : !directed || angle <= MathUtils.degToRad(28) ? "tilt"
+    : !aligned ? "align"
+    : !input.armed ? "ready" : "pouring";
+  const hints = {
+    offline: "Mất tín hiệu · đã dừng rót",
+    calibrate: "Chưa có tư thế chuẩn · bật cảm biến và cân bằng 0° hoặc chọn bảng chạm",
+    empty: "Lọ đã hết · chọn hóa chất để nạp lại",
+    full: "Cốc đã đầy · làm sạch bàn trước lượt tiếp theo",
+    shaking: "Đang lắc · giữ điện thoại ổn định để tiếp tục",
+    raise: "Nâng lọ cao hơn miệng cốc · dùng nút Đưa lọ tới vị trí rót nếu cần",
+    pitch: "Giảm độ ngả trước/sau xuống dưới 28°",
+    tilt: "Nghiêng điện thoại về phía cốc khoảng 30–65°",
+    align: "Dịch lọ để miệng lọ nằm trên cốc",
+    ready: "Đã đúng vị trí và góc · giữ nút Cho phép rót",
+    pouring: "Đang rót · thả nút để dừng",
+  };
+  const active = stage === "pouring";
   return {
     active,
+    stage,
     mouth,
     intensity: active
       ? clamp((angle - MathUtils.degToRad(25)) / MathUtils.degToRad(40), 0, 1)
       : 0,
-    hint: !input.fresh
-      ? "Mất tín hiệu · đã dừng rót"
-      : !input.armed
-        ? "Giữ nút Cho phép rót trên điện thoại"
-        : input.shaking
-          ? "Đang lắc · tạm ngừng rót"
-          : !aligned || mouth[1] <= rimY + 0.025
-            ? "Đưa miệng lọ lên phía trên cốc"
-            : !directed || angle <= MathUtils.degToRad(28)
-              ? "Nghiêng lọ về phía cốc để rót"
-              : "Đang rót · thả nút để dừng",
+    hint: hints[stage],
   };
 }
 

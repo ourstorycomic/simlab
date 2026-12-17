@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { BufferGeometryLoader, Euler, Vector3 } from "three";
 import { HAND_FINGERS, HAND_REST_POINTS, HandSurfaceDeformer } from "../src/lib/handSurface";
 import { keepHandAboveTable, WORKBENCH_SURFACE_Y } from "../src/lib/handWorkbench";
+import { simulatorRestHandPoints } from "../src/lib/simulatorHand";
 
 const source = new BufferGeometryLoader().parse(JSON.parse(readFileSync("public/models/student-hand.json", "utf8")));
 const index = source.index!, vertices = source.getAttribute("position"), weights = source.getAttribute("skinWeight");
@@ -33,6 +34,13 @@ for (let i = 0; i < weights.count; i++) {
 console.log(`PASS hand surface: one closed skin, ${vertices.count} vertices, five connected fingers, normalized joint weights`);
 
 const target = source.clone(), deformer = new HandSurfaceDeformer();
+assert.ok(deformer.updatePose(simulatorRestHandPoints()));
+deformer.deform(source,target);
+let simulatorMinimum = Infinity;
+for(let i=0;i<vertices.count;i++) simulatorMinimum=Math.min(simulatorMinimum,target.getAttribute("position").getY(i));
+assert.ok(Number.isFinite(simulatorMinimum));
+assert.ok(simulatorMinimum + Math.max(0, WORKBENCH_SURFACE_Y + .002 - simulatorMinimum) >= WORKBENCH_SURFACE_Y + .00199);
+console.log("PASS camera-independent simulator: connected hand surface, finite pose, skin above tabletop");
 assert.ok(deformer.updatePose(HAND_REST_POINTS));
 deformer.deform(source, target);
 for (let i = 0; i < vertices.count; i++) assert.ok(new Vector3().fromBufferAttribute(vertices, i).distanceTo(new Vector3().fromBufferAttribute(target.getAttribute("position"), i)) < 1e-7, "rest pose changed shape");

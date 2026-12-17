@@ -1,5 +1,7 @@
 "use client";
-import { useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
+import Image from "next/image";
+import { videoPoster } from "@/lib/videoPosters";
 import {
   experimentVideos,
   experimentVideoTitle,
@@ -28,6 +30,10 @@ const emptyReaction: ReactionResult = {
   observations: [],
   heatChange: "none",
 };
+function VideoThumbnail({url}:{url:string}) {
+  const poster=videoPoster(url);
+  return <span className="video-thumbnail">{poster ? <Image unoptimized src={poster.src} width={480} height={270} alt="" loading="lazy"/> : <span>Ảnh xem trước chưa có</span>}<span className="video-thumbnail-play" aria-hidden="true">▶</span>{poster&&<small>{Math.floor(poster.duration/60)}:{String(Math.floor(poster.duration%60)).padStart(2,"0")}</small>}</span>;
+}
 export function ExperimentVideoLibrary() {
   const [open, setOpen] = useState(false),
     [query, setQuery] = useState(""),
@@ -94,9 +100,7 @@ export function ExperimentVideoLibrary() {
                       setSelected(video);
                     }}
                   >
-                    <span className="video-library-play" aria-hidden="true">
-                      &#9654;
-                    </span>
+                    <VideoThumbnail url={video.url}/>
                     <span>
                       <strong>{experimentVideoTitle(video)}</strong>
                       <small>
@@ -140,11 +144,11 @@ export function ReactionVideoResources({reaction,compact=false}:{reaction:Reacti
     {reaction.realVideo ? <div className="reaction-video-primary">
       <span>{reaction.realVideo.match === "different-conditions" ? "Cùng cặp chất · điều kiện video khác" : "Video cùng cặp chất"}</span>
       {!compact && <><strong>{reaction.realVideo.title}</strong><p>{reaction.realVideo.description}</p></>}
-      <button className="ui-button ui-button-primary" data-hand-action onClick={()=>setSelected(reaction.realVideo!)}>▶ Xem video {compact ? "đối chiếu" : "của phản ứng này"}</button>
+      <button className="video-resource-card" data-hand-action onClick={()=>setSelected(reaction.realVideo!)}><VideoThumbnail url={reaction.realVideo.url}/><span><strong>{reaction.realVideo.title}</strong><small>Xem video đối chiếu phản ứng</small></span></button>
     </div> : <p className="reaction-video-missing">Chưa có video đúng cặp chất này. Các video bên dưới minh họa hiện tượng liên quan, có chất hoặc điều kiện khác.</p>}
     {related.length>0 && <details open={!compact} className="reaction-related-videos">
       <summary>Video tham khảo cùng hiện tượng</summary>
-      <div>{related.map((video)=><button key={video.url} data-hand-action onClick={()=>setSelected(video)}><span aria-hidden="true">▶</span><span><strong>{video.title}</strong><small>Tham khảo · khác cặp chất hoặc điều kiện</small></span></button>)}</div>
+      <div>{related.map((video)=><button key={video.url} className="video-resource-card" data-hand-action onClick={()=>setSelected(video)}><VideoThumbnail url={video.url}/><span><strong>{video.title}</strong><small>Tham khảo · khác cặp chất hoặc điều kiện</small></span></button>)}</div>
     </details>}
     {!compact && <ExperimentVideoLibrary/>}
     {selected && <RealReactionVideoModal isOpen onClose={()=>setSelected(null)} video={selected} reaction={selected.match === "related" ? emptyReaction : reaction}/>}

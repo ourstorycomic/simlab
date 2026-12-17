@@ -1508,3 +1508,7 @@ body {
     flex: none;
   }
 }
+.reaction-observation-status { display: flex; align-items: flex-start; gap: 12px; width: min(100%,580px); margin-inline: auto; padding: 13px 16px; color: #355747; background: #f7faf7; border: 1px solid #dbe5dd; border-left: 3px solid #567e63; border-radius: 4px; font-size: 13px; line-height: 1.7; }
+.reaction-observation-status strong { font-size: 12px; font-weight: 600; }
+.reaction-observation-status p { margin-top: 2px; }
+.reaction-observation-dot { width: 7px; height: 7px; margin-top: 7px; background: #4c795d; border-radius: 50%; flex-shrink: 0; }

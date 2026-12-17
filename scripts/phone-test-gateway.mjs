@@ -53,7 +53,7 @@ export function createPhoneGateway({ target = "http://127.0.0.1:3000", room, sec
         body = JSON.parse(Buffer.concat(chunks).toString());
       } catch { return reject(400, "Invalid body"); }
       if (body.roomId !== room || decodedPath.endsWith("/room") && body.action !== "join") return reject(403, "Only the paired room is available");
-      if (body.action && decodedPath.endsWith("/sync") && (body.action.origin !== "phone" || !["clean", "select_chemical", "shake"].includes(body.action.type))) return reject(403, "Only phone actions are available");
+      if (body.action && decodedPath.endsWith("/sync") && (body.action.origin !== "phone" || !["clean", "select_chemical", "shake", "take_control"].includes(body.action.type))) return reject(403, "Only phone actions are available");
     } else if (api) {
       if (url.searchParams.get("roomId") !== room) return reject(403, "Only the paired room is available");
     }

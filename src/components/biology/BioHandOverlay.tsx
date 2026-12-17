@@ -62,6 +62,14 @@ export default function BioHandOverlay({
   };
   const internalHandStateRef = useRef<HandState>(createHandState());
   const handStateRef = externalHandStateRef || internalHandStateRef;
+  const cameraTab = useRef(currentTab);
+  useEffect(() => {
+    if(cameraTab.current===currentTab)return;
+    cameraTab.current=currentTab;
+    setInternalEnabled(false);onEnabledChange?.(false);
+    Object.assign(handStateRef.current,createHandState());
+    window.dispatchEvent(new CustomEvent("lab-stop-camera"));
+  },[currentTab,onEnabledChange,handStateRef]);
   const cursorRef = useRef<HTMLDivElement>(null);
   const isDraggingRef = useRef(false);
   const lastPosRef = useRef({ x: 0, y: 0 });

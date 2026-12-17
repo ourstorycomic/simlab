@@ -14,6 +14,7 @@ import { normalizeChemicalFormula } from "@/components/ChemicalSelector";
 import { playLabSound } from "./ChemistryRealisticModels";
 import "./ChemicalRegister.css";
 import { listNavigationIndex } from "@/lib/desktopLabControls";
+import { HandDwell, HAND_DWELL_MS } from "@/lib/handDwell";
 
 export type ChemCabinetCategory =
   | "all"
@@ -132,10 +133,8 @@ export default function Lab3DChemicalCabinetModal({
     let frame = 0,
       lastFrame = performance.now(),
       lastRead = 0;
-    let target: HTMLElement | null = null,
-      since = 0,
-      latched: HTMLElement | null = null,
-      mustReleasePinky = true;
+    let mustReleasePinky = true;
+    const dwell = new HandDwell<HTMLElement>();
     const closeLatch = new SignLatch();
     const update = () => {
       const now = performance.now(),
@@ -171,28 +170,19 @@ export default function Lab3DChemicalCabinetModal({
             ?.closest<HTMLElement>("[data-hand-target]") || null;
         const next =
           element && dialog.current?.contains(element) ? element : null;
-        if (next !== target) {
-          target = next;
-          since = now;
-          if (latched !== next) latched = null;
-        }
-        if (target) {
-          pointedId = target.dataset.handTarget || "";
-          fraction = latched === target ? 1 : Math.min(1, (now - since) / 1000);
+        const selection = dwell.update(next,now);
+        if (next) {
+          pointedId = next.dataset.handTarget || "";
+          fraction = selection.progress;
           message =
             fraction < 1
-              ? "Giữ ngón trỏ trên mục để xác nhận"
+              ? `Đang trỏ: ${next.getAttribute("aria-label") || next.innerText.trim()} · Giữ thêm ${((1-fraction)*HAND_DWELL_MS/1000).toFixed(1)} giây`
               : "Đã chọn · đưa ngón trỏ sang mục khác";
-          if (fraction >= 1 && latched !== target) {
-            latched = target;
-            target.click();
-          }
+          if (selection.confirmed) next.click();
         }
       } else {
         if (cursor.current) cursor.current.style.display = "none";
-        target = null;
-        latched = null;
-        since = now;
+        dwell.reset();
         if (sign === "victory" && list.current) {
           const hand = [state.rightHand, state.leftHand, state].find(
             (hand) => hand?.detected && labSign(hand) === "victory",
@@ -306,7 +296,7 @@ export default function Lab3DChemicalCabinetModal({
           ))}
         </nav>
         <div className="cabinet-register-status" role="status">
-          {status}
+          <div><span>{status}</span>{pointed && <div className="cabinet-confirm-progress" role="progressbar" aria-label="Giữ ngón trỏ để xác nhận lựa chọn" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress*100)}><span style={{width:`${progress*100}%`}}/></div>}</div>
           <span>{filtered.length} chất</span>
         </div>
         <div className="cabinet-register-list" ref={list} tabIndex={0} role="region" aria-label="Danh sách hóa chất" onKeyDown={(event) => {
@@ -375,7 +365,7 @@ export default function Lab3DChemicalCabinetModal({
                       </small>
                     </span>
                     <span className="cabinet-register-select">
-                      {active ? "Đang dùng" : "Chọn chất"} →
+                      {pointed === id ? `Giữ ${((1-progress)*HAND_DWELL_MS/1000).toFixed(1)}s` : active ? "Đang dùng" : "Chọn chất"} →
                     </span>
                     <span className="cabinet-register-bottom">
                       <span

@@ -12,6 +12,8 @@ export interface RemoteMotionPayload extends PhoneMotion {
 }
 
 export interface RemoteActionPayload {
+  inputMode?: "phone" | "desktop";
+  pourStage?: string;
   cameraTracked?: boolean;
   type:
     | "pour"
@@ -20,6 +22,7 @@ export interface RemoteActionPayload {
     | "clean"
     | "refill"
     | "select_chemical"
+    | "take_control"
     | "state";
   timestamp: number;
   origin?: "phone" | "laptop";

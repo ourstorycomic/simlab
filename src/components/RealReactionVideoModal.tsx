@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import type { RealVideoDemo, ReactionResult } from "@/lib/reactions";
+import { videoPoster } from "@/lib/videoPosters";
 import "./ExperimentMedia.css";
 export default function RealReactionVideoModal({
   isOpen,
@@ -72,6 +73,7 @@ export default function RealReactionVideoModal({
             </p>
           ) : (
             <video
+              poster={videoPoster(video.url)?.src}
               key={urls[index]}
               controls
               playsInline

@@ -67,6 +67,7 @@ export default function RemotePairingModal({
     if (!phoneConnectedNotifiedRef.current) {
       deviceSensors.resetRemoteSession();
       phoneConnectedNotifiedRef.current = true;
+      window.dispatchEvent(new CustomEvent("lab-input-mode", { detail: { mode: "phone" } }));
       playLabSound("pick");
       if (onPhoneConnected) {
         onPhoneConnected(name);
@@ -172,6 +173,8 @@ export default function RemotePairingModal({
     if (actionIds.current.size > 100)
       actionIds.current.delete(actionIds.current.values().next().value!);
     if (action.type === "shake") deviceSensors.simulateShake();
+    else if (action.type === "take_control")
+      window.dispatchEvent(new CustomEvent("lab-input-mode", { detail: { mode: "phone" } }));
     else if (action.type === "clean")
       window.dispatchEvent(new CustomEvent("clean-workbench"));
     else if (action.type === "select_chemical")

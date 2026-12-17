@@ -6,8 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "start:local": "powershell -NoProfile -File scripts/start-local.ps1",
     "lint": "next lint",
-    "test": "tsx scripts/test-science.ts && tsx scripts/test-device-control.ts && tsx scripts/test-hand-surface.ts && tsx scripts/test-lab-interactions.ts && node scripts/test-phone-gateway.mjs && tsx scripts/test-product-workspaces.tsx && tsx scripts/test-physics-2d.tsx && tsx scripts/test-lab-visuals.tsx && tsx scripts/test-navigation-media.tsx && tsx scripts/test-guide-progress.ts && tsx scripts/test-auth-events.ts && tsx scripts/test-ai-network.ts && npm run test:reactions && npm run test:desktop",
+    "test": "tsx scripts/test-science.ts && tsx scripts/test-device-control.ts && tsx scripts/test-hand-surface.ts && tsx scripts/test-lab-interactions.ts && node scripts/test-phone-gateway.mjs && tsx scripts/test-product-workspaces.tsx && tsx scripts/test-physics-2d.tsx && tsx scripts/test-lab-visuals.tsx && tsx scripts/test-navigation-media.tsx && tsx scripts/test-guide-progress.ts && tsx scripts/test-auth-events.ts && tsx scripts/test-ai-network.ts && npm run test:reactions && npm run test:desktop && npm run test:practice-ux",
     "phone:gateway": "node scripts/phone-test-gateway.mjs",
     "phone:https": "node scripts/start-phone-https.mjs",
     "typecheck": "tsc --noEmit",
@@ -19,7 +20,9 @@
     "audit:media": "tsx scripts/audit-reaction-media.ts",
     "test:reactions": "tsx scripts/test-reaction-presentation.tsx",
     "test:media:http": "node scripts/test-reaction-media-http.mjs",
-    "test:desktop": "tsx scripts/test-desktop-lab.tsx"
+    "test:desktop": "tsx scripts/test-desktop-lab.tsx",
+    "test:phone:http": "tsx scripts/test-phone-session-http.ts",
+    "test:practice-ux": "tsx scripts/test-practice-ux.tsx"
   },
   "dependencies": {
     "@fontsource/be-vietnam-pro": "5.3.1",

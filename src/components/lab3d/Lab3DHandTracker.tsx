@@ -96,6 +96,7 @@ export default function Lab3DHandTracker({
   const generationRef = useRef(0);
   const mountedRef = useRef(false);
   const startingRef = useRef(false);
+  const cameraSubject = useRef(subject);
   const [status, setStatus] = useState<"off" | "loading" | "active" | "error">(
     "off",
   );
@@ -409,6 +410,14 @@ export default function Lab3DHandTracker({
   useEffect(() => {
     if (autoStart) void start();
   }, [autoStart, start]);
+  useEffect(() => {
+    const hidden = () => { if (document.hidden) stop(); };
+    window.addEventListener("pagehide",stop);
+    window.addEventListener("lab-stop-camera",stop);
+    document.addEventListener("visibilitychange",hidden);
+    return () => { window.removeEventListener("pagehide",stop); window.removeEventListener("lab-stop-camera",stop); document.removeEventListener("visibilitychange",hidden); };
+  },[stop]);
+  useEffect(() => { if(cameraSubject.current!==subject){cameraSubject.current=subject;stop();} },[subject,stop]);
   return (
     <section
       className={`hand-controller ${minimized ? "hand-controller-minimized" : ""}`}

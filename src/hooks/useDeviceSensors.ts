@@ -3,7 +3,7 @@
 import { useEffect, useState, useCallback } from "react";
 import { deviceSensors, SensorData } from "@/lib/deviceSensors";
 
-export function useDeviceSensors() {
+export function useDeviceSensors(updateInterval = 0) {
   const [sensorData, setSensorData] = useState<SensorData>(() =>
     deviceSensors.getData()
   );
@@ -21,14 +21,24 @@ export function useDeviceSensors() {
       setIsMobileDevice(isMobile);
     }
 
-    const unsubscribe = deviceSensors.subscribe((data) => {
-      setSensorData(data);
+    let lastUpdate = 0;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const publish = () => {
+      timer = undefined;
+      lastUpdate = performance.now();
+      setSensorData(deviceSensors.getData());
+    };
+    const unsubscribe = deviceSensors.subscribe(() => {
+      const remaining = updateInterval - (performance.now() - lastUpdate);
+      if (remaining <= 0) { if (timer) clearTimeout(timer); publish(); }
+      else if (!timer) timer = setTimeout(publish, remaining);
     });
 
     return () => {
       unsubscribe();
+      if (timer) clearTimeout(timer);
     };
-  }, []);
+  }, [updateInterval]);
 
   const requestPermission = useCallback(async () => {
     return await deviceSensors.requestPermission();

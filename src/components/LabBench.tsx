@@ -503,24 +503,6 @@ export default function LabBench() {
     [activeReaction, chemical2],
   );
 
-  const [progress, setProgress] = useState(0);
-
-  // Animate the progress bar while a reaction is running
-  useEffect(() => {
-    if (labStatus !== "reacting" || !activeReaction) {
-      setProgress(0);
-      return;
-    }
-    const maxDuration = reactionPresentation(activeReaction.result).durationMs + 1000;
-    const update = () => {
-      const elapsed = Date.now() - activeReaction.startTime;
-      setProgress(Math.min(elapsed / maxDuration, 1));
-    };
-    update();
-    const interval = setInterval(update, 50);
-    return () => clearInterval(interval);
-  }, [labStatus, activeReaction]);
-
   // Liquid colour comes from the solution, never the grey preview of a solid metal.
   const getCombinedColor = useCallback(() => {
     const liquid = [chemical1, chemical2].find((chemical) => chemical && isLiquidState(chemical.state));
@@ -1301,21 +1283,9 @@ export default function LabBench() {
 
             {/* Progress bar */}
             {labStatus === "reacting" && (
-              <div className="w-full max-w-lg mx-auto animate-fade-in">
-                <div className="bg-white border border-gray-200 rounded-lg h-2 overflow-hidden">
-                  <div
-                    className="h-full bg-blue-500 rounded-full transition-all duration-300 ease-out"
-                    style={{ width: `${progress * 100}%` }}
-                  />
-                </div>
-                <div className="flex items-center justify-between mt-1.5 px-1">
-                  <p className="text-[10px] text-gray-400">
-                    Phản ứng đang diễn ra...
-                  </p>
-                  <p className="text-[10px] font-medium text-blue-500">
-                    {Math.round(progress * 100)}%
-                  </p>
-                </div>
+              <div className="reaction-observation-status" role="status">
+                <span className="reaction-observation-dot" />
+                <div><strong>Đang quan sát hiện tượng</strong><p>{activeReaction?.result.observations[0] || "Quan sát màu sắc, kết tủa và khí trong dụng cụ."}</p></div>
               </div>
             )}
 

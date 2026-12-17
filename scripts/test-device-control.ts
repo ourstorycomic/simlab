@@ -17,6 +17,8 @@ import {
 } from "../src/lib/phoneControl";
 import { DeviceSensorManager } from "../src/lib/deviceSensors";
 import { RemoteRoomManager } from "../src/lib/remoteRoomManager";
+import { phoneControllerPacket, phoneHttpDue, phoneNetworkReady } from "../src/lib/phoneController";
+import { simulatorRestHandPoints } from "../src/lib/simulatorHand";
 
 let passed = 0;
 const near = (a: number, b: number, e = 1e-6) =>
@@ -27,6 +29,53 @@ async function test(name: string, run: () => unknown | Promise<unknown>) {
   console.log(`PASS ${name}`);
 }
 async function main() {
+  await test("phone samples use current time, survive release and reject stopped orientation even when acceleration continues", () => {
+    const input = { mode: "sensor" as const, trackingMode: "touch" as const, trackingEpoch: "test",
+      sensor: { calibrated: true, pitch: 0, roll: 45, lastUpdated: 100050, linearMotionAvailable: true, motionUpdatedAt: 100050 },
+      touch: { x: .71, y: .55 }, manualRoll: 0, armed: true, networkReady: true, now: 100060 };
+    assert.equal(phoneControllerPacket(input).pourArmed, true, "a sensor sample newer than the previous UI tick must remain valid");
+    const released = phoneControllerPacket({ ...input, armed: false });
+    assert.equal(released.pourArmed, false);
+    assert.equal(released.calibrated, true, "releasing the pour button must not drop the apparatus onto the table");
+    const stalled = phoneControllerPacket({ ...input, now: 101000, sensor: { ...input.sensor, motionUpdatedAt: 101000 } });
+    assert.equal(stalled.calibrated, false);
+    assert.equal(stalled.roll, 0);
+    assert.equal(stalled.pourArmed, false);
+    assert.equal(phoneControllerPacket({ ...input, mode: "setup" }).calibrated, false, "pairing alone is not control readiness");
+    assert.equal(phoneControllerPacket({ ...input, networkReady: false }).pourArmed, false);
+    assert.equal(phoneControllerPacket({ ...input, mode: "touch", sensor: { ...input.sensor, calibrated: false, lastUpdated: 0 } }).pourArmed, true, "touch works without motion sensor permission");
+  });
+  await test("position preset works with both touch and inertial tracking; real lift is added without an automatic approach path", () => {
+    const rest: [number,number,number] = [-.32,-.0533,.36];
+    for (const trackingMode of ["touch", "inertial"] as const) for (const roll of [30,45,65]) {
+      const packet = { trackingMode, pitch: 0, roll, touchX: .71, touchY: .55, positionX: 0, positionY: 0 };
+      const pose = phoneBottlePose(packet,rest);
+      const gate = controlledPourGate({ armed: true, fresh: true, calibrated: true, shaking: false,
+        position: pose.position, tilt: pose.tilt, pitch: pose.pitch, receiver: [.32,rest[1],.36],sourceFill:.65,targetFill:0 });
+      assert.equal(gate.active,true, `${trackingMode}, ${roll} degrees must reach a usable pour pose`);
+      const inactive = controlledPourGate({ armed: false, fresh: true, calibrated: true, shaking: false,
+        position: pose.position, tilt: pose.tilt, pitch: pose.pitch, receiver: [.32,rest[1],.36],sourceFill:.65,targetFill:0 });
+      assert.equal(inactive.stage,"ready");
+      const raised = phoneBottlePose({...packet,positionY:.12},rest);
+      near(raised.position[1]-pose.position[1],trackingMode === "inertial" ? .12 : 0);
+      assert.deepEqual(phoneBottlePose({...packet,roll:-roll},rest).position,pose.position);
+    }
+  });
+  await test("local transport samples at 20 Hz and stale network feedback cannot authorize a pour", () => {
+    let last = -Infinity, sent = 0;
+    for(let at=0;at<1000;at+=10) if(phoneHttpDue(at,last,false)){last=at;sent++;}
+    assert.equal(sent,20);
+    assert.equal(phoneHttpDue(200,0,true),false);
+    assert.equal(phoneHttpDue(250,0,true),true);
+    assert.equal(phoneNetworkReady(20,1000,1100),true);
+    assert.equal(phoneNetworkReady(20,1000,2600),false);
+    assert.equal(phoneNetworkReady(Infinity,1000,1100),false);
+  });
+  await test("idle simulator pose exists without camera landmarks and stays above the tabletop", () => {
+    const points = simulatorRestHandPoints();
+    assert.equal(points.length,21);
+    points.forEach(point=>assert.ok(Number.isFinite(point.lengthSq()) && point.y-HAND_GEOMETRY_RADIUS >= WORKBENCH_SURFACE_Y + .0019));
+  });
   await test("phone HTTPS metadata requires a live helper, matching room, HTTPS and a private test hostname", () => {
     const now = 100000, key = "a".repeat(48);
     const valid = { roomId: "123456", expires: now + 1800000, lastSeen: now, url: `https://test.app.lhr.life/remote?room=123456&transport=http&access=${key}` };

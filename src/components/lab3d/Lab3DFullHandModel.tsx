@@ -22,6 +22,7 @@ export interface Lab3DFullHandModelProps {
   scaleFactor?: number;
   onIndexTipUpdate?: (info: IndexTipInfo | null) => void;
   workbench?: boolean;
+  fallbackPose?: () => THREE.Vector3[] | null;
 }
 
 function nailGeometry() {
@@ -34,11 +35,12 @@ function nailGeometry() {
   return new THREE.ExtrudeGeometry(shape, { depth: .00035, bevelEnabled: true, bevelSegments: 2, steps: 1, bevelSize: .00045, bevelThickness: .00035, curveSegments: 8 });
 }
 
-function SingleHandMesh({ handStateRef, isLeft, onIndexTipUpdate, workbench }: {
+function SingleHandMesh({ handStateRef, isLeft, onIndexTipUpdate, workbench, fallbackPose }: {
   handStateRef: MutableRefObject<HandState>;
   isLeft: boolean;
   onIndexTipUpdate?: (info: IndexTipInfo | null) => void;
   workbench: boolean;
+  fallbackPose?: () => THREE.Vector3[] | null;
 }) {
   const source = useLoader(THREE.BufferGeometryLoader, HAND_SURFACE_URL);
   const geometry = useMemo(() => {
@@ -63,7 +65,9 @@ function SingleHandMesh({ handStateRef, isLeft, onIndexTipUpdate, workbench }: {
     const ownsCursor = !isLeft || !hs.rightHand?.detected;
     if (!groupRef.current) return;
     const rect = state.gl.domElement.getBoundingClientRect();
-    if (!data?.detected || data.landmarks.length !== 21) {
+    const tracked = Boolean(data?.detected && data.landmarks.length === 21);
+    const fallback = !tracked && !isLeft && !hs.leftHand?.detected ? fallbackPose?.() : null;
+    if (!tracked && !fallback) {
       groupRef.current.visible = false;
       initialised.current = false;
       if (ownsCursor) onIndexTipUpdate?.(null);
@@ -71,7 +75,10 @@ function SingleHandMesh({ handStateRef, isLeft, onIndexTipUpdate, workbench }: {
     }
 
     let targets: THREE.Vector3[];
-    if (workbench) {
+    if (fallback) {
+      targets = fallback;
+      if (ownsCursor) onIndexTipUpdate?.(null);
+    } else if (workbench) {
       const pose = workbenchHandPose(data.landmarks, state.camera, rect, { width: window.innerWidth, height: window.innerHeight });
       if (!pose) { groupRef.current.visible = false; initialised.current = false; return; }
       targets = pose.points;
@@ -119,7 +126,7 @@ function SingleHandMesh({ handStateRef, isLeft, onIndexTipUpdate, workbench }: {
       nail.scale.setScalar(i === 0 ? 1.12 : i === 4 ? .72 : 1);
     });
 
-    if (ownsCursor && onIndexTipUpdate) {
+    if (!fallback && ownsCursor && onIndexTipUpdate) {
       const worldPos = groupRef.current.localToWorld(points.current[8].clone());
       const projected = worldPos.clone().project(state.camera);
       onIndexTipUpdate({ screenX: rect.left + (projected.x + 1) * .5 * rect.width, screenY: rect.top + (1 - projected.y) * .5 * rect.height, ndcX: projected.x, ndcY: projected.y, worldPos, isPointing: !!data.isIndexExtended });
@@ -136,9 +143,9 @@ function SingleHandMesh({ handStateRef, isLeft, onIndexTipUpdate, workbench }: {
   </group>;
 }
 
-export default function Lab3DFullHandModel({ handStateRef, positionOffset = [0, 0, 0], scaleFactor = 1, onIndexTipUpdate, workbench = false }: Lab3DFullHandModelProps) {
+export default function Lab3DFullHandModel({ handStateRef, positionOffset = [0, 0, 0], scaleFactor = 1, onIndexTipUpdate, workbench = false, fallbackPose }: Lab3DFullHandModelProps) {
   return <group position={positionOffset} scale={scaleFactor}>
-    <SingleHandMesh handStateRef={handStateRef} isLeft={false} workbench={workbench} onIndexTipUpdate={onIndexTipUpdate} />
+    <SingleHandMesh handStateRef={handStateRef} isLeft={false} workbench={workbench} onIndexTipUpdate={onIndexTipUpdate} fallbackPose={fallbackPose} />
     <SingleHandMesh handStateRef={handStateRef} isLeft workbench={workbench} onIndexTipUpdate={onIndexTipUpdate} />
   </group>;
 }

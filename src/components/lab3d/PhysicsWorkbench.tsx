@@ -347,6 +347,14 @@ export default function PhysicsWorkbench({
     parametersRef = useRef(parameters);
   parametersRef.current = parameters;
   const pause = useCallback(() => setRunning(false), []);
+  const moveView = (action: "left"|"right"|"in"|"out") => {
+    const orbit=controlsRef.current;
+    if(!orbit)return;
+    const camera=orbit.object, offset=camera.position.clone().sub(orbit.target);
+    if(action==="left"||action==="right")offset.applyAxisAngle(new THREE.Vector3(0,1,0),action==="left"?-.2:.2);
+    else offset.setLength(THREE.MathUtils.clamp(offset.length()*(action==="in"?.85:1.18),orbit.minDistance,orbit.maxDistance));
+    camera.position.copy(orbit.target).add(offset);orbit.update();
+  };
   const receive = useCallback((r: PhysicsResult) => {
     setResult(r);
     setTime(state.current.time);
@@ -512,6 +520,7 @@ export default function PhysicsWorkbench({
           </span>
           <span>t = {formatReading(time, 2)} s</span>
         </div>
+        <p className="physics-workflow">1. Chỉnh thông số <span>→</span> 2. {dynamicExperiment?"Chạy thí nghiệm":"Quan sát kết quả"} <span>→</span> 3. Ghi số đo để so sánh</p>
         <div
           className="studio-canvas"
           tabIndex={0}
@@ -578,14 +587,19 @@ export default function PhysicsWorkbench({
           <div className="studio-canvas-caption">
             <Move size={14} /> Kéo để xoay · Cuộn để phóng to · Nhấp vùng 3D: WASD / + − đổi góc nhìn, Space chạy/dừng, R đặt lại, M ghi số liệu
           </div>
+          <div className="studio-view-controls" role="group" aria-label="Điều chỉnh góc nhìn vật lý">
+          <button onClick={()=>moveView("left")} aria-label="Xoay góc nhìn sang trái">←</button>
+          <button onClick={()=>moveView("right")} aria-label="Xoay góc nhìn sang phải">→</button>
+          <button onClick={()=>moveView("in")} aria-label="Phóng to mô hình">+</button>
+          <button onClick={()=>moveView("out")} aria-label="Thu nhỏ mô hình">−</button>
           <button
-            className="studio-view-reset"
             onClick={() => setView((v) => v + 1)}
             title="Đưa góc nhìn về ban đầu"
             aria-label="Đặt lại góc nhìn"
           >
-            <RotateCcw size={16} />
+            <RotateCcw size={16} /> Về gốc
           </button>
+          </div>
         </div>
         <div className="studio-transport">
           <ExperimentVideoLibrary />

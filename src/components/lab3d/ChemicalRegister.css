@@ -46,12 +46,21 @@
   font-size: 18px;
   font-weight: 600;
   font-variant-numeric: lining-nums;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .cabinet-register-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-size: 13px;
   font-weight: 500;
   line-height: 1.6;
 }
+.cabinet-register-status > div { flex: 1; min-width: 0; }
+.cabinet-register-status > div > span { display: block; }
+.cabinet-confirm-progress { height: 6px; background: #dce5dd; margin-top: 7px; width: min(100%,420px); border-radius: 2px; overflow: hidden; }
+.cabinet-confirm-progress > span { display: block; height: 100%; background: #386b51; }
+.cabinet-register-row.is-pointed { outline: 2px solid #537e65; outline-offset: -2px; background: #edf4ef; }
 .cabinet-register-name small {
   display: block;
   font-size: 10px;

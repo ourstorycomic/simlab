@@ -33,6 +33,7 @@ import {
 } from "lucide-react";
 import { PHYSICS_LESSONS, type PhysicsId } from "@/lib/physicsStudio";
 import { createHandState, type HandState } from "@/lib/handTracking";
+import { HandDwell } from "@/lib/handDwell";
 import { labChemicals } from "@/lib/chemicals";
 import type { IndexTipInfo } from "@/components/lab3d/Lab3DFullHandModel";
 import "@/app/home-fonts.css";
@@ -323,12 +324,14 @@ function Studio() {
     [handActive, setHandActive] = useState(false),
     [swipe, setSwipe] = useState(false);
   const hand = useRef<HandState>(createHandState()),
-    dwell = useRef({
-      element: null as HTMLElement | null,
-      since: 0,
-      locked: 0,
-    }),
+    dwell = useRef(new HandDwell<HTMLElement>()),
     swipeState = useRef({ x: 0, t: 0, ready: false, cooldown: 0 });
+  const [pointingFeedback,setPointingFeedback] = useState<{label:string;progress:number}|null>(null);
+  const lastPointingUpdate = useRef(0);
+  useEffect(() => {
+    setTools(null);setHandActive(false);setPointingFeedback(null);dwell.current.reset();
+    Object.assign(hand.current,createHandState());
+  },[subject,selected?.id]);
   useEffect(() => {
     const value = entries.find((e) => e.id === params.get("experiment"));
     if (value) {
@@ -376,8 +379,8 @@ function Studio() {
   const indexTip = useCallback(
     (tip: IndexTipInfo | null) => {
       if (!tip) {
-        dwell.current.element = null;
-        dwell.current.since = 0;
+        dwell.current.reset();
+        setPointingFeedback(previous=>previous ? null : previous);
         return;
       }
       const detail = {
@@ -396,16 +399,12 @@ function Studio() {
               .elementFromPoint(tip.screenX, tip.screenY)
               ?.closest<HTMLElement>("[data-hand-action]")
           : null;
-      if (!el || now < dwell.current.locked) {
-        dwell.current.element = null;
-        return;
+      const selection=dwell.current.update(el||null,now);
+      if(now-lastPointingUpdate.current>50){
+        lastPointingUpdate.current=now;
+        setPointingFeedback(el?{label:el.getAttribute("aria-label")||el.innerText.trim(),progress:selection.progress}:null);
       }
-      if (dwell.current.element !== el)
-        dwell.current = { ...dwell.current, element: el, since: now };
-      else if (now - dwell.current.since > 1000) {
-        el.click();
-        dwell.current = { element: null, since: 0, locked: now + 1800 };
-      }
+      if(selection.confirmed)el?.click();
     },
     [subject],
   );
@@ -777,6 +776,7 @@ function Studio() {
           onIndexTipUpdate={indexTip}
         />
       )}
+      {handActive && pointingFeedback && <div className="studio-pointing-confirm" role="status"><strong>{pointingFeedback.label}</strong><span>Giữ ngón trỏ để chọn · rời mục để hủy</span><progress aria-label="Tiến trình xác nhận bằng ngón trỏ" max={1} value={pointingFeedback.progress}/></div>}
     </main>
   );
 }
