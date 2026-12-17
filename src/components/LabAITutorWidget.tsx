@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { Chemical } from "@/lib/chemicals";
 import { ActiveReaction } from "./LabBench";
 import { FormattedAIMessage } from "./FormattedAIMessage";
+import useFloatingPanel from "@/hooks/useFloatingPanel";
 import { Sparkles, X, Send, BookOpen, FlaskConical, ShieldAlert, FileText, Bot } from "lucide-react";
 
 interface LabAITutorWidgetProps {
@@ -27,6 +28,7 @@ export default function LabAITutorWidget({
   recentMistake,
 }: LabAITutorWidgetProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const floating = useFloatingPanel(isOpen);
   const [messages, setMessages] = useState<Message[]>([
     {
       sender: "ai",
@@ -123,44 +125,45 @@ export default function LabAITutorWidget({
     <aside aria-label="Trợ lý ảo AI Tutor" className="fixed bottom-5 right-5 z-40 flex flex-col items-end">
       {/* ─── HỘP THOẠI AI TUTOR (KHI MỞ) ─── */}
       {isOpen && (
-        <div className="w-[340px] sm:w-[380px] h-[500px] bg-slate-900/95 backdrop-blur-xl border border-blue-500/30 rounded-2xl shadow-2xl flex flex-col mb-3 overflow-hidden animate-fade-in text-slate-100">
+        <div ref={floating.cardRef} role="dialog" aria-label="Trợ giảng Hóa học AI" style={floating.position ? { position: "fixed", left: floating.position.x, top: floating.position.y } : undefined} className="product-chat-card bg-white border rounded-lg flex flex-col mb-3 overflow-hidden text-slate-900">
+          <button {...floating.handle} className="product-chat-move" aria-label="Di chuyển hộp trợ giảng">Kéo để di chuyển · Có thể dùng phím mũi tên</button>
           {/* Header */}
-          <div className="p-3.5 bg-gradient-to-r from-blue-900/40 via-indigo-900/30 to-slate-900 border-b border-slate-800 flex items-center justify-between">
+          <div className="p-3.5 bg-slate-50    border-b border-slate-200 flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <div className="relative w-8 h-8 rounded-xl bg-blue-600/20 border border-blue-500/40 flex items-center justify-center text-blue-400">
-                <Bot className="w-4 h-4 text-blue-400" />
-                <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping" />
+              <div className="relative w-8 h-8 rounded-lg bg-blue-600/20 border border-blue-500/40 flex items-center justify-center text-blue-700">
+                <Bot className="w-4 h-4 text-blue-700" />
+                <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-400 " />
                 <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-500" />
               </div>
               <div>
-                <h4 className="text-xs font-bold text-white flex items-center gap-1.5">
-                  <span>AI Tutor SimLab</span>
-                  <span className="text-[9px] px-1.5 py-0.2 rounded bg-blue-500/20 text-blue-300 font-mono border border-blue-500/30">
-                    RAG SGK 2018
+                <h4 className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+                  <span>Trợ giảng Hóa học AI</span>
+                  <span className="text-[9px] px-1.5 py-0.2 rounded bg-blue-500/20 text-blue-700 font-mono border border-blue-500/30">
+                    Nguồn SGK
                   </span>
                 </h4>
-                <p className="text-[10px] text-slate-400">Đọc ngữ cảnh thí nghiệm thời gian thực</p>
+                <p className="text-[10px] text-slate-600">Hỏi về chất và phản ứng đang quan sát</p>
               </div>
             </div>
 
             <button
               onClick={() => setIsOpen(false)}
-              className="w-7 h-7 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center text-xs transition-colors"
+              className="w-7 h-7 rounded-lg bg-white hover:bg-slate-100 text-slate-600 hover:text-slate-900 flex items-center justify-center text-xs transition-colors"
             >
               <X className="w-4 h-4" />
             </button>
           </div>
 
           {/* Dải trạng thái ngữ cảnh hiện tại (Context-Aware Banner) */}
-          <div className="px-3 py-2 bg-slate-950/70 border-b border-slate-800/80 flex items-center justify-between text-[11px] text-slate-300">
+          <div className="px-3 py-2 bg-slate-50 border-b border-slate-200 flex items-center justify-between text-[11px] text-slate-700">
             <div className="flex items-center gap-1.5 truncate">
               <span className="text-slate-500">Ống nghiệm:</span>
-              <span className="font-semibold text-blue-400 truncate">
+              <span className="font-semibold text-blue-700 truncate">
                 {chemical1 ? chemical1.formula : "Trống"} + {chemical2 ? chemical2.formula : "Trống"}
               </span>
             </div>
             {activeReaction && (
-              <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 shrink-0">
+              <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-700 border border-emerald-500/30 shrink-0">
                 Đang phản ứng
               </span>
             )}
@@ -174,12 +177,12 @@ export default function LabAITutorWidget({
                 className={`flex flex-col ${m.sender === "user" ? "items-end" : "items-start"}`}
               >
                 <div
-                  className={`max-w-[88%] p-3 rounded-2xl shadow-sm ${
+                  className={`max-w-[88%] p-3 rounded-lg shadow-sm ${
                     m.sender === "user"
                       ? "bg-blue-600 text-white rounded-br-none"
                       : m.isWarning
-                      ? "bg-rose-950/40 border border-rose-500/40 text-rose-200 rounded-bl-none"
-                      : "bg-slate-800/90 border border-slate-700/60 text-slate-200 rounded-bl-none"
+                      ? "bg-rose-50 border border-rose-500/40 text-rose-700 rounded-bl-none"
+                      : "bg-white border border-slate-200 text-slate-800 rounded-bl-none"
                   }`}
                 >
                   {m.sender === "user" ? (
@@ -188,8 +191,8 @@ export default function LabAITutorWidget({
                     <FormattedAIMessage content={m.text} />
                   )}
                   {m.sourceBook && (
-                    <div className="mt-1.5 pt-1.5 border-t border-slate-700/50 text-[10px] text-amber-300/90 font-medium flex items-center gap-1.5">
-                      <BookOpen className="w-3 h-3 text-amber-400 shrink-0" />
+                    <div className="mt-1.5 pt-1.5 border-t border-slate-200 text-[10px] text-amber-700 font-medium flex items-center gap-1.5">
+                      <BookOpen className="w-3 h-3 text-amber-700 shrink-0" />
                       <span>{m.sourceBook}</span>
                     </div>
                   )}
@@ -197,37 +200,37 @@ export default function LabAITutorWidget({
               </div>
             ))}
             {isLoading && (
-              <div className="flex items-center gap-2 text-slate-400 text-xs py-1">
+              <div className="flex items-center gap-2 text-slate-600 text-xs py-1">
                 <span className="w-2 h-2 rounded-full bg-blue-400 animate-bounce" />
                 <span className="w-2 h-2 rounded-full bg-blue-400 animate-bounce [animation-delay:0.2s]" />
                 <span className="w-2 h-2 rounded-full bg-blue-400 animate-bounce [animation-delay:0.4s]" />
-                <span className="text-[11px] text-slate-400">AI đang tra cứu định luật SGK...</span>
+                <span className="text-[11px] text-slate-600">AI đang tra cứu định luật SGK...</span>
               </div>
             )}
             <div ref={messagesEndRef} />
           </div>
 
           {/* Gợi ý câu hỏi nhanh (Quick Question Pills) */}
-          <div className="px-3 py-1.5 bg-slate-950/60 border-t border-slate-800/80 flex gap-1.5 overflow-x-auto scrollbar-none">
+          <div className="px-3 py-1.5 bg-slate-50 border-t border-slate-200 flex gap-1.5 overflow-x-auto scrollbar-none">
             <button
               onClick={() => handleAskAI("Hiện tượng hóa học của phản ứng này là gì theo SGK?")}
-              className="whitespace-nowrap px-2.5 py-1 rounded-lg bg-blue-500/10 hover:bg-blue-500/20 text-blue-300 border border-blue-500/20 text-[10px] transition-colors inline-flex items-center gap-1.5"
+              className="whitespace-nowrap px-2.5 py-1 rounded-lg bg-blue-500/10 hover:bg-blue-500/20 text-blue-700 border border-blue-500/20 text-[10px] transition-colors inline-flex items-center gap-1.5"
             >
-              <FlaskConical className="w-3 h-3 text-blue-400" />
+              <FlaskConical className="w-3 h-3 text-blue-700" />
               <span>Hiện tượng là gì?</span>
             </button>
             <button
               onClick={() => handleAskAI("Thao tác này có an toàn không, có nguy cơ bỏng hay trào hóa chất không?")}
-              className="whitespace-nowrap px-2.5 py-1 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/20 text-[10px] transition-colors inline-flex items-center gap-1.5"
+              className="whitespace-nowrap px-2.5 py-1 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 border border-amber-500/20 text-[10px] transition-colors inline-flex items-center gap-1.5"
             >
-              <ShieldAlert className="w-3 h-3 text-amber-400" />
+              <ShieldAlert className="w-3 h-3 text-amber-700" />
               <span>An toàn thí nghiệm?</span>
             </button>
             <button
               onClick={() => handleAskAI("Viết phương trình ion rút gọn và giải thích bản chất phản ứng.")}
-              className="whitespace-nowrap px-2.5 py-1 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/20 text-[10px] transition-colors inline-flex items-center gap-1.5"
+              className="whitespace-nowrap px-2.5 py-1 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 border border-emerald-500/20 text-[10px] transition-colors inline-flex items-center gap-1.5"
             >
-              <FileText className="w-3 h-3 text-emerald-400" />
+              <FileText className="w-3 h-3 text-emerald-700" />
               <span>Phương trình & bản chất</span>
             </button>
           </div>
@@ -238,19 +241,19 @@ export default function LabAITutorWidget({
               e.preventDefault();
               handleAskAI();
             }}
-            className="p-2.5 bg-slate-950 border-t border-slate-800 flex items-center gap-2"
+            className="p-2.5 bg-slate-50 border-t border-slate-200 flex items-center gap-2"
           >
             <input
               type="text"
               value={inputQuery}
               onChange={(e) => setInputQuery(e.target.value)}
               placeholder="Hỏi AI về hiện tượng, phương trình..."
-              className="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500"
+              className="flex-1 px-3 py-2 rounded-lg bg-white border border-slate-200 text-xs text-slate-900 placeholder-slate-500 focus:outline-none focus:border-blue-500"
             />
             <button
               type="submit"
               disabled={isLoading || !inputQuery.trim()}
-              className="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-40 text-white font-semibold text-xs transition-colors flex items-center justify-center shrink-0 gap-1.5"
+              className="px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 disabled:opacity-40 text-white font-semibold text-xs transition-colors flex items-center justify-center shrink-0 gap-1.5"
             >
               <Send className="w-3.5 h-3.5" />
               <span>Gửi</span>
@@ -266,15 +269,16 @@ export default function LabAITutorWidget({
           setHasAlert(false);
         }}
         aria-label="Mở Trợ lý ảo AI Tutor"
-        className="relative group w-13 h-13 p-3 rounded-2xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-cyan-500 text-white shadow-xl shadow-blue-500/30 hover:scale-105 active:scale-95 transition-all flex items-center justify-center border border-white/20"
+        className="product-chat-trigger relative group"
       >
         <div className="flex items-center justify-center transition-transform duration-300 group-hover:scale-110">
-          {isOpen ? <X className="w-6 h-6 text-white" /> : <Bot className="w-6 h-6 text-white" />}
+          {isOpen ? <X className="w-6 h-6 text-slate-900" /> : <Bot className="w-6 h-6 text-slate-900" />}
         </div>
+        <span>Trợ giảng</span>
         {hasAlert && (
           <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-rose-500 border-2 border-slate-950 animate-bounce" />
         )}
-        <span className="absolute right-full mr-3 px-2.5 py-1 rounded-lg bg-slate-900/90 border border-slate-700 text-white text-[11px] font-semibold whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none shadow-md">
+        <span className="absolute right-full mr-3 px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-900 text-[11px] font-semibold whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none shadow-md">
           Trợ lý AI Tutor SGK 2018
         </span>
       </button>

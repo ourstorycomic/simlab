@@ -1,778 +1,849 @@
 "use client";
+import {
+  WorkspaceGuide,
+  GuideButton,
+} from "@/components/workspace/GuideProvider";
+import { guides } from "@/lib/guideCatalog";
 
-import React, { useState, useEffect, useRef, useCallback, Suspense } from "react";
+import React, {
+  Suspense,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
+import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import { useDeviceSensors } from "@/hooks/useDeviceSensors";
-import { remoteSyncService } from "@/lib/remoteSyncService";
+import { deviceSensors } from "@/lib/deviceSensors";
+import {
+  localRemoteTransport,
+  remoteSyncService,
+  type RemoteActionPayload,
+  type RemoteMotionPayload,
+} from "@/lib/remoteSyncService";
+import { phoneMotionFresh, PHONE_SIGNAL_TIMEOUT } from "@/lib/phoneControl";
 import {
   Smartphone,
-  CheckCircle2,
-  AlertCircle,
-  Sparkles,
-  Zap,
   RotateCcw,
-  Check,
-  Compass,
-  FlaskConical,
+  ArrowRight,
+  Hand,
+  X,
+  CheckCircle2,
 } from "lucide-react";
+import "../home-fonts.css";
+import "./remote.css";
 
-const COMMON_CHEMICALS = [
-  { name: "Đồng(II) Sunfat", formula: "CuSO4", color: "#38bdf8", id: "cuso4" },
-  { name: "Axit Clohidric", formula: "HCl", color: "#e2e8f0", id: "hcl" },
-  { name: "Natri Hiđroxit", formula: "NaOH", color: "#f1f5f9", id: "naoh" },
-  { name: "Phenolphthalein", formula: "C20H14O4", color: "#f43f5e", id: "phenolphthalein" },
-  { name: "Sắt(II) Sunfat", formula: "FeSO4", color: "#86efac", id: "feso4" },
-  { name: "Nước cất", formula: "H2O", color: "#67e8f9", id: "h2o" },
+const CHEMICALS = [
+  { id: "cuso4", name: "Đồng(II) sunfat", formula: "CuSO4", color: "#1686b5" },
+  { id: "hcl", name: "Axit clohiđric", formula: "HCl", color: "#e0f2fe" },
+  { id: "naoh", name: "Natri hiđroxit", formula: "NaOH", color: "#e0f2fe" },
+  {
+    id: "phenolphthalein",
+    name: "Phenolphthalein",
+    formula: "C20H14O4",
+    color: "#e0f2fe",
+  },
+  { id: "feso4", name: "Sắt(II) sunfat", formula: "FeSO4", color: "#86b99a" },
+  { id: "h2o", name: "Nước cất", formula: "H2O", color: "#e0f2fe" },
 ];
+const sessionId = () =>
+  globalThis.crypto?.randomUUID?.() ?? `phone-${Date.now()}-${Math.random()}`;
 
-function RemoteControllerContent() {
-  const searchParams = useSearchParams();
-  const initialRoom = searchParams.get("room") || "";
-
-  const [roomIdInput, setRoomIdInput] = useState(initialRoom);
-  const [activeRoomId, setActiveRoomId] = useState<string | null>(null);
-  const [connecting, setConnecting] = useState(false);
-  const [connected, setConnected] = useState(false);
-  const [sensorActivated, setSensorActivated] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
-
-  // Mức chất lỏng trong bình trên điện thoại (100% -> giảm dần khi dốc đổ)
-  const [fillPercent, setFillPercent] = useState<number>(100);
-  const [beakerFillPercent, setBeakerFillPercent] = useState<number>(0);
-  const [chemicalName, setChemicalName] = useState<string>("Đồng(II) Sunfat");
-  const [chemicalFormula, setChemicalFormula] = useState<string>("CuSO4");
-  const [liquidColor, setLiquidColor] = useState<string>("#38bdf8");
-
-  const {
-    isSupported,
-    permissionGranted,
-    requestPermission,
-    calibrateZero,
+function RemoteController() {
+  const params = useSearchParams(),
+    initialRoom = params.get("room") || "";
+  const httpOnly = params.get("transport") === "http";
+  const [pin, setPin] = useState(initialRoom),
+    [room, setRoom] = useState("");
+  const [connecting, setConnecting] = useState(false),
+    [error, setError] = useState("");
+  const [mode, setMode] = useState<"setup" | "sensor" | "touch">("setup");
+  const [trackingMode, setTrackingMode] = useState<
+    "touch" | "camera" | "inertial"
+  >("touch");
+  const [trackingEpoch, setTrackingEpoch] = useState(() => sessionId());
+  const [armed, setArmed] = useState(false),
+    [touch, setTouch] = useState({ x: 0, y: 0 });
+  const [manualRoll, setManualRoll] = useState(0),
+    [clock, setClock] = useState(Date.now());
+  const [networkLatency, setNetworkLatency] = useState<number | null>(null);
+  const httpBusy = useRef(false);
+  const [feedback, setFeedback] = useState({
+    cameraTracked: false,
+    bottleFill: 0,
+    beakerFill: 0,
+    chemicalName: "Đang chờ bàn thực hành",
+    chemicalFormula: "",
+    liquidColor: "#1686b5",
+    controlHint: "",
+    at: 0,
+  });
+  const sensors = useDeviceSensors();
+  const sender = useRef<ReturnType<
+    typeof remoteSyncService.connectFromPhone
+  > | null>(null);
+  const stream = useRef<EventSource | null>(null),
+    session = useRef(""),
+    sequence = useRef(0);
+  const joining = useRef(false),
+    attempted = useRef(false),
+    lastAction = useRef(0);
+  const packetRef = useRef<RemoteMotionPayload>({ pitch: 0, roll: 0 });
+  const sensorFresh =
+    mode === "sensor" &&
+    sensors.calibrated &&
+    phoneMotionFresh(sensors.lastUpdated, clock);
+  const networkReady =
+    !httpOnly ||
+    (networkLatency !== null && networkLatency <= PHONE_SIGNAL_TIMEOUT);
+  const ready =
+    (trackingMode === "camera" ||
+      mode === "touch" ||
+      (sensorFresh &&
+        (trackingMode !== "inertial" ||
+          (sensors.linearMotionAvailable &&
+            phoneMotionFresh(sensors.motionUpdatedAt || 0, clock))))) &&
+    networkReady;
+  const roll = mode === "touch" ? manualRoll : sensorFresh ? sensors.roll : 0;
+  const pitch = sensorFresh ? sensors.pitch : 0;
+  const feedbackFresh = clock - feedback.at < 1500;
+  packetRef.current = {
+    trackingMode,
+    trackingEpoch,
+    orientationTracked: sensorFresh,
+    positionX: sensors.positionX,
+    positionY: sensors.positionY,
     pitch,
     roll,
-    isPourTilted,
-    pourIntensity,
-    isShaking,
-    triggerHaptic,
-  } = useDeviceSensors();
+    yaw: 0,
+    touchX: touch.x,
+    touchY: touch.y,
+    pourArmed: armed && ready,
+    calibrated: ready,
+    isShaking: sensorFresh && sensors.isShaking,
+  };
 
-  const phoneSenderRef = useRef<any>(null);
-  const phoneSseRef = useRef<EventSource | null>(null);
-  const lastProcessedActionTimeRef = useRef<number>(Date.now());
-  const lastSentRef = useRef<number>(0);
-  const pourIntervalRef = useRef<any>(null);
-  const connectTimeRef = useRef<number>(Date.now());
-
-  useEffect(() => {
-    return () => {
-      if (phoneSseRef.current) {
-        phoneSseRef.current.close();
-        phoneSseRef.current = null;
-      }
-    };
+  const receive = useCallback((action: RemoteActionPayload) => {
+    if (action.origin !== "laptop" || action.timestamp <= lastAction.current)
+      return;
+    lastAction.current = action.timestamp;
+    if (action.type === "state") {
+      setFeedback({
+        cameraTracked: action.cameraTracked === true,
+        bottleFill: action.bottleFill ?? 0,
+        beakerFill: action.beakerFill ?? 0,
+        chemicalName: action.chemicalName || "Lọ rỗng",
+        chemicalFormula: action.chemicalFormula || "",
+        liquidColor: action.liquidColor || "#1686b5",
+        controlHint: action.controlHint || "",
+        at: Date.now(),
+      });
+    } else if (action.type === "clean" || action.type === "select_chemical")
+      setArmed(false);
   }, []);
 
-  // Lắng nghe và đồng bộ 2 chiều các thao tác từ Laptop (Làm sạch bàn, Rửa bình, Chọn hóa chất)
-  const handleLaptopAction = useCallback((action: any) => {
-    if (!action) return;
-    if (action.type === "clean") {
-      setFillPercent(100);
-      setBeakerFillPercent(0);
-      triggerHaptic([40, 50]);
-    } else if (action.type === "select_chemical") {
-      if (action.chemicalName) setChemicalName(action.chemicalName);
-      if (action.chemicalFormula) setChemicalFormula(action.chemicalFormula);
-      if (action.liquidColor) setLiquidColor(action.liquidColor);
-      setFillPercent(100);
-      triggerHaptic([40, 40]);
-    } else if (action.type === "refill") {
-      setFillPercent(100);
-      triggerHaptic([30, 40]);
-    }
-  }, [triggerHaptic]);
-
-  // Tọa độ điều khiển tự do kéo thả (Touchpad / Drag controller)
-  const [touchOffset, setTouchOffset] = useState({ x: 0, y: 0 });
-  const touchStartRef = useRef<{ clientX: number; clientY: number; initX: number; initY: number } | null>(null);
-
-  const handleTouchStart = (e: React.TouchEvent | React.MouseEvent) => {
-    const cX = "touches" in e ? e.touches[0].clientX : e.clientX;
-    const cY = "touches" in e ? e.touches[0].clientY : e.clientY;
-    touchStartRef.current = {
-      clientX: cX,
-      clientY: cY,
-      initX: touchOffset.x,
-      initY: touchOffset.y,
-    };
-  };
-
-  const handleTouchMove = (e: React.TouchEvent | React.MouseEvent) => {
-    if (!touchStartRef.current) return;
-    const cX = "touches" in e ? e.touches[0].clientX : e.clientX;
-    const cY = "touches" in e ? e.touches[0].clientY : e.clientY;
-    const deltaX = (cX - touchStartRef.current.clientX) / 120;
-    const deltaY = (touchStartRef.current.clientY - cY) / 120; // Vuốt lên là nhấc chai lên (+Y)
-    const nextX = Math.max(-1.0, Math.min(1.0, touchStartRef.current.initX + deltaX));
-    const nextY = Math.max(-1.0, Math.min(1.0, touchStartRef.current.initY + deltaY));
-    setTouchOffset({ x: nextX, y: nextY });
-  };
-
-  const handleTouchEnd = () => {
-    touchStartRef.current = null;
-  };
-
-  const handleResetPosition = () => {
-    setTouchOffset({ x: 0, y: 0 });
-    triggerHaptic(40);
-  };
-
-  // Tự động kết nối phòng nếu có mã phòng trong URL
-  useEffect(() => {
-    if (initialRoom && initialRoom.length === 6 && !connected) {
-      handleConnect(initialRoom);
-    }
-  }, [initialRoom]);
-
-  const handleConnect = async (roomToJoin: string) => {
-    const cleanRoom = roomToJoin.trim();
-    if (cleanRoom.length !== 6) {
-      setErrorMessage("Mã PIN phòng phải gồm 6 chữ số.");
-      return;
-    }
-
-    setConnecting(true);
-    setErrorMessage(null);
-
-    const deviceName =
-      typeof navigator !== "undefined"
-        ? /iPhone|iPad/i.test(navigator.userAgent)
-          ? "Apple iPhone"
-          : /Android/i.test(navigator.userAgent)
-          ? "Android Phone"
-          : "Thiết bị di động"
-        : "Điện thoại";
-
-    try {
-      // 1. Kênh chính: Supabase Realtime Broadcast (WebSockets tức thì < 20ms)
-      const sender = remoteSyncService.connectFromPhone(cleanRoom, deviceName, {
-        onSubscribed: () => {
-          setActiveRoomId(cleanRoom);
-          setConnected(true);
-          triggerHaptic([40, 60, 40]);
-        },
-        onLaptopAction: (action: any) => {
-          handleLaptopAction(action);
-        },
-      });
-      phoneSenderRef.current = sender;
-
-      // 2. Kênh phụ 1: SSE fallback để nhận lệnh reset / clean liên tục
-      if (phoneSseRef.current) {
-        phoneSseRef.current.close();
+  const connect = useCallback(
+    async (value: string) => {
+      if (joining.current) return;
+      if (!/^\d{6}$/.test(value)) {
+        setError("Nhập đủ 6 chữ số trên máy tính.");
+        return;
       }
+      joining.current = true;
+      setConnecting(true);
+      setError("");
+      const nextSession = sessionId();
       try {
-        const sse = new EventSource(`/api/remote/stream?roomId=${cleanRoom}`);
-        phoneSseRef.current = sse;
-        sse.onmessage = (event) => {
-          try {
-            const room = JSON.parse(event.data);
-            if (room.actions && room.actions.length > 0) {
-              const lastAction = room.actions[room.actions.length - 1];
-              if (lastAction && lastAction.timestamp > lastProcessedActionTimeRef.current) {
-                lastProcessedActionTimeRef.current = lastAction.timestamp;
-                handleLaptopAction(lastAction);
-              }
+        const response = await fetch("/api/remote/room", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "join",
+            roomId: value,
+            sessionId: nextSession,
+            deviceName: /iPhone|iPad/i.test(navigator.userAgent)
+              ? "iPhone / iPad"
+              : /Android/i.test(navigator.userAgent)
+                ? "Android"
+                : "Bộ điều khiển trình duyệt",
+          }),
+        });
+        if (!response.ok)
+          throw new Error(
+            "Mã phòng không tồn tại hoặc đã hết hạn. Mở lại mã trên máy tính.",
+          );
+        session.current = nextSession;
+        sequence.current = 0;
+        // Laptop and phone clocks can differ; deduplicate within the laptop's timeline.
+        lastAction.current = 0;
+        sender.current?.disconnect();
+        stream.current?.close();
+        if (!httpOnly && !localRemoteTransport())
+          sender.current = remoteSyncService.connectFromPhone(
+            value,
+            /iPhone/i.test(navigator.userAgent) ? "iPhone" : "Điện thoại",
+            { onLaptopAction: receive },
+          );
+        if (!httpOnly) {
+          const sse = new EventSource(`/api/remote/stream?roomId=${value}`);
+          sse.onmessage = (event) => {
+            try {
+              const state = JSON.parse(event.data);
+              for (const action of state.actions || []) receive(action);
+            } catch {
+              /* malformed packet */
             }
-          } catch (e) {}
-        };
-      } catch (e) {}
+          };
+          stream.current = sse;
+        }
+        setRoom(value);
+        setArmed(false);
+      } catch (e) {
+        setError(
+          e instanceof Error ? e.message : "Chưa kết nối được với máy tính.",
+        );
+      } finally {
+        joining.current = false;
+        setConnecting(false);
+      }
+    },
+    [receive, httpOnly],
+  );
 
-      // 3. Kênh phụ 2: HTTP join route để lưu session
-      fetch("/api/remote/room", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action: "join",
-          roomId: cleanRoom,
-          deviceName,
-        }),
-      }).catch(() => {});
-
-      setActiveRoomId(cleanRoom);
-      setConnected(true);
-      triggerHaptic([40, 60, 40]);
-    } catch (e: any) {
-      setErrorMessage(e.message || "Lỗi kết nối tới Laptop. Hãy kiểm tra lại mã PIN.");
-    } finally {
-      setConnecting(false);
-    }
-  };
-
-  // Kích hoạt cảm biến và Cân bằng góc 0° bằng cử chỉ chạm trực tiếp của người dùng
-  const handleActivateAndCalibrate = async () => {
-    connectTimeRef.current = Date.now();
-    await requestPermission();
-    calibrateZero();
-    setSensorActivated(true);
-    triggerHaptic([30, 40]);
-  };
-
-  // Góc nghiêng tương đối sau khi đã cân bằng 0°
-  // Roll dương = nghiêng sang phải, Roll âm = nghiêng sang trái
-  const tiltDeg = Math.max(-85, Math.min(85, roll * 1.15));
-
-  // CHỈ COI LÀ RÓT KHI NGHIÊNG THỰC TẾ TRÊN ĐỜI THẬT:
-  // 1. Phải sau ít nhất 1.0s kết nối/kích hoạt để tránh vừa kết nối đã tự động rớt chất
-  // 2. Nghiêng dốc rõ rệt (> 20° nghiêng) hoặc dốc chúc mũi điện thoại xuống (pitch < -20°)
-  // 3. Tuyệt đối không rót khi pitch > 20° (đang giơ điện thoại nhìn vào màn hình)
-  const isGracePeriodOver = Date.now() - connectTimeRef.current > 1000;
-  const isPitchPour = pitch < -20;
-  const isRollPour = Math.abs(tiltDeg) > 20;
-  const isActualPouring = isGracePeriodOver && (isRollPour || isPitchPour) && fillPercent > 2;
-  const pourDirection = tiltDeg < -10 ? "left" : "right";
-
-  // Khi đang dốc bình: Nước chảy ra ngoài, mức nước giảm dần và rung haptic
   useEffect(() => {
-    if (isActualPouring && connected && sensorActivated) {
-      triggerHaptic([25, 35]);
+    if (initialRoom && !attempted.current) {
+      attempted.current = true;
+      void connect(initialRoom);
+    }
+  }, [initialRoom, connect]);
+  useEffect(() => {
+    const timer = setInterval(() => setClock(Date.now()), 150);
+    return () => clearInterval(timer);
+  }, []);
 
-      if (!pourIntervalRef.current) {
-        pourIntervalRef.current = setInterval(() => {
-          setFillPercent((prev) => {
-            if (prev <= 5) return 0;
-            return Math.max(0, prev - 4);
+  const sendSnapshot = useCallback(
+    (stop = false, http = true) => {
+      if (!room) return;
+      const sensor = deviceSensors.getData();
+      const sensorAlive =
+        trackingMode === "camera" ||
+        mode !== "sensor" ||
+        phoneMotionFresh(sensor.lastUpdated, Date.now());
+      const packet = {
+        ...packetRef.current,
+        pourArmed:
+          !stop &&
+          !document.hidden &&
+          sensorAlive &&
+          packetRef.current.pourArmed,
+        calibrated:
+          !stop &&
+          !document.hidden &&
+          sensorAlive &&
+          packetRef.current.calibrated,
+        sessionId: session.current,
+        sequence: ++sequence.current,
+        sentAt: Date.now(),
+      };
+      sender.current?.sendMotion(packet);
+      if (http && (!httpBusy.current || stop)) {
+        if (!stop) httpBusy.current = true;
+        const started = performance.now();
+        const controller = new AbortController();
+        const budget = !stop
+          ? setTimeout(() => controller.abort(), PHONE_SIGNAL_TIMEOUT)
+          : null;
+        void fetch("/api/remote/sync", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ roomId: room, sensorData: packet }),
+          keepalive: stop,
+          signal: controller.signal,
+        })
+          .then(async (response) => {
+            const data = await response.json();
+            const elapsed = performance.now() - started;
+            if (!response.ok || elapsed > PHONE_SIGNAL_TIMEOUT) {
+              setNetworkLatency(Infinity);
+              return;
+            }
+            setNetworkLatency(elapsed);
+            for (const action of data.actions || []) receive(action);
+          })
+          .catch(() => {
+            setNetworkLatency(Infinity);
+          })
+          .finally(() => {
+            if (budget) clearTimeout(budget);
+            if (!stop) httpBusy.current = false;
           });
-          setBeakerFillPercent((prev) => Math.min(85, prev + 4));
-          triggerHaptic(30);
-        }, 120);
       }
-    } else {
-      if (pourIntervalRef.current) {
-        clearInterval(pourIntervalRef.current);
-        pourIntervalRef.current = null;
-      }
-    }
-
-    return () => {
-      if (pourIntervalRef.current) {
-        clearInterval(pourIntervalRef.current);
-        pourIntervalRef.current = null;
-      }
-    };
-  }, [isActualPouring, connected, sensorActivated, triggerHaptic]);
-
-  // Gửi dữ liệu cảm biến từ điện thoại lên Laptop liên tục (25fps)
+    },
+    [room, mode, trackingMode, receive],
+  );
   useEffect(() => {
-    if (!connected || !activeRoomId || !sensorActivated) return;
-
-    const now = Date.now();
-    if (now - lastSentRef.current < 40) return;
-    lastSentRef.current = now;
-
-    const motionPayload = {
-      pitch,
-      roll: tiltDeg,
-      isPourTilted: isActualPouring,
-      pourIntensity: isActualPouring
-        ? Math.min(1.0, Math.max((Math.abs(tiltDeg) - 20) / 25, (Math.abs(pitch) - 20) / 25))
-        : 0,
-      isShaking,
-      touchX: touchOffset.x,
-      touchY: touchOffset.y,
-      chemicalName,
-      chemicalFormula,
-      liquidColor,
+    if (!room) return;
+    let frame = 0;
+    const timer = setInterval(() => sendSnapshot(false, ++frame % 2 === 0), 80);
+    const stop = () => {
+      setArmed(false);
+      sendSnapshot(true);
     };
+    const hidden = () => {
+      if (document.hidden) stop();
+    };
+    window.addEventListener("blur", stop);
+    window.addEventListener("pagehide", stop);
+    window.addEventListener("orientationchange", stop);
+    document.addEventListener("visibilitychange", hidden);
+    return () => {
+      clearInterval(timer);
+      sendSnapshot(true);
+      window.removeEventListener("blur", stop);
+      window.removeEventListener("pagehide", stop);
+      window.removeEventListener("orientationchange", stop);
+      document.removeEventListener("visibilitychange", hidden);
+    };
+  }, [room, sendSnapshot]);
+  // The release packet must bypass periodic throttling.
+  useEffect(() => {
+    sendSnapshot(!armed);
+  }, [armed, sendSnapshot]);
+  useEffect(() => {
+    if (!ready || !feedbackFresh) setArmed(false);
+  }, [ready, feedbackFresh]);
+  useEffect(
+    () => () => {
+      sender.current?.disconnect();
+      stream.current?.close();
+      deviceSensors.stopListening();
+    },
+    [],
+  );
 
-    if (phoneSenderRef.current) {
-      phoneSenderRef.current.sendMotion(motionPayload);
-    }
-
-    fetch("/api/remote/sync", {
+  const action = (payload: Omit<RemoteActionPayload, "timestamp">) => {
+    setArmed(false);
+    const next = {
+      ...payload,
+      origin: "phone" as const,
+      id: sessionId(),
+      timestamp: Date.now(),
+    };
+    sender.current?.sendAction(next);
+    void fetch("/api/remote/sync", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        roomId: activeRoomId,
-        sensorData: motionPayload,
-      }),
-    }).catch(() => {});
-  }, [connected, activeRoomId, sensorActivated, pitch, tiltDeg, isActualPouring, isShaking, touchOffset, chemicalName, chemicalFormula, liquidColor]);
-
-  // Làm đầy lại bình hóa chất
-  const handleRefillBottle = () => {
-    setFillPercent(100);
-    setBeakerFillPercent(0);
-    triggerHaptic([40, 50]);
-    if (phoneSenderRef.current) {
-      phoneSenderRef.current.sendAction({ type: "clean", timestamp: Date.now() });
-    }
+      body: JSON.stringify({ roomId: room, action: next }),
+    });
   };
-
-  // Chọn hóa chất nạp vào bình trực tiếp từ điện thoại
-  const handleSelectChemical = (chem: (typeof COMMON_CHEMICALS)[0]) => {
-    setChemicalName(chem.name);
-    setChemicalFormula(chem.formula);
-    setLiquidColor(chem.color);
-    setFillPercent(100);
-    triggerHaptic([40, 40]);
-
-    if (phoneSenderRef.current) {
-      phoneSenderRef.current.sendAction({
-        type: "select_chemical",
-        chemicalId: chem.id,
-        chemicalName: chem.name,
-        chemicalFormula: chem.formula,
-        liquidColor: chem.color,
-        timestamp: Date.now(),
-      });
-    }
+  const activate = async () => {
+    setArmed(false);
+    setError("");
+    if (await sensors.requestPermission()) {
+      sensors.calibrateZero();
+      setMode("sensor");
+    } else setError(deviceSensors.getData().permissionError);
+  };
+  const pad = useRef<HTMLDivElement>(null);
+  const movePad = (event: React.PointerEvent) => {
+    if (
+      !pad.current ||
+      (!event.currentTarget.hasPointerCapture(event.pointerId) &&
+        event.type !== "pointerdown")
+    )
+      return;
+    const rect = pad.current.getBoundingClientRect();
+    setTouch({
+      x: Math.max(
+        -1,
+        Math.min(1, ((event.clientX - rect.left) / rect.width) * 2 - 1),
+      ),
+      y: Math.max(0, Math.min(1, 1 - (event.clientY - rect.top) / rect.height)),
+    });
   };
 
   return (
-    <div className="min-h-screen bg-[#070b14] text-slate-100 flex flex-col justify-between p-3 sm:p-4 select-none font-sans overflow-hidden">
-      {/* ─── Top Bar: Trạng thái & Tiêu đề ─── */}
-      <header className="flex items-center justify-between py-2 border-b border-slate-800/80">
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-emerald-500 to-cyan-500 flex items-center justify-center text-white shadow-md">
-            <Smartphone className="w-4 h-4" />
-          </div>
-          <div>
-            <h1 className="text-xs font-black text-white tracking-wide">
-              SimLab Wand Remote
-            </h1>
-            <p className="text-[10px] text-slate-400 font-medium">
-              Tay cầm cảm biến • Cầm nghiêng để rót
-            </p>
-          </div>
-        </div>
-
-        {connected ? (
-          <div className="flex items-center gap-1.5">
-            <button
-              onClick={() => {
-                setFillPercent(100);
-                setBeakerFillPercent(0);
-                triggerHaptic([40, 60]);
-                if (phoneSenderRef.current) {
-                  phoneSenderRef.current({
-                    pitch: 0,
-                    roll: 0,
-                    yaw: 0,
-                    touchX: 0,
-                    touchY: 0,
-                    isPourTilted: false,
-                    pourIntensity: 0,
-                    isShaking: false,
-                    motionMagnitude: 0,
-                    action: { type: "clean", timestamp: Date.now() },
-                  });
-                }
-              }}
-              className="text-[10px] px-2 py-1 rounded-lg bg-rose-950/70 hover:bg-rose-900 text-rose-300 border border-rose-700/60 flex items-center gap-1 font-semibold"
-              title="Rửa sạch cốc và nạp đầy lại bình"
-            >
-              <RotateCcw className="w-3 h-3 text-rose-400" />
-              <span>Rửa sạch</span>
-            </button>
-            <button
-              onClick={handleResetPosition}
-              className="text-[10px] px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-teal-300 border border-slate-700 flex items-center gap-1 font-semibold"
-              title="Đưa bình về vị trí ban đầu"
-            >
-              <RotateCcw className="w-3 h-3 text-teal-400" />
-              <span>Về giữa</span>
-            </button>
-            <button
-              onClick={() => {
-                calibrateZero();
-                triggerHaptic(50);
-              }}
-              className="text-[10px] px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 flex items-center gap-1 font-semibold"
-              title="Cân bằng lại vị trí cầm hiện tại thành 0°"
-            >
-              <Compass className="w-3 h-3 text-sky-400" />
-              <span>Cân bằng 0°</span>
-            </button>
-            <div className="flex items-center gap-1 px-2 py-1 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[10px] font-bold">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-              <span>{activeRoomId}</span>
-            </div>
-          </div>
-        ) : (
-          <span className="text-[10px] px-2 py-0.5 rounded-lg bg-slate-800 text-slate-400 font-mono">
-            Chưa kết nối
-          </span>
+    <main className="remote-page">
+      <WorkspaceGuide
+        guide={
+          !room
+            ? guides.remoteConnect
+            : mode === "setup"
+              ? guides.remoteSetup
+              : guides.remoteControl
+        }
+      />
+      <header className="remote-header">
+        <a href="/">
+          simlab<span>.</span>
+        </a>
+        <span>
+          <Smartphone size={15} /> Điều khiển điện thoại
+        </span>
+        <GuideButton />
+        {room && (
+          <button
+            onClick={() => {
+              sendSnapshot(true);
+              setRoom("");
+              setMode("setup");
+              sender.current?.disconnect();
+              stream.current?.close();
+            }}
+            aria-label="Ngắt kết nối"
+          >
+            <X size={18} />
+          </button>
         )}
       </header>
-
-      {/* ─── MAIN CONTENT ─── */}
-      {!connected ? (
-        // ── 1. Form Ghép Nối 6 Chữ Số ──
-        <main className="flex-1 flex flex-col items-center justify-center max-w-sm mx-auto w-full py-8 text-center">
-          <div className="w-16 h-16 rounded-3xl bg-slate-900 border border-slate-800 shadow-2xl flex items-center justify-center mb-5 ring-1 ring-white/10">
-            <Zap className="w-8 h-8 text-emerald-400 animate-pulse" />
-          </div>
-
-          <h2 className="text-lg font-bold text-white mb-1">
-            Ghép Nối Với Laptop / PC
-          </h2>
-          <p className="text-xs text-slate-400 mb-6 leading-relaxed">
-            Nhập mã PIN 6 chữ số đang hiển thị trên màn hình Laptop để kết nối điện thoại làm tay cầm cảm biến.
+      {!room ? (
+        <section className="remote-connect">
+          <p className="remote-eyebrow">KẾT NỐI VỚI BÀN THỰC HÀNH</p>
+          <h1>
+            Điện thoại của bạn.
+            <br />
+            Một tay cầm cho phòng lab.
+          </h1>
+          <p>
+            Trên máy tính, chọn <b>Điện thoại → Ghép điện thoại</b>. Nhập mã 6
+            số hoặc quét QR để bắt đầu.
           </p>
-
-          <div className="w-full space-y-3">
-            <div className="relative">
-              <input
-                type="text"
-                pattern="[0-9]*"
-                maxLength={6}
-                value={roomIdInput}
-                onChange={(e) => setRoomIdInput(e.target.value.replace(/\D/g, ""))}
-                placeholder="482 195"
-                className="w-full text-center text-3xl font-black font-mono tracking-widest bg-slate-900/90 border-2 border-slate-700 focus:border-emerald-500 rounded-2xl py-3 text-white placeholder-slate-600 outline-none transition-all shadow-inner"
-              />
-            </div>
-
-            {errorMessage && (
-              <div className="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs flex items-center gap-1.5 text-left">
-                <AlertCircle className="w-4 h-4 shrink-0 text-rose-400" />
-                <span>{errorMessage}</span>
-              </div>
-            )}
-
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              void connect(pin);
+            }}
+          >
+            <label htmlFor="room-pin">Mã ghép nối</label>
+            <input
+              id="room-pin"
+              inputMode="numeric"
+              autoComplete="off"
+              maxLength={6}
+              value={pin}
+              placeholder="000000"
+              onChange={(event) =>
+                setPin(event.target.value.replace(/\D/g, ""))
+              }
+            />
             <button
-              onClick={() => handleConnect(roomIdInput)}
-              disabled={connecting || roomIdInput.length !== 6}
-              className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 disabled:opacity-40 text-white font-bold text-sm shadow-xl shadow-emerald-600/30 active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer"
+              className="remote-primary"
+              disabled={connecting || pin.length !== 6}
             >
               {connecting ? (
-                <span>Đang kết nối tới Laptop...</span>
+                "Đang kết nối…"
               ) : (
                 <>
-                  <CheckCircle2 className="w-4 h-4" />
-                  <span>Kết Nối Ngay</span>
+                  Ghép điện thoại <ArrowRight size={16} />
                 </>
               )}
             </button>
-          </div>
-        </main>
-      ) : !sensorActivated ? (
-        // ── 2. MÀN HÌNH KÍCH HOẠT CẢM BIẾN & CÂN BẰNG 0° BẰNG CHẠM TRỰC TIẾP ──
-        <main className="flex-1 flex flex-col items-center justify-center max-w-sm mx-auto w-full py-6 text-center animate-in fade-in zoom-in-95 duration-200">
-          <div className="w-20 h-20 rounded-full bg-emerald-500/20 border-2 border-emerald-400 shadow-[0_0_30px_rgba(16,185,129,0.3)] flex items-center justify-center mb-5 animate-pulse">
-            <Smartphone className="w-10 h-10 text-emerald-400" />
-          </div>
-
-          <h2 className="text-base font-bold text-white mb-2">
-            Đã Ghép Nối Với Phòng {activeRoomId}
-          </h2>
-          <p className="text-xs text-slate-300 mb-6 leading-relaxed px-2">
-            Hãy cầm điện thoại đứng tự nhiên trên tay như một bình hóa chất, sau đó bấm nút bên dưới để <strong className="text-emerald-400 font-bold">Kích hoạt cảm biến & Cân bằng 0°</strong>.
-          </p>
-
-          <button
-            onClick={handleActivateAndCalibrate}
-            className="w-full py-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-slate-950 font-black text-sm shadow-2xl shadow-emerald-500/40 active:scale-95 transition-all flex items-center justify-center gap-2.5 cursor-pointer ring-2 ring-white/30"
-          >
-            <Compass className="w-5 h-5 text-slate-950" />
-            <span>BẮT ĐẦU ĐIỀU KHIỂN (CÂN BẰNG 0°)</span>
-          </button>
-        </main>
+          </form>
+          <ol>
+            <li>Giữ điện thoại ở tư thế thoải mái.</li>
+            <li>Cân bằng 0° để xác định tư thế ban đầu.</li>
+            <li>Thử nghiêng trái/phải trước khi cho phép rót.</li>
+          </ol>
+        </section>
       ) : (
-        // ── 3. Giao diện Bình Hóa Chất Chân Thật (Nghiêng Thật Ngoài Đời Là Đổ) ──
-        <main className="flex-1 flex flex-col justify-between py-1 max-w-sm mx-auto w-full text-center">
-          {/* Thanh hiển thị trạng thái góc nghiêng thời gian thực */}
-          <div className="px-3 py-1.5 bg-slate-900/90 rounded-2xl border border-slate-800 text-slate-300 text-[11px] flex items-center justify-between">
-            <div className="flex items-center gap-1.5">
-              <span className={`w-2.5 h-2.5 rounded-full ${isActualPouring ? "bg-amber-400 animate-ping" : "bg-emerald-400"}`} />
-              <span className="font-semibold text-slate-200">
-                Góc nghiêng: <strong className={isActualPouring ? "text-amber-400 font-bold" : "text-emerald-400 font-bold"}>{Math.round(tiltDeg)}°</strong>
-              </span>
-            </div>
-            <span className={`text-[10px] px-2 py-0.5 rounded-md font-bold ${
-              isActualPouring
-                ? "bg-amber-500/20 text-amber-300 border border-amber-500/40"
-                : "bg-slate-800 text-slate-400"
-            }`}>
-              {isActualPouring ? (pourDirection === "left" ? "ĐANG RÓT SANG TRÁI" : "ĐANG RÓT VÀO CỐC") : "THẲNG ĐỨNG TRÊN TAY"}
-            </span>
+        <div className="remote-workspace" data-tracking-mode={trackingMode}>
+          <div className="remote-connection">
+            <span className={feedbackFresh ? "is-connected" : ""} /> Phòng{" "}
+            <b>{room}</b>
+            <small>
+              {!networkReady
+                ? networkLatency === null
+                  ? "Đang kiểm tra độ trễ kết nối…"
+                  : "Đường truyền chậm · đã khóa rót. Dùng kết nối Wi‑Fi hoặc HTTPS ổn định."
+                : feedbackFresh
+                  ? "Máy tính đang nhận điều khiển"
+                  : "Đang chờ phản hồi từ máy tính…"}
+            </small>
           </div>
-
-          {/* ── KHU VỰC BÌNH HÓA CHẤT & TOUCHPAD TỰ DO ── */}
-          <div
-            onTouchStart={handleTouchStart}
-            onTouchMove={handleTouchMove}
-            onTouchEnd={handleTouchEnd}
-            onMouseDown={handleTouchStart}
-            onMouseMove={handleTouchMove}
-            onMouseUp={handleTouchEnd}
-            className="relative w-full h-72 flex items-center justify-center my-auto overflow-hidden cursor-grab active:cursor-grabbing touch-none select-none"
-          >
-            {/* Vòng hào quang định vị góc nghiêng */}
-            <div
-              className={`absolute w-60 h-60 rounded-full border transition-all duration-200 pointer-events-none ${
-                isActualPouring
-                  ? "border-cyan-400/80 shadow-[0_0_40px_rgba(56,189,248,0.5)] scale-105"
-                  : isShaking
-                  ? "border-amber-400/80 shadow-[0_0_40px_rgba(245,158,11,0.5)] scale-105 animate-pulse"
-                  : "border-slate-800/80"
-              }`}
-            />
-
-            {/* BÌNH HÓA CHẤT THỦY TINH VECTOR CAO CẤP */}
-            <div
-              className="relative transition-transform duration-75 ease-out select-none pointer-events-none"
-              style={{
-                transform: `translate(${touchOffset.x * 40}px, ${-touchOffset.y * 30}px) rotate(${tiltDeg}deg) scale(${isShaking ? 1.05 : 1.0})`,
-                transformOrigin: "50% 80%",
-              }}
-            >
-              <svg width="140" height="210" viewBox="0 0 150 220" className="drop-shadow-2xl overflow-visible">
-                <defs>
-                  <linearGradient id="glassBodyGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                    <stop offset="0%" stopColor="rgba(255,255,255,0.45)" />
-                    <stop offset="15%" stopColor="rgba(255,255,255,0.12)" />
-                    <stop offset="70%" stopColor="rgba(255,255,255,0.08)" />
-                    <stop offset="90%" stopColor="rgba(255,255,255,0.22)" />
-                    <stop offset="100%" stopColor="rgba(255,255,255,0.50)" />
-                  </linearGradient>
-
-                  <linearGradient id="stopperGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stopColor="rgba(241,245,249,0.7)" />
-                    <stop offset="50%" stopColor="rgba(148,163,184,0.4)" />
-                    <stop offset="100%" stopColor="rgba(241,245,249,0.8)" />
-                  </linearGradient>
-
-                  <linearGradient id="glassShineGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-                    <stop offset="0%" stopColor="rgba(255,255,255,0.85)" />
-                    <stop offset="60%" stopColor="rgba(255,255,255,0.3)" />
-                    <stop offset="100%" stopColor="rgba(255,255,255,0.05)" />
-                  </linearGradient>
-
-                  <clipPath id="flaskInnerClip">
-                    <path d="M 62 48 L 88 48 L 88 78 Q 132 88 132 128 L 132 196 Q 132 212 116 212 L 34 212 Q 18 212 18 196 L 18 128 Q 18 88 62 78 Z" />
-                  </clipPath>
-                </defs>
-
-                {/* 1. NÚT MÀI THỦY TINH TRÊN NẮP */}
-                <g>
-                  <rect x="58" y="6" width="34" height="15" rx="5" fill="url(#stopperGrad)" stroke="rgba(255,255,255,0.8)" strokeWidth="1.5" />
-                  <polygon points="63,21 87,21 84,36 66,36" fill="url(#stopperGrad)" stroke="rgba(255,255,255,0.6)" strokeWidth="1" />
-                  <line x1="68" y1="9" x2="68" y2="18" stroke="rgba(255,255,255,0.7)" strokeWidth="1" />
-                  <line x1="75" y1="9" x2="75" y2="18" stroke="rgba(255,255,255,0.7)" strokeWidth="1" />
-                  <line x1="82" y1="9" x2="82" y2="18" stroke="rgba(255,255,255,0.7)" strokeWidth="1" />
-                </g>
-
-                {/* 2. VÀNH MIỆNG BÌNH RÓT */}
-                <ellipse cx="75" cy="36" rx="20" ry="5.5" fill="rgba(255,255,255,0.25)" stroke="rgba(255,255,255,0.9)" strokeWidth="2" />
-                <ellipse cx="75" cy="36" rx="14" ry="3.5" fill="none" stroke="rgba(255,255,255,0.5)" strokeWidth="1" />
-
-                {/* 2.5. NỀN THÂN BÌNH THỦY TINH */}
-                <path
-                  d="M 62 38 L 88 38 L 88 78 Q 132 88 132 128 L 132 196 Q 132 212 116 212 L 34 212 Q 18 212 18 196 L 18 128 Q 18 88 62 78 Z"
-                  fill="#0b1329"
-                  stroke="rgba(255,255,255,0.95)"
-                  strokeWidth="2.5"
-                />
-
-                {/* 3. DUNG DỊCH HÓA CHẤT BÊN TRONG */}
-                <g clipPath="url(#flaskInnerClip)">
-                  <rect
-                    x="10"
-                    y={212 - (fillPercent * 1.55)}
-                    width="130"
-                    height="215"
-                    fill={liquidColor}
-                    opacity={0.88}
-                    className="transition-all duration-100 ease-out"
+          {mode === "setup" ? (
+            <section className="remote-setup">
+              <p className="remote-eyebrow">01 / CHỌN CÁCH ĐIỀU KHIỂN</p>
+              <h1>Thử chuyển động trước.</h1>
+              <p>
+                Giữ điện thoại theo chiều dọc, hơi ngả về phía bạn. Bấm bật cảm
+                biến rồi giữ yên để lấy mốc 0°.
+              </p>
+              <button
+                className="remote-primary"
+                onClick={() => {
+                  setTrackingMode("inertial");
+                  void activate();
+                }}
+              >
+                <Smartphone size={17} /> Dùng cảm biến điện thoại
+              </button>
+              <button
+                className="remote-primary"
+                onClick={() => {
+                  setArmed(false);
+                  setError("");
+                  setTrackingMode("camera");
+                  setTrackingEpoch(sessionId());
+                  setMode("touch");
+                }}
+              >
+                Theo dõi điện thoại bằng webcam
+              </button>
+              <button
+                onClick={() => {
+                  setMode("touch");
+                  setTrackingMode("touch");
+                  setManualRoll(0);
+                  setArmed(false);
+                }}
+              >
+                Dùng bảng chạm, không cần cảm biến
+              </button>
+              <p className="remote-note">
+                Android Chrome và iPhone Safari cần HTTPS để đọc cảm biến. Nếu
+                mở bằng địa chỉ HTTP trong Wi-Fi, hãy dùng bảng chạm hoặc bản
+                web HTTPS.
+              </p>
+            </section>
+          ) : (
+            <>
+              {trackingMode === "camera" && (
+                <section className="remote-marker-panel">
+                  <h1>Nâng điện thoại · bình nâng theo</h1>
+                  <p>
+                    Hướng màn hình này về webcam máy tính. Giữ trọn dấu đen
+                    trắng trong khung; nâng và di chuyển điện thoại. Không dùng
+                    hình bàn tay để cầm bình.
+                  </p>
+                  <Image
+                    unoptimized
+                    src="/markers/phone-37.svg"
+                    alt="Dấu nhận diện điện thoại số 37"
+                    width="300"
+                    height="300"
+                    draggable={false}
                   />
-
-                  {/* Mặt thoáng chất lỏng (Meniscus) nghiêng ngược góc để giữ thăng bằng tự nhiên */}
-                  <ellipse
-                    cx="75"
-                    cy={212 - (fillPercent * 1.55)}
-                    rx="56"
-                    ry="9"
-                    fill="rgba(255,255,255,0.4)"
-                    style={{
-                      transform: `rotate(${-tiltDeg}deg)`,
-                      transformOrigin: `75px ${212 - (fillPercent * 1.55)}px`,
+                  <button
+                    onClick={() => {
+                      setArmed(false);
+                      setTrackingEpoch(sessionId());
                     }}
-                    className="transition-transform duration-75"
-                  />
-
-                  {/* Bọt khí sủi tăm khi lắc trộn */}
-                  {isShaking && (
-                    <g className="animate-pulse">
-                      <circle cx="45" cy="180" r="3" fill="white" opacity="0.8" />
-                      <circle cx="75" cy="160" r="4.5" fill="white" opacity="0.9" />
-                      <circle cx="105" cy="175" r="3.5" fill="white" opacity="0.85" />
+                  >
+                    Đặt lại vị trí chuẩn
+                  </button>
+                  <button onClick={() => void activate()}>
+                    Bật thêm cảm biến góc (HTTPS)
+                  </button>
+                  <small>
+                    Mất dấu hoặc mất kết nối sẽ khóa rót. Camera đo chuyển động
+                    tương đối; không phải tọa độ mét tuyệt đối.
+                  </small>
+                </section>
+              )}
+              {trackingMode === "inertial" && (
+                <p className="remote-control-hint">
+                  Vị trí từ cảm biến là ước lượng ngắn hạn, có thể trôi. Nhấn
+                  Cân bằng trước mỗi lượt; dùng camera khi cần bình đi theo vị
+                  trí rõ ràng.{" "}
+                  {!sensors.linearMotionAvailable &&
+                    "Chưa nhận gia tốc tuyến tính · chưa cho phép rót."}
+                </p>
+              )}
+              <section className="remote-pose">
+                <div className="remote-section-title">
+                  <h1>
+                    {mode === "sensor"
+                      ? "Lọ theo góc điện thoại"
+                      : "Điều khiển bằng bảng chạm"}
+                  </h1>
+                  <button
+                    onClick={() => {
+                      setArmed(false);
+                      sensors.calibrateZero();
+                      setTrackingEpoch(sessionId());
+                      setManualRoll(0);
+                    }}
+                  >
+                    <RotateCcw size={14} /> Cân bằng 0°
+                  </button>
+                </div>
+                <div className="remote-pose-content">
+                  <svg
+                    viewBox="0 0 180 150"
+                    role="img"
+                    aria-label={`Lọ nghiêng ${Math.round(roll)} độ; góc âm sang trái, góc dương sang phải`}
+                  >
+                    <path d="M15 135H165" stroke="#ccd8ce" />
+                    <g transform={`translate(90 82) rotate(${roll})`}>
+                      <path
+                        d="M-10-55H10V-36L27-21V44Q27 49 22 49H-22Q-27 49-27 44V-21L-10-36Z"
+                        fill="#f2f8f7"
+                        stroke="#78988e"
+                        strokeWidth="2"
+                      />
+                      <path
+                        d="M-25 4H25V43Q25 47 21 47H-21Q-25 47-25 43Z"
+                        fill={feedback.liquidColor}
+                        opacity=".7"
+                      />
+                      <rect
+                        x="-20"
+                        y="12"
+                        width="40"
+                        height="23"
+                        rx="2"
+                        fill="white"
+                      />
+                      <text
+                        y="27"
+                        textAnchor="middle"
+                        fontSize="9"
+                        fill="#244439"
+                      >
+                        {feedback.chemicalFormula || "Lọ"}
+                      </text>
                     </g>
-                  )}
-                </g>
-
-                {/* 4. VỎ THỦY TINH BÌNH HÓA CHẤT */}
-                <path
-                  d="M 62 38 L 88 38 L 88 78 Q 132 88 132 128 L 132 196 Q 132 212 116 212 L 34 212 Q 18 212 18 196 L 18 128 Q 18 88 62 78 Z"
-                  fill="url(#glassBodyGrad)"
-                  stroke="rgba(255,255,255,0.85)"
-                  strokeWidth="2.5"
-                  strokeLinejoin="round"
-                />
-
-                {/* 5. VẠCH CHIA ĐỘ THỂ TÍCH */}
-                <g className="font-mono text-[7.5px] fill-white/80 select-none">
-                  <line x1="22" y1="80" x2="32" y2="80" stroke="rgba(255,255,255,0.8)" strokeWidth="1.2" />
-                  <text x="35" y="83">200ml</text>
-
-                  <line x1="22" y1="120" x2="30" y2="120" stroke="rgba(255,255,255,0.8)" strokeWidth="1.2" />
-                  <text x="33" y="123">150ml</text>
-
-                  <line x1="22" y1="160" x2="30" y2="160" stroke="rgba(255,255,255,0.8)" strokeWidth="1.2" />
-                  <text x="33" y="163">100ml</text>
-                </g>
-
-                {/* 6. TEM NHÃN DÁN HÓA CHẤT TIÊU CHUẨN */}
-                <g className="select-none pointer-events-none">
-                  <rect x="36" y="112" width="78" height="52" rx="4" fill="rgba(255,255,255,0.96)" stroke="#cbd5e1" strokeWidth="1" filter="drop-shadow(0 2px 4px rgba(0,0,0,0.25))" />
-                  <text x="75" y="130" textAnchor="middle" fill="#0f172a" fontSize="13" fontWeight="900" fontFamily="sans-serif">
-                    {chemicalFormula}
-                  </text>
-                  <text x="75" y="144" textAnchor="middle" fill="#334155" fontSize="8" fontWeight="bold" fontFamily="sans-serif">
-                    {chemicalName}
-                  </text>
-                  <text x="75" y="157" textAnchor="middle" fill="#64748b" fontSize="6.5" fontWeight="600" fontFamily="sans-serif">
-                    ⚠️ GHS07 • Dung dịch P.A
-                  </text>
-                </g>
-
-                {/* 7. VỆT SÁNG PHẢN CHIẾU THỦY TINH */}
-                <path
-                  d="M 126 128 L 126 195 Q 126 206 116 206"
-                  fill="none"
-                  stroke="url(#glassShineGrad)"
-                  strokeWidth="3.5"
-                  strokeLinecap="round"
-                />
-              </svg>
-
-              {/* TIA NƯỚC RÓT CHẢY KHI DỐC BÌNH */}
-              {isActualPouring && (
+                  </svg>
+                  <div>
+                    <b>{Math.round(roll)}°</b>
+                    <span>
+                      {roll < -3
+                        ? "Nghiêng trái"
+                        : roll > 3
+                          ? "Nghiêng phải"
+                          : "Thẳng"}
+                    </span>
+                    <small>Trước/sau: {Math.round(pitch)}°</small>
+                    <small>
+                      {mode === "touch"
+                        ? "Góc từ thanh trượt"
+                        : ready
+                          ? "Có dữ liệu cảm biến"
+                          : "Chưa có tín hiệu cảm biến"}
+                    </small>
+                  </div>
+                </div>
+                {mode === "touch" && (
+                  <label className="remote-angle">
+                    Nghiêng trái / phải
+                    <input
+                      type="range"
+                      min="-70"
+                      max="70"
+                      step="1"
+                      value={manualRoll}
+                      onChange={(event) =>
+                        setManualRoll(Number(event.target.value))
+                      }
+                    />
+                  </label>
+                )}
+                {mode === "sensor" && !ready && (
+                  <p role="status" className="remote-warning">
+                    Đang chờ cảm biến. Nếu không có tín hiệu,{" "}
+                    <button
+                      onClick={() => {
+                        setMode("touch");
+                        setArmed(false);
+                      }}
+                    >
+                      chuyển sang bảng chạm
+                    </button>
+                    .
+                  </p>
+                )}
+              </section>
+              <section className="remote-position">
+                <div className="remote-section-title">
+                  <h2>02 / Đưa lọ đến cốc</h2>
+                  <button
+                    onClick={() => {
+                      setArmed(false);
+                      setTouch({ x: 0, y: 0 });
+                    }}
+                  >
+                    Đặt về đầu
+                  </button>
+                </div>
+                <p>
+                  Kéo chấm để di chuyển lọ. Góc nghiêng chỉ xoay lọ, không tự
+                  kéo lọ về cốc.
+                </p>
                 <div
-                  className={`absolute top-6 pointer-events-none z-30 flex flex-col items-center ${
-                    pourDirection === "left" ? "-left-10" : "-right-10"
-                  }`}
-                  style={{
-                    transform: `rotate(${-tiltDeg}deg)`,
+                  className="remote-touchpad"
+                  ref={pad}
+                  onPointerDown={(event) => {
+                    event.currentTarget.setPointerCapture(event.pointerId);
+                    movePad(event);
                   }}
+                  onPointerMove={movePad}
+                  onPointerCancel={() => setArmed(false)}
                 >
-                  <div
-                    className="w-3 h-40 rounded-full shadow-lg animate-pulse"
+                  <span className="remote-pad-label">Nâng lên ↑</span>
+                  <span
+                    className="remote-pad-target"
+                    style={{ left: "85.5%", top: "45%" }}
+                  >
+                    Cốc
+                  </span>
+                  <i
                     style={{
-                      background: `linear-gradient(to bottom, ${liquidColor}, rgba(255,255,255,0.9), ${liquidColor})`,
-                      boxShadow: `0 0 16px ${liquidColor}`,
+                      left: `${(touch.x + 1) * 50}%`,
+                      top: `${(1 - touch.y) * 100}%`,
                     }}
                   />
                 </div>
-              )}
-            </div>
-
-            {/* CỐC ĐONG THỦY TINH CÓ MỎ HỨNG BÊN DƯỚI */}
-            <div className="absolute -bottom-1 right-2 flex flex-col items-center select-none pointer-events-none">
-              <span className="text-[10px] text-slate-400 font-bold mb-0.5">Cốc hứng ({Math.round(beakerFillPercent)}%)</span>
-              <svg width="84" height="98" viewBox="0 0 88 105" className="drop-shadow-xl overflow-visible">
-                <defs>
-                  <clipPath id="beakerInnerClip">
-                    <rect x="10" y="16" width="68" height="84" rx="4" />
-                  </clipPath>
-                </defs>
-
-                <g clipPath="url(#beakerInnerClip)">
-                  <rect
-                    x="10"
-                    y={100 - (beakerFillPercent * 0.85)}
-                    width="68"
-                    height="85"
-                    fill={liquidColor}
-                    opacity={0.85}
-                    className="transition-all duration-150 ease-out"
+                <div className="remote-position-actions">
+                  <button
+                    onClick={() => {
+                      setArmed(false);
+                      setTouch({ x: 0.71, y: 0.55 });
+                    }}
+                  >
+                    Đưa lọ tới vị trí rót
+                  </button>
+                  <small>Hoặc dùng phím mũi tên trên hai thanh dưới</small>
+                </div>
+                <label className="remote-angle">
+                  Trái / phải
+                  <input
+                    aria-label="Di chuyển lọ trái phải"
+                    type="range"
+                    min="-1"
+                    max="1"
+                    step=".01"
+                    value={touch.x}
+                    onChange={(e) =>
+                      setTouch((t) => ({ ...t, x: Number(e.target.value) }))
+                    }
                   />
-                </g>
-
-                <path
-                  d="M 6 16 L 12 20 L 12 96 Q 12 102 18 102 L 70 102 Q 76 102 76 96 L 76 16 Q 80 16 80 14 Q 76 12 72 16 L 16 16 Z"
-                  fill="rgba(255,255,255,0.08)"
-                  stroke="rgba(255,255,255,0.75)"
-                  strokeWidth="2"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </div>
-          </div>
-
-          {/* HƯỚNG DẪN ĐIỀU KHIỂN ĐA NĂNG */}
-          <div className="py-1 px-3 bg-slate-900/60 rounded-xl border border-slate-800 text-[10.5px] text-slate-400 flex items-center justify-between mb-1">
-            <span className="flex items-center gap-1 text-cyan-300 font-medium">
-              🖐️ Vuốt bình: <strong>Di chuyển tự do</strong>
-            </span>
-            <span className="flex items-center gap-1 text-amber-300 font-medium">
-              📐 Nghiêng máy: <strong>Dốc rót vào cốc</strong>
-            </span>
-          </div>
-
-          {/* CHỌN NHANH HÓA CHẤT TRÊN ĐIỆN THOẠI & NÚT ĐỔ ĐẦY LẠI */}
-          <div className="bg-slate-900/90 p-2.5 rounded-2xl border border-slate-800 flex flex-col gap-2">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold text-slate-300 flex items-center gap-1">
-                <FlaskConical className="w-3 h-3 text-cyan-400" />
-                <span>Nạp hóa chất vào bình:</span>
-              </span>
-              <button
-                onClick={handleRefillBottle}
-                className="text-[10px] text-sky-300 hover:text-white px-2 py-0.5 rounded-lg bg-sky-950/80 border border-sky-800 flex items-center gap-1 font-semibold"
-              >
-                <RotateCcw className="w-2.5 h-2.5" />
-                <span>Đổ đầy lại</span>
-              </button>
-            </div>
-
-            <div className="grid grid-cols-3 gap-1.5">
-              {COMMON_CHEMICALS.map((c) => (
+                </label>
+                <label className="remote-angle">
+                  Độ cao
+                  <input
+                    aria-label="Nâng hạ lọ"
+                    type="range"
+                    min="0"
+                    max="1"
+                    step=".01"
+                    value={touch.y}
+                    onChange={(e) =>
+                      setTouch((t) => ({ ...t, y: Number(e.target.value) }))
+                    }
+                  />
+                </label>
+              </section>
+              <section className="remote-pour">
+                <h2>03 / Giữ nút, nghiêng về phía cốc</h2>
+                <p>
+                  Thử nghiêng trái/phải: lọ phải đi đúng chiều. Khi miệng lọ ở
+                  trên cốc, giữ nút bên dưới rồi nghiêng sang phải khoảng
+                  30–65°. Thả nút để dừng ngay.
+                </p>
                 <button
-                  key={c.id}
-                  onClick={() => handleSelectChemical(c)}
-                  className={`p-1.5 rounded-xl border text-left transition-all ${
-                    chemicalFormula === c.formula
-                      ? "bg-cyan-500/20 border-cyan-400 text-white font-bold ring-1 ring-cyan-400/50"
-                      : "bg-slate-800/80 border-slate-700/80 text-slate-300 hover:bg-slate-700"
-                  }`}
+                  className={`remote-hold ${armed ? "is-armed" : ""}`}
+                  disabled={
+                    !ready ||
+                    !feedbackFresh ||
+                    (trackingMode === "camera" && !feedback.cameraTracked)
+                  }
+                  onPointerDown={(event) => {
+                    event.currentTarget.setPointerCapture(event.pointerId);
+                    setArmed(true);
+                  }}
+                  onPointerUp={() => setArmed(false)}
+                  onPointerCancel={() => setArmed(false)}
+                  onLostPointerCapture={() => setArmed(false)}
+                  onKeyDown={(event) => {
+                    if (
+                      (event.key === " " || event.key === "Enter") &&
+                      !event.repeat
+                    ) {
+                      event.preventDefault();
+                      setArmed(true);
+                    }
+                  }}
+                  onKeyUp={(event) => {
+                    if (event.key === " " || event.key === "Enter") {
+                      event.preventDefault();
+                      setArmed(false);
+                    }
+                  }}
+                  onBlur={() => setArmed(false)}
                 >
-                  <span className="block text-[11px] font-black text-cyan-300">{c.formula}</span>
-                  <span className="block text-[9px] text-slate-400 truncate">{c.name}</span>
+                  <Hand size={19} />{" "}
+                  {armed
+                    ? "Đang cho phép rót · thả để dừng"
+                    : "Giữ để cho phép rót"}
                 </button>
-              ))}
-            </div>
-
-            <div className="text-[10px] text-slate-400 text-center pt-1 border-t border-slate-800/80">
-              💡 Cầm nghiêng điện thoại &gt; 20° để rót • Lắc điện thoại để hòa trộn phản ứng
-            </div>
-          </div>
-        </main>
+                <p className="remote-control-hint" role="status">
+                  {!networkReady
+                    ? "Chưa có kết nối đủ nhanh. Rót được khóa để tránh phản ứng trễ; không cần giữ thử nút."
+                    : feedbackFresh
+                      ? feedback.controlHint
+                      : "Chưa có phản hồi mới · rót đã khóa"}
+                </p>
+                <div className="remote-readings">
+                  <div>
+                    <span>Lọ trên máy tính</span>
+                    <b>{Math.round(feedback.bottleFill * 100)}%</b>
+                  </div>
+                  <div>
+                    <span>Cốc trên máy tính</span>
+                    <b>{Math.round(feedback.beakerFill * 100)}%</b>
+                  </div>
+                </div>
+                <small>Mức chứa mô hình, không phải thể tích mL.</small>
+              </section>
+              <details className="remote-chemicals">
+                <summary>Đổi hóa chất & đặt lại bàn</summary>
+                <p>{feedback.chemicalName}</p>
+                <div>
+                  {CHEMICALS.map((chemical) => (
+                    <button
+                      key={chemical.id}
+                      onClick={() =>
+                        action({
+                          type: "select_chemical",
+                          chemicalId: chemical.id,
+                          chemicalName: chemical.name,
+                          chemicalFormula: chemical.formula,
+                          liquidColor: chemical.color,
+                        })
+                      }
+                    >
+                      {chemical.formula}
+                      <small>{chemical.name}</small>
+                    </button>
+                  ))}
+                </div>
+                <button onClick={() => action({ type: "clean" })}>
+                  <RotateCcw size={14} /> Làm sạch bàn và nạp lại lọ
+                </button>
+              </details>
+            </>
+          )}
+        </div>
       )}
-    </div>
+      {error && (
+        <p className="remote-error" role="alert">
+          {error}
+        </p>
+      )}
+      <footer className="remote-footer">
+        <CheckCircle2 size={14} /> Thả nút, đổi tab hoặc mất tín hiệu đều khóa
+        rót.
+      </footer>
+    </main>
   );
 }
-
 export default function RemotePage() {
   return (
     <Suspense
-      fallback={
-        <div className="min-h-screen bg-[#070b14] flex items-center justify-center text-slate-300 text-xs">
-          Đang nạp SimLab Wand Remote...
-        </div>
-      }
+      fallback={<main className="remote-page">Đang mở bộ điều khiển…</main>}
     >
-      <RemoteControllerContent />
+      <RemoteController />
     </Suspense>
   );
 }

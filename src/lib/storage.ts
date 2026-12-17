@@ -374,6 +374,7 @@ export function loginUser(email: string, password: string, rememberMe: boolean =
   store.session = user.id;
   lsWrite(K_SESSION, user.id, rememberMe);
   lsWrite(K_CURRENT_USER, user, rememberMe);
+  notifyDataChange("auth");
   return user;
 }
 
@@ -390,12 +391,14 @@ export function syncUser(apiUser: User) {
 export function setSession(userId: string, rememberMe: boolean = true): void {
   store.session = userId;
   lsWrite(K_SESSION, userId, rememberMe);
+  notifyDataChange("auth");
 }
 
 export function logout(): void {
   store.session = null;
   lsWrite(K_SESSION, null);
   lsWrite(K_CURRENT_USER, null);
+  notifyDataChange("auth");
 }
 
 export function getCurrentUser(): User | null {

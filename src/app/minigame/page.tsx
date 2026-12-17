@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function MinigamePage() {
   return (
-    <div className="w-full min-h-screen bg-[#060911] text-slate-100 flex flex-col">
+    <div className="w-full min-h-screen bg-[#f4f6f5] text-slate-800 flex flex-col">
       <EquationMinigame />
     </div>
   );

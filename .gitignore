@@ -9,6 +9,7 @@
 
 # testing
 /coverage
+/.qa-system-fixtures.json
 
 # next.js
 /.next/

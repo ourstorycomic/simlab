@@ -7,7 +7,15 @@ export interface Chemical {
   formula: string;
   color: string;
   concentration?: string;
-  category: "acid" | "base" | "indicator" | "metal" | "salt" | "gas" | "organic" | "other";
+  category:
+    | "acid"
+    | "base"
+    | "indicator"
+    | "metal"
+    | "salt"
+    | "gas"
+    | "organic"
+    | "other";
   state: "liquid" | "solid" | "gas" | "aqueous";
   description: string;
   // Khối lượng mol (g/mol)
@@ -41,7 +49,7 @@ export const chemicals: Chemical[] = [
     description: "Dụng cụ quan sát tiêu bản",
     solidType: "chunk",
     solidColor: "#6b7280",
-    liquidColor: "transparent"
+    liquidColor: "transparent",
   },
   {
     id: "onion",
@@ -53,7 +61,7 @@ export const chemicals: Chemical[] = [
     description: "Biểu bì vảy hành",
     solidType: "chunk",
     solidColor: "#ec4899",
-    liquidColor: "transparent"
+    liquidColor: "transparent",
   },
   {
     id: "lens",
@@ -65,7 +73,7 @@ export const chemicals: Chemical[] = [
     description: "Thấu kính hội tụ",
     solidType: "chunk",
     solidColor: "#9ca3af",
-    liquidColor: "transparent"
+    liquidColor: "transparent",
   },
   {
     id: "object",
@@ -77,7 +85,7 @@ export const chemicals: Chemical[] = [
     description: "Vật sáng AB",
     solidType: "chunk",
     solidColor: "#eab308",
-    liquidColor: "transparent"
+    liquidColor: "transparent",
   },
   {
     id: "screen",
@@ -89,7 +97,7 @@ export const chemicals: Chemical[] = [
     description: "Màn chắn hứng ảnh quang học",
     solidType: "chunk",
     solidColor: "#e5e7eb",
-    liquidColor: "transparent"
+    liquidColor: "transparent",
   },
   {
     id: "light-source",
@@ -101,7 +109,7 @@ export const chemicals: Chemical[] = [
     description: "Nguồn phát sáng quang học",
     solidType: "chunk",
     solidColor: "#f59e0b",
-    liquidColor: "transparent"
+    liquidColor: "transparent",
   },
   {
     id: "pendulum",
@@ -113,7 +121,7 @@ export const chemicals: Chemical[] = [
     description: "Quả nặng và dây treo thí nghiệm dao động",
     solidType: "chunk",
     solidColor: "#3b82f6",
-    liquidColor: "transparent"
+    liquidColor: "transparent",
   },
   {
     id: "ruler",
@@ -125,7 +133,7 @@ export const chemicals: Chemical[] = [
     description: "Thước chia vạch đo chiều dài",
     solidType: "chunk",
     solidColor: "#10b981",
-    liquidColor: "transparent"
+    liquidColor: "transparent",
   },
   {
     id: "stopwatch",
@@ -137,7 +145,7 @@ export const chemicals: Chemical[] = [
     description: "Dụng cụ đo thời gian chính xác",
     solidType: "chunk",
     solidColor: "#6366f1",
-    liquidColor: "transparent"
+    liquidColor: "transparent",
   },
   {
     id: "battery",
@@ -149,7 +157,7 @@ export const chemicals: Chemical[] = [
     description: "Nguồn điện một chiều cung cấp hiệu điện thế",
     solidType: "chunk",
     solidColor: "#ef4444",
-    liquidColor: "transparent"
+    liquidColor: "transparent",
   },
   {
     id: "resistor",
@@ -161,7 +169,7 @@ export const chemicals: Chemical[] = [
     description: "Điện trở khảo sát định luật Ohm",
     solidType: "chunk",
     solidColor: "#8b5cf6",
-    liquidColor: "transparent"
+    liquidColor: "transparent",
   },
   {
     id: "ammeter",
@@ -173,7 +181,7 @@ export const chemicals: Chemical[] = [
     description: "Dụng cụ đo cường độ dòng điện",
     solidType: "chunk",
     solidColor: "#06b6d4",
-    liquidColor: "transparent"
+    liquidColor: "transparent",
   },
   {
     id: "voltmeter",
@@ -185,7 +193,7 @@ export const chemicals: Chemical[] = [
     description: "Dụng cụ đo hiệu điện thế",
     solidType: "chunk",
     solidColor: "#f97316",
-    liquidColor: "transparent"
+    liquidColor: "transparent",
   },
   // ─── Acids ───
   {
@@ -659,7 +667,8 @@ export const chemicals: Chemical[] = [
     color: "#4488cc",
     category: "base",
     state: "solid",
-    description: "Kết tủa màu xanh lam, bazơ không tan trong nước, tan trong axit",
+    description:
+      "Kết tủa màu xanh lam, bazơ không tan trong nước, tan trong axit",
     molarMass: 97.56,
     liquidColor: "rgba(68,136,204,0.7)",
     liquidColorEnd: "rgba(68,136,204,0.4)",
@@ -674,7 +683,8 @@ export const chemicals: Chemical[] = [
     color: "#b5532a",
     category: "base",
     state: "solid",
-    description: "Kết tủa màu nâu đỏ, bazơ không tan trong nước, tan trong axit",
+    description:
+      "Kết tủa màu nâu đỏ, bazơ không tan trong nước, tan trong axit",
     molarMass: 106.87,
     liquidColor: "rgba(181,83,42,0.7)",
     liquidColorEnd: "rgba(181,83,42,0.4)",
@@ -689,7 +699,8 @@ export const chemicals: Chemical[] = [
     color: "#88ccaa",
     category: "base",
     state: "solid",
-    description: "Kết tủa màu trắng xanh, dễ bị oxi hóa ngoài không khí thành Fe(OH)₃ nâu đỏ",
+    description:
+      "Kết tủa màu trắng xanh, dễ bị oxi hóa ngoài không khí thành Fe(OH)₃ nâu đỏ",
     molarMass: 89.86,
     liquidColor: "rgba(136,204,170,0.7)",
     liquidColorEnd: "rgba(100,180,140,0.5)",
@@ -704,7 +715,8 @@ export const chemicals: Chemical[] = [
     color: "#f0f4f8",
     category: "base",
     state: "solid",
-    description: "Kết tủa keo trắng, là hidroxit lưỡng tính tan trong cả axit và kiềm mạnh",
+    description:
+      "Kết tủa keo trắng, là hidroxit lưỡng tính tan trong cả axit và kiềm mạnh",
     molarMass: 78.0,
     liquidColor: "rgba(240,244,248,0.7)",
     liquidColorEnd: "rgba(240,244,248,0.4)",
@@ -719,7 +731,8 @@ export const chemicals: Chemical[] = [
     color: "#f0f0f0",
     category: "salt",
     state: "solid",
-    description: "Kết tủa màu trắng, không tan trong nước, hóa đen ngoài ánh sáng",
+    description:
+      "Kết tủa màu trắng, không tan trong nước, hóa đen ngoài ánh sáng",
     molarMass: 143.32,
     liquidColor: "rgba(240,240,240,0.7)",
     liquidColorEnd: "rgba(240,240,240,0.4)",
@@ -1232,7 +1245,8 @@ export const chemicals: Chemical[] = [
     color: "#2c2c2c",
     category: "salt",
     state: "solid",
-    description: "Chất rắn màu đen, tác dụng với axit mạnh giải phóng khí H₂S mùi trứng thối",
+    description:
+      "Chất rắn màu đen, tác dụng với axit mạnh giải phóng khí H₂S mùi trứng thối",
     molarMass: 87.91,
     liquidColor: "rgba(40,40,40,0.7)",
     liquidColorEnd: "rgba(30,30,30,0.5)",
@@ -1248,7 +1262,8 @@ export const chemicals: Chemical[] = [
     concentration: "0.5M",
     category: "salt",
     state: "aqueous",
-    description: "Muối aluminat tan, tạo thành khi nhôm hoặc Al(OH)₃ tác dụng với NaOH",
+    description:
+      "Muối aluminat tan, tạo thành khi nhôm hoặc Al(OH)₃ tác dụng với NaOH",
     molarMass: 81.97,
     liquidColor: "rgba(255,255,255,0.9)",
     liquidColorEnd: "rgba(240,248,255,0.85)",
@@ -1261,7 +1276,8 @@ export const chemicals: Chemical[] = [
     concentration: "0.5M",
     category: "salt",
     state: "aqueous",
-    description: "Muối aluminat tan, tạo thành khi Al tác dụng với dung dịch KOH",
+    description:
+      "Muối aluminat tan, tạo thành khi Al tác dụng với dung dịch KOH",
     molarMass: 98.08,
     liquidColor: "rgba(255,255,255,0.9)",
     liquidColorEnd: "rgba(240,248,255,0.85)",
@@ -1360,7 +1376,8 @@ export const chemicals: Chemical[] = [
     color: "#222222",
     category: "other",
     state: "solid",
-    description: "Bột màu đen, oxit bazơ tan trong các axit tạo dung dịch xanh lam",
+    description:
+      "Bột màu đen, oxit bazơ tan trong các axit tạo dung dịch xanh lam",
     molarMass: 79.55,
     liquidColor: "rgba(40,40,40,0.7)",
     liquidColorEnd: "rgba(25,25,25,0.4)",
@@ -1375,7 +1392,8 @@ export const chemicals: Chemical[] = [
     color: "#b22222",
     category: "other",
     state: "solid",
-    description: "Chất rắn màu đỏ gạch, tạo thành khi tráng gương bằng Cu(OH)₂ hoặc nhiệt phân CuO",
+    description:
+      "Chất rắn màu đỏ gạch, tạo thành khi tráng gương bằng Cu(OH)₂ hoặc nhiệt phân CuO",
     molarMass: 143.09,
     liquidColor: "rgba(178,34,34,0.7)",
     liquidColorEnd: "rgba(140,20,20,0.4)",
@@ -1420,7 +1438,8 @@ export const chemicals: Chemical[] = [
     color: "#f5f5f5",
     category: "other",
     state: "solid",
-    description: "Bột màu trắng, oxit lưỡng tính tan trong cả axit mạnh và kiềm mạnh",
+    description:
+      "Bột màu trắng, oxit lưỡng tính tan trong cả axit mạnh và kiềm mạnh",
     molarMass: 101.96,
     liquidColor: "rgba(245,245,245,0.7)",
     liquidColorEnd: "rgba(230,230,230,0.4)",
@@ -1467,7 +1486,8 @@ export const chemicals: Chemical[] = [
     color: "#ffffff",
     category: "organic",
     state: "liquid",
-    description: "Este không màu, có mùi thơm hoa quả chín, điều chế từ etanol và axit axetic",
+    description:
+      "Este không màu, có mùi thơm hoa quả chín, điều chế từ etanol và axit axetic",
     molarMass: 88.11,
     liquidColor: "rgba(255,255,255,0.92)",
     liquidColorEnd: "rgba(240,248,255,0.85)",
@@ -1482,11 +1502,26 @@ export const chemicals: Chemical[] = [
     color: "#ffffff",
     category: "gas",
     state: "gas",
-    description: "Khí không màu, nhẹ hơn không khí, sinh ra khi kim loại tác dụng với axit",
+    description:
+      "Khí không màu, nhẹ hơn không khí, sinh ra khi kim loại tác dụng với axit",
     molarMass: 2.02,
     liquidColor: "rgba(255,255,255,0.5)",
     liquidColorEnd: "rgba(255,255,255,0.3)",
     flammable: true,
+  },
+  {
+    id: "no",
+    name: "Nitơ monoxit",
+    formula: "NO",
+    color: "transparent",
+    category: "gas",
+    state: "gas",
+    description:
+      "Khí không màu, có thể bị oxi hóa bởi oxi không khí thành NO₂ màu nâu. Là một sản phẩm khử của axit nitric loãng trong mô hình phản ứng với đồng.",
+    molarMass: 30.01,
+    liquidColor: "transparent",
+    toxic: true,
+    hazardous: true,
   },
   {
     id: "no2",
@@ -1495,7 +1530,8 @@ export const chemicals: Chemical[] = [
     color: "#b84d14",
     category: "gas",
     state: "gas",
-    description: "Khí màu nâu đỏ đặc trưng, mùi hắc, độc, sinh ra khi Cu tác dụng với HNO₃ đặc",
+    description:
+      "Khí màu nâu đỏ đặc trưng, mùi hắc, độc, sinh ra khi Cu tác dụng với HNO₃ đặc",
     molarMass: 46.01,
     liquidColor: "rgba(184,77,20,0.7)",
     liquidColorEnd: "rgba(150,55,10,0.5)",
@@ -1508,7 +1544,8 @@ export const chemicals: Chemical[] = [
     color: "#ffffff",
     category: "gas",
     state: "gas",
-    description: "Khí không màu, mùi hắc nồng, độc, sinh ra khi kim loại tác dụng với H₂SO₄ đặc nóng",
+    description:
+      "Khí không màu, mùi hắc nồng, độc, sinh ra khi kim loại tác dụng với H₂SO₄ đặc nóng",
     molarMass: 64.06,
     liquidColor: "rgba(255,255,255,0.5)",
     liquidColorEnd: "rgba(255,255,255,0.3)",
@@ -1535,7 +1572,8 @@ export const chemicals: Chemical[] = [
     color: "#e2e8f0",
     category: "metal",
     state: "solid",
-    description: "Kim loại kiềm mềm màu trắng bạc, phản ứng nổ mãnh liệt với nước, ngọn lửa vàng",
+    description:
+      "Kim loại kiềm mềm màu trắng bạc, phản ứng nổ mãnh liệt với nước, ngọn lửa vàng",
     molarMass: 22.99,
     liquidColor: "transparent",
     solidColor: "#e2e8f0",
@@ -1551,7 +1589,8 @@ export const chemicals: Chemical[] = [
     color: "#cbd5e1",
     category: "metal",
     state: "solid",
-    description: "Kim loại kiềm rất mềm, phản ứng nổ với nước kèm ngọn lửa màu tím sáng",
+    description:
+      "Kim loại kiềm rất mềm, phản ứng nổ với nước kèm ngọn lửa màu tím sáng",
     molarMass: 39.1,
     liquidColor: "transparent",
     solidColor: "#cbd5e1",
@@ -1567,7 +1606,8 @@ export const chemicals: Chemical[] = [
     color: "#e2e8f0",
     category: "metal",
     state: "solid",
-    description: "Kim loại kiềm thổ màu trắng bạc, tác dụng mãnh liệt với nước tạo Ba(OH)₂ và H₂",
+    description:
+      "Kim loại kiềm thổ màu trắng bạc, tác dụng mãnh liệt với nước tạo Ba(OH)₂ và H₂",
     molarMass: 137.33,
     liquidColor: "transparent",
     solidColor: "#e2e8f0",
@@ -1582,7 +1622,8 @@ export const chemicals: Chemical[] = [
     color: "#f1f5f9",
     category: "metal",
     state: "solid",
-    description: "Kim loại kiềm thổ màu xám bạc, tác dụng với nước tạo vôi tôi Ca(OH)₂ và bọt khí H₂",
+    description:
+      "Kim loại kiềm thổ màu xám bạc, tác dụng với nước tạo vôi tôi Ca(OH)₂ và bọt khí H₂",
     molarMass: 40.08,
     liquidColor: "transparent",
     solidColor: "#f1f5f9",
@@ -1597,7 +1638,8 @@ export const chemicals: Chemical[] = [
     color: "#38bdf8",
     category: "other",
     state: "liquid",
-    description: "Dung môi phổ biến nhất trong phòng thí nghiệm, trong suốt không màu",
+    description:
+      "Dung môi phổ biến nhất trong phòng thí nghiệm, trong suốt không màu",
     molarMass: 18.02,
     liquidColor: "rgba(56, 189, 248, 0.2)",
     liquidColorEnd: "rgba(14, 165, 233, 0.4)",
@@ -1611,7 +1653,8 @@ export const chemicals: Chemical[] = [
     color: "#facc15",
     category: "other",
     state: "solid",
-    description: "Bột màu vàng tươi, cháy trong oxi với ngọn lửa màu xanh nhạt tạo khí SO₂",
+    description:
+      "Bột màu vàng tươi, cháy trong oxi với ngọn lửa màu xanh nhạt tạo khí SO₂",
     molarMass: 32.06,
     liquidColor: "transparent",
     solidColor: "#facc15",
@@ -1626,7 +1669,8 @@ export const chemicals: Chemical[] = [
     color: "#b91c1c",
     category: "other",
     state: "solid",
-    description: "Bột màu đỏ sẫm, cháy sáng chói trong oxi tạo khói trắng dày đặc P₂O₅",
+    description:
+      "Bột màu đỏ sẫm, cháy sáng chói trong oxi tạo khói trắng dày đặc P₂O₅",
     molarMass: 30.97,
     liquidColor: "transparent",
     solidColor: "#b91c1c",
@@ -1656,7 +1700,8 @@ export const chemicals: Chemical[] = [
     color: "#84cc16",
     category: "gas",
     state: "gas",
-    description: "Khí màu vàng lục, mùi xốc nồng đặc trưng, chất oxi hóa mạnh rất độc",
+    description:
+      "Khí màu vàng lục, mùi xốc nồng đặc trưng, chất oxi hóa mạnh rất độc",
     molarMass: 70.9,
     liquidColor: "rgba(132, 204, 22, 0.4)",
     liquidColorEnd: "rgba(101, 163, 13, 0.6)",
@@ -1670,7 +1715,8 @@ export const chemicals: Chemical[] = [
     color: "#b45309",
     category: "other",
     state: "aqueous",
-    description: "Dung dịch màu nâu đỏ đặc trưng, chất oxi hóa mạnh, làm mất màu bởi hydrocacbon không no",
+    description:
+      "Dung dịch màu nâu đỏ đặc trưng, chất oxi hóa mạnh, làm mất màu bởi hydrocacbon không no",
     molarMass: 159.8,
     liquidColor: "rgba(180, 83, 9, 0.8)",
     liquidColorEnd: "rgba(120, 53, 15, 0.95)",
@@ -1684,7 +1730,8 @@ export const chemicals: Chemical[] = [
     color: "#ffffff",
     category: "other",
     state: "solid",
-    description: "Bột hoặc khói màu trắng, háo nước cực mạnh, tan trong nước tạo axit photphoric",
+    description:
+      "Bột hoặc khói màu trắng, háo nước cực mạnh, tan trong nước tạo axit photphoric",
     molarMass: 141.94,
     liquidColor: "transparent",
     solidColor: "#ffffff",
@@ -1699,7 +1746,8 @@ export const chemicals: Chemical[] = [
     color: "#ffffff",
     category: "salt",
     state: "aqueous",
-    description: "Dung dịch muối bromua không màu, bị clo oxi hóa tạo dung dịch brom màu nâu đỏ",
+    description:
+      "Dung dịch muối bromua không màu, bị clo oxi hóa tạo dung dịch brom màu nâu đỏ",
     molarMass: 119.0,
     liquidColor: "rgba(255,255,255,0.2)",
   },
@@ -1710,7 +1758,8 @@ export const chemicals: Chemical[] = [
     color: "#ffffff",
     category: "acid",
     state: "aqueous",
-    description: "Dung dịch axit mạnh không màu, bốc khói nhẹ trong không khí ẩm",
+    description:
+      "Dung dịch axit mạnh không màu, bốc khói nhẹ trong không khí ẩm",
     molarMass: 80.91,
     liquidColor: "rgba(255,255,255,0.2)",
     corrosive: true,
@@ -1736,7 +1785,8 @@ export const chemicals: Chemical[] = [
     color: "#475569",
     category: "organic",
     state: "solid",
-    description: "Chất rắn màu xám đen, tác dụng mạnh với nước sinh khí axetilen (C₂H₂) và vôi tôi",
+    description:
+      "Chất rắn màu xám đen, tác dụng mạnh với nước sinh khí axetilen (C₂H₂) và vôi tôi",
     molarMass: 64.1,
     liquidColor: "transparent",
     solidColor: "#475569",
@@ -1751,7 +1801,8 @@ export const chemicals: Chemical[] = [
     color: "#60a5fa",
     category: "organic",
     state: "gas",
-    description: "Khí không màu, nhẹ hơn không khí, cháy với ngọn lửa màu xanh lam nhạt",
+    description:
+      "Khí không màu, nhẹ hơn không khí, cháy với ngọn lửa màu xanh lam nhạt",
     molarMass: 16.04,
     liquidColor: "rgba(96, 165, 250, 0.2)",
     flammable: true,
@@ -1763,7 +1814,8 @@ export const chemicals: Chemical[] = [
     color: "#38bdf8",
     category: "organic",
     state: "gas",
-    description: "Khí không màu có nối đôi C=C, làm mất màu nhanh dung dịch nước brom và thuốc tím",
+    description:
+      "Khí không màu có nối đôi C=C, làm mất màu nhanh dung dịch nước brom và thuốc tím",
     molarMass: 28.05,
     liquidColor: "rgba(56, 189, 248, 0.2)",
     flammable: true,
@@ -1775,7 +1827,8 @@ export const chemicals: Chemical[] = [
     color: "#818cf8",
     category: "organic",
     state: "gas",
-    description: "Khí không màu có nối ba C≡C, làm mất màu nước brom và thuốc tím, cháy tỏa nhiệt cực cao",
+    description:
+      "Khí không màu có nối ba C≡C, làm mất màu nước brom và thuốc tím, cháy tỏa nhiệt cực cao",
     molarMass: 26.04,
     liquidColor: "rgba(129, 140, 248, 0.2)",
     flammable: true,
@@ -1787,7 +1840,8 @@ export const chemicals: Chemical[] = [
     color: "#f8fafc",
     category: "organic",
     state: "liquid",
-    description: "Chất lỏng không màu, mùi thơm đặc trưng, không tan trong nước, độc",
+    description:
+      "Chất lỏng không màu, mùi thơm đặc trưng, không tan trong nước, độc",
     molarMass: 78.11,
     liquidColor: "rgba(248, 250, 252, 0.3)",
     liquidColorEnd: "rgba(226, 232, 240, 0.5)",
@@ -1801,7 +1855,8 @@ export const chemicals: Chemical[] = [
     color: "#f1f5f9",
     category: "organic",
     state: "liquid",
-    description: "Chất lỏng không màu, sản phẩm cộng của etilen với dung dịch nước brom",
+    description:
+      "Chất lỏng không màu, sản phẩm cộng của etilen với dung dịch nước brom",
     molarMass: 187.86,
     liquidColor: "rgba(241, 245, 249, 0.3)",
   },
@@ -1812,7 +1867,8 @@ export const chemicals: Chemical[] = [
     color: "#f1f5f9",
     category: "organic",
     state: "liquid",
-    description: "Chất lỏng không màu, sản phẩm no hóa hoàn toàn axetilen bởi nước brom",
+    description:
+      "Chất lỏng không màu, sản phẩm no hóa hoàn toàn axetilen bởi nước brom",
     molarMass: 345.65,
     liquidColor: "rgba(241, 245, 249, 0.3)",
   },
@@ -1823,7 +1879,8 @@ export const chemicals: Chemical[] = [
     color: "#f8fafc",
     category: "organic",
     state: "liquid",
-    description: "Rượu hai chức sánh không màu, sản phẩm oxi hóa etilen bằng dung dịch thuốc tím KMnO₄",
+    description:
+      "Rượu hai chức sánh không màu, sản phẩm oxi hóa etilen bằng dung dịch thuốc tím KMnO₄",
     molarMass: 62.07,
     liquidColor: "rgba(248, 250, 252, 0.3)",
   },
@@ -1836,7 +1893,8 @@ export const chemicals: Chemical[] = [
     color: "#ea580c",
     category: "salt",
     state: "aqueous",
-    description: "Dung dịch màu da cam đậm, chất oxi hóa mạnh, chuyển sang màu vàng khi gặp kiềm",
+    description:
+      "Dung dịch màu da cam đậm, chất oxi hóa mạnh, chuyển sang màu vàng khi gặp kiềm",
     molarMass: 294.18,
     liquidColor: "rgba(234, 88, 12, 0.9)",
     liquidColorEnd: "rgba(194, 65, 12, 1.0)",
@@ -1850,7 +1908,8 @@ export const chemicals: Chemical[] = [
     color: "#eab308",
     category: "salt",
     state: "aqueous",
-    description: "Dung dịch màu vàng tươi, chuyển sang màu da cam khi thêm axit (H₂SO₄/HCl)",
+    description:
+      "Dung dịch màu vàng tươi, chuyển sang màu da cam khi thêm axit (H₂SO₄/HCl)",
     molarMass: 194.19,
     liquidColor: "rgba(234, 179, 8, 0.9)",
     liquidColorEnd: "rgba(202, 138, 4, 1.0)",
@@ -1865,7 +1924,8 @@ export const chemicals: Chemical[] = [
     color: "#fde047",
     category: "organic",
     state: "liquid",
-    description: "Trieste của axit béo với glixerol, chất lỏng màu vàng nhạt, nhẹ hơn nước và không tan trong nước",
+    description:
+      "Trieste của axit béo với glixerol, chất lỏng màu vàng nhạt, nhẹ hơn nước và không tan trong nước",
     molarMass: 885.0,
     liquidColor: "rgba(253, 224, 71, 0.7)",
     liquidColorEnd: "rgba(234, 179, 8, 0.9)",
@@ -1877,7 +1937,8 @@ export const chemicals: Chemical[] = [
     color: "#fef08a",
     category: "organic",
     state: "aqueous",
-    description: "Dung dịch protein lòng trắng trứng, tham gia phản ứng màu Biure tạo phức màu tím đặc trưng",
+    description:
+      "Dung dịch protein lòng trắng trứng, tham gia phản ứng màu Biure tạo phức màu tím đặc trưng",
     molarMass: 45000,
     liquidColor: "rgba(254, 240, 138, 0.4)",
     liquidColorEnd: "rgba(253, 224, 71, 0.5)",
@@ -1889,7 +1950,8 @@ export const chemicals: Chemical[] = [
     color: "#fef3c7",
     category: "organic",
     state: "liquid",
-    description: "Amin thơm chất lỏng không màu ngả vàng, ít tan trong nước, tạo kết tủa trắng với nước brom",
+    description:
+      "Amin thơm chất lỏng không màu ngả vàng, ít tan trong nước, tạo kết tủa trắng với nước brom",
     molarMass: 93.13,
     liquidColor: "rgba(254, 243, 199, 0.8)",
     liquidColorEnd: "rgba(251, 191, 36, 0.9)",
@@ -1902,7 +1964,8 @@ export const chemicals: Chemical[] = [
     color: "#f1f5f9",
     category: "organic",
     state: "aqueous",
-    description: "Dung dịch phenol có tính axit yếu, tạo kết tủa trắng 2,4,6-tribromphenol với nước brom",
+    description:
+      "Dung dịch phenol có tính axit yếu, tạo kết tủa trắng 2,4,6-tribromphenol với nước brom",
     molarMass: 94.11,
     liquidColor: "rgba(241, 245, 249, 0.4)",
     toxic: true,
@@ -1915,7 +1978,8 @@ export const chemicals: Chemical[] = [
     color: "#ffffff",
     category: "organic",
     state: "solid",
-    description: "Kết tủa màu trắng đặc trưng tạo thành khi cho anilin tác dụng với dung dịch brom",
+    description:
+      "Kết tủa màu trắng đặc trưng tạo thành khi cho anilin tác dụng với dung dịch brom",
     molarMass: 329.82,
     liquidColor: "transparent",
     solidColor: "#ffffff",
@@ -1929,7 +1993,8 @@ export const chemicals: Chemical[] = [
     color: "#ffffff",
     category: "organic",
     state: "solid",
-    description: "Kết tủa màu trắng đặc trưng tạo thành khi cho phenol tác dụng với dung dịch brom",
+    description:
+      "Kết tủa màu trắng đặc trưng tạo thành khi cho phenol tác dụng với dung dịch brom",
     molarMass: 330.8,
     liquidColor: "transparent",
     solidColor: "#ffffff",
@@ -1943,7 +2008,8 @@ export const chemicals: Chemical[] = [
     color: "#a855f7",
     category: "organic",
     state: "aqueous",
-    description: "Dung dịch phức màu tím hoa cà đặc trưng của protein với ion Cu²⁺ trong môi trường kiềm",
+    description:
+      "Dung dịch phức màu tím hoa cà đặc trưng của protein với ion Cu²⁺ trong môi trường kiềm",
     molarMass: 1000,
     liquidColor: "rgba(168, 85, 247, 0.85)",
     liquidColorEnd: "rgba(126, 34, 206, 0.95)",
@@ -1955,7 +2021,8 @@ export const chemicals: Chemical[] = [
     color: "#f8fafc",
     category: "organic",
     state: "liquid",
-    description: "Rượu đa chức (chất lỏng sánh không màu, vị ngọt), sản phẩm thủy phân/xà phòng hóa chất béo",
+    description:
+      "Rượu đa chức (chất lỏng sánh không màu, vị ngọt), sản phẩm thủy phân/xà phòng hóa chất béo",
     molarMass: 92.09,
     liquidColor: "rgba(248, 250, 252, 0.4)",
   },
@@ -1966,7 +2033,8 @@ export const chemicals: Chemical[] = [
     color: "#ffffff",
     category: "organic",
     state: "solid",
-    description: "Muối natri của axit béo kết tinh màu trắng, sản phẩm của phản ứng xà phòng hóa",
+    description:
+      "Muối natri của axit béo kết tinh màu trắng, sản phẩm của phản ứng xà phòng hóa",
     molarMass: 306.0,
     liquidColor: "transparent",
     solidColor: "#ffffff",
@@ -1993,7 +2061,9 @@ export function getChemicalById(id: string): Chemical | undefined {
   const direct = chemicals.find((c) => c.id === id);
   if (direct) return direct;
   const norm = id.toLowerCase().replace(/[^a-z0-9]/g, "");
-  return chemicals.find((c) => c.id.toLowerCase().replace(/[^a-z0-9]/g, "") === norm);
+  return chemicals.find(
+    (c) => c.id.toLowerCase().replace(/[^a-z0-9]/g, "") === norm,
+  );
 }
 
 // Lấy màu gradient của dung dịch
@@ -2017,10 +2087,35 @@ export function isLiquidState(state: string): boolean {
 // Lấy nhãn viết tắt cho trạng thái
 export function getStateLabel(state: string): string {
   switch (state) {
-    case "aqueous": return "dd";
-    case "liquid": return "l";
-    case "solid": return "r";
-    case "gas": return "k";
-    default: return "";
+    case "aqueous":
+      return "dd";
+    case "liquid":
+      return "l";
+    case "solid":
+      return "r";
+    case "gas":
+      return "k";
+    default:
+      return "";
   }
 }
+
+/** Equipment remains addressable by legacy lessons, but must never appear as a reagent. */
+export const NON_CHEMICAL_IDS = new Set([
+  "microscope",
+  "onion",
+  "lens",
+  "object",
+  "screen",
+  "light-source",
+  "pendulum",
+  "ruler",
+  "stopwatch",
+  "battery",
+  "resistor",
+  "ammeter",
+  "voltmeter",
+]);
+export const labChemicals = chemicals.filter(
+  (chemical) => !NON_CHEMICAL_IDS.has(chemical.id),
+);

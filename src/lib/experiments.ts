@@ -70,7 +70,7 @@ export const experiments: Experiment[] = [
     ],
     equations: [
       "Công thức thấu kính: 1/f = 1/d + 1/d'",
-      "Độ phóng đại: k = d'/d = -f/(d-f)",
+      "Độ phóng đại: k = -d'/d = -f/(d-f)",
       "Độ tụ: D = 1/f (đơn vị: diop, f tính bằng mét)",
     ],
     theory: "Thấu kính hội tụ làm hội tụ chùm tia sáng song song vào tiêu điểm F. Công thức thấu kính mỏng liên hệ khoảng cách từ vật (d) đến thấu kính, khoảng cách từ ảnh (d') đến thấu kính và tiêu cự f. Dấu của d' xác định ảnh thật (d' > 0) hay ảnh ảo (d' < 0). Khi d > 2f: ảnh thật, ngược chiều, nhỏ hơn vật. Khi f < d < 2f: ảnh thật, ngược chiều, lớn hơn vật. Khi d < f: ảnh ảo, cùng chiều, lớn hơn vật.",

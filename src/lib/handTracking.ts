@@ -104,12 +104,15 @@ export interface HandState extends SingleHandData {
 }
 
 /** Trạng thái mặc định khi chưa detect tay */
-export const DEFAULT_HAND_STATE: HandState = {
-    ...createDefaultSingleHand("Right"),
-    leftHand: createDefaultSingleHand("Left"),
-    rightHand: createDefaultSingleHand("Right"),
-    activeHandsCount: 0,
-};
+export function createHandState(): HandState {
+    return {
+        ...createDefaultSingleHand("Right"),
+        leftHand: createDefaultSingleHand("Left"),
+        rightHand: createDefaultSingleHand("Right"),
+        activeHandsCount: 0,
+    };
+}
+export const DEFAULT_HAND_STATE: HandState = createHandState();
 
 // ─── Constants ───
 
@@ -146,6 +149,7 @@ const GRAB_DEBOUNCE_MS = 120;
 const STICKY_GRAB_TIMEOUT_MS = 400;
 /** Lerp factor cho smoothing */
 const LERP_FACTOR = 0.28;
+const gestureCandidates = new WeakMap<SingleHandData, { gesture: GestureType; since: number }>();
 
 // ─── Utility Functions ───
 
@@ -307,52 +311,37 @@ export function recognizeGesture(
     const middleTip = landmarks[MIDDLE_TIP];
 
     // Chuẩn hóa khoảng cách pinch theo tỷ lệ bàn tay (bất biến khoảng cách gần xa camera)
-    const palmSpan = Math.max(0.08, dist2D(wrist, middleMcp));
+    const palmSpan = Math.max(0.025, dist3D(wrist, middleMcp));
     const normPinch = dist2D(thumb, indexTip) / palmSpan;
     const normMiddlePinch = dist2D(thumb, middleTip) / palmSpan;
-    const isPinchGrab = normPinch < 0.42 || normMiddlePinch < 0.42 || pinchDist < 0.085;
+    const isPinchGrab = normPinch < 0.32 || normMiddlePinch < 0.32;
 
     // Nắm tay (Fist) hoặc Cầm điện thoại / đồ vật (Phone/Object Grip)
     const fistClosed = isFistClosed(landmarks);
     const phoneGrip = isPhoneOrObjectGrip(landmarks);
-    const isFistGrab = fistClosed || phoneGrip || gripStrength > 0.46;
+    const isFistGrab = fistClosed || phoneGrip || gripStrength > 0.68;
 
     const isGrabbingNow = isPinchGrab || isFistGrab;
 
-    // ─── KHI ĐANG CẦM VẬT: KIỂM TRA MỞ TAY (OPEN) TRƯỚC TIÊN ĐỂ ĐẶT XUỐNG ───
+    let target: GestureType = "OPEN";
     if (prevState.isHolding) {
-        // Nhả vật chỉ khi KHÔNG cầm điện thoại / đồ vật VÀ KHÔNG nắm tay VÀ xòe các ngón tay ra rộng
-        const isOpeningFingers = !fistClosed && !phoneGrip && (gripStrength < 0.44 || normPinch > 0.44 || pinchDist > 0.09);
-        if (isOpeningFingers) {
-            return "OPEN";
-        }
+        const isOpening = !fistClosed && !phoneGrip && gripStrength < 0.38 && normPinch > 0.55 && normMiddlePinch > 0.55;
+        const pourThreshold = prevState.gesture === "POUR" ? POUR_ANGLE_THRESHOLD - 0.12 : POUR_ANGLE_THRESHOLD;
+        target = isOpening ? "OPEN" : Math.abs(calcWristAngle(landmarks)) > pourThreshold ? "POUR" : "GRAB";
+    } else if (isGrabbingNow) target = "GRAB";
 
-        // Chỉ khi người dùng VẪN ĐANG NẮM VẬT (chưa mở tay) VÀ nghiêng cổ tay rõ rệt thì mới kích hoạt POUR
-        const wristAngle = calcWristAngle(landmarks);
-        const absAngle = Math.abs(wristAngle);
-        if (absAngle > POUR_ANGLE_THRESHOLD) {
-            return "POUR";
-        }
-        return "GRAB";
+    // Measure how long the candidate stays stable. lastUpdateTime is a frame timestamp,
+    // so using it for debounce prevents grabbing continuously at 30/60 FPS.
+    if (target === prevState.gesture) { gestureCandidates.delete(prevState); return target; }
+    const candidate = gestureCandidates.get(prevState);
+    if (!candidate || candidate.gesture !== target) {
+        gestureCandidates.set(prevState, { gesture: target, since: now });
+        return prevState.gesture === "IDLE" ? "OPEN" : prevState.gesture;
     }
-
-    if (isGrabbingNow) {
-        const timeSinceLastOpen = now - prevState.lastUpdateTime;
-        if (timeSinceLastOpen < GRAB_DEBOUNCE_MS) {
-            return prevState.gesture;
-        }
-        return "GRAB";
-    }
-
-    // ─── Sticky Grab: Tránh rơi đồ khi webcam lóa 1 frame ───
-    if (prevState.isHolding) {
-        const timeSinceLastGrab = now - prevState.lastUpdateTime;
-        if (timeSinceLastGrab < STICKY_GRAB_TIMEOUT_MS) {
-            return prevState.gesture === "POUR" ? "POUR" : "GRAB";
-        }
-    }
-
-    return "OPEN";
+    const dwell = target === "POUR" ? 180 : GRAB_DEBOUNCE_MS;
+    if (now - candidate.since < dwell) return prevState.gesture === "IDLE" ? "OPEN" : prevState.gesture;
+    gestureCandidates.delete(prevState);
+    return target;
 }
 
 /**
@@ -364,7 +353,13 @@ export function updateSingleHand(
     newLandmarks: HandLandmark[] | null,
     now: number
 ): void {
-    if (!newLandmarks || newLandmarks.length < 21) {
+    if (!newLandmarks || newLandmarks.length < 21 || newLandmarks.some(lm => !Number.isFinite(lm.x) || !Number.isFinite(lm.y) || !Number.isFinite(lm.z))) {
+        gestureCandidates.delete(state);
+        state.detected = false;
+        state.confidence = 0;
+        state.extendedFingersCount = 0;
+        state.isIndexExtended = state.isMiddleExtended = state.isRingExtended = state.isPinkyExtended = state.isThumbExtended = false;
+        if (state.gesture === "POUR") state.gesture = "GRAB";
         if (state.isHolding) {
             const elapsed = now - state.lastUpdateTime;
             if (elapsed > STICKY_GRAB_TIMEOUT_MS) {
@@ -372,11 +367,15 @@ export function updateSingleHand(
                 state.heldObjectId = null;
                 state.gesture = "IDLE";
                 state.detected = false;
+                state.landmarks = [];
+                state.extendedFingersCount = 0;
             }
         } else {
             state.detected = false;
             state.gesture = "IDLE";
             state.confidence = 0;
+            state.landmarks = [];
+            state.extendedFingersCount = 0;
         }
         return;
     }
@@ -407,7 +406,8 @@ export function updateSingleHand(
         dist2D(ringTip, wrist) +
         dist2D(pinkyTip, wrist)
     ) * 0.25;
-    const rawGrip = Math.max(0, Math.min(1, (0.35 - avgTipDist) / 0.17));
+    const palmSpan = Math.max(0.025, dist3D(wrist, middleMcp));
+    const rawGrip = Math.max(0, Math.min(1, (1.8 - avgTipDist / palmSpan) / 1.05));
     state.gripStrength = lerp(state.gripStrength, rawGrip, LERP_FACTOR);
 
     // ─── 3. Pitch Angle ───
@@ -462,9 +462,7 @@ export function updateSingleHand(
     // ─── 4. Gesture Recognition ───
     const newGesture = recognizeGesture(newLandmarks, state, now, rawPinchDist, state.gripStrength);
 
-    if (newGesture === "GRAB" && !state.isHolding && state.gesture !== "GRAB") {
-        state.isHolding = true;
-    }
+    // Recognition expresses intent; only the scene can confirm acquisition of an object.
     if (newGesture === "OPEN" && state.isHolding) {
         state.isHolding = false;
         state.heldObjectId = null;
@@ -537,13 +535,13 @@ export function updateMultiHandState(
         return;
     }
 
-    const count = results.landmarks.length;
-    mainState.activeHandsCount = count;
+    const count = Math.min(2, results.landmarks.length);
 
     let leftAssigned = false;
     let rightAssigned = false;
 
     for (let i = 0; i < count; i++) {
+        if (!Array.isArray(results.landmarks[i]) || results.landmarks[i].length !== 21 || results.landmarks[i].some((lm: HandLandmark) => !Number.isFinite(lm.x) || !Number.isFinite(lm.y) || !Number.isFinite(lm.z))) continue;
         const rawLm: HandLandmark[] = results.landmarks[i].map(
             (lm: { x: number; y: number; z: number }) => ({
                 x: lm.x,
@@ -585,11 +583,14 @@ export function updateMultiHandState(
 
     if (!leftAssigned) updateSingleHand(mainState.leftHand, null, now);
     if (!rightAssigned) updateSingleHand(mainState.rightHand, null, now);
+    mainState.activeHandsCount = Number(mainState.leftHand.detected) + Number(mainState.rightHand.detected);
 
     // Đồng bộ tay chính (Primary / Backward Compatibility):
     // Ưu tiên tay đang cầm (GRAB/POUR), hoặc tay phải, hoặc tay nào đang detected
     let primaryHand: SingleHandData = mainState.rightHand;
-    if (mainState.leftHand.isHolding || mainState.leftHand.gesture === "GRAB") {
+    if ((mainState.handedness === "Right" && mainState.rightHand.isHolding) || mainState.rightHand.heldObjectId) {
+        primaryHand = mainState.rightHand;
+    } else if (mainState.leftHand.isHolding || mainState.leftHand.gesture === "GRAB") {
         primaryHand = mainState.leftHand;
     } else if (mainState.rightHand.detected) {
         primaryHand = mainState.rightHand;

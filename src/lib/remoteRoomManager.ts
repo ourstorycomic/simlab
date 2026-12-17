@@ -1,4 +1,5 @@
 import os from "os";
+import { PhonePacketOrder, type PhoneMotion } from "./phoneControl";
 
 export interface RemoteRoomState {
   roomId: string;
@@ -6,7 +7,8 @@ export interface RemoteRoomState {
   lastActive: number;
   phoneConnected: boolean;
   phoneDeviceName?: string;
-  sensorData: {
+  phoneSessionId?: string;
+  sensorData: PhoneMotion & {
     pitch: number;
     roll: number;
     yaw: number;
@@ -17,23 +19,30 @@ export interface RemoteRoomState {
     lastUpdated: number;
   };
   actions: {
-    type: "pour" | "shake" | "switch_item" | "clean";
+    type: string;
     timestamp: number;
+    origin?: "phone" | "laptop";
+    [key: string]: unknown;
   }[];
 }
 
 type RoomListener = (state: RemoteRoomState) => void;
 
-class RemoteRoomManager {
+export class RemoteRoomManager {
   private rooms: Map<string, RemoteRoomState> = new Map();
   private listeners: Map<string, Set<RoomListener>> = new Map();
+  private packetOrders = new Map<string, PhonePacketOrder>();
 
   constructor() {
     // Tự động dọn dẹp các phòng hết hạn sau mỗi 10 phút
     if (typeof setInterval !== "undefined") {
-      setInterval(() => {
-        this.cleanupExpiredRooms();
-      }, 10 * 60 * 1000);
+      const timer = setInterval(
+        () => {
+          this.cleanupExpiredRooms();
+        },
+        10 * 60 * 1000,
+      );
+      timer.unref?.();
     }
   }
 
@@ -44,7 +53,10 @@ class RemoteRoomManager {
 
       for (const name of Object.keys(interfaces)) {
         const lowerName = name.toLowerCase();
-        const isVirtual = /radmin|hamachi|virtualbox|vmware|vethernet|tailscale|zerotier|docker|vbox|tap|tun/i.test(lowerName);
+        const isVirtual =
+          /radmin|hamachi|virtualbox|vmware|vethernet|tailscale|zerotier|docker|vbox|tap|tun/i.test(
+            lowerName,
+          );
 
         const netList = interfaces[name];
         if (!netList) continue;
@@ -57,7 +69,8 @@ class RemoteRoomManager {
             // Ưu tiên dải mạng chuẩn gia đình / lớp học (192.168.x.x)
             if (net.address.startsWith("192.168.")) score += 100;
             else if (net.address.startsWith("10.")) score += 80;
-            else if (/^172\.(1[6-9]|2[0-9]|3[0-1])\./.test(net.address)) score += 60;
+            else if (/^172\.(1[6-9]|2[0-9]|3[0-1])\./.test(net.address))
+              score += 60;
             else score -= 50;
 
             // Ưu tiên adapter Wi-Fi và Ethernet vật lý
@@ -102,12 +115,13 @@ class RemoteRoomManager {
         pourIntensity: 0,
         isShaking: false,
         motionMagnitude: 0,
-        lastUpdated: Date.now(),
+        lastUpdated: 0,
       },
       actions: [],
     };
 
     this.rooms.set(roomId, room);
+    this.packetOrders.set(roomId, new PhonePacketOrder());
     return room;
   }
 
@@ -117,11 +131,26 @@ class RemoteRoomManager {
     return room;
   }
 
-  public connectPhone(roomId: string, deviceName?: string): boolean {
+  public connectPhone(
+    roomId: string,
+    deviceName?: string,
+    sessionId?: string,
+  ): boolean {
     const room = this.rooms.get(roomId);
     if (!room) return false;
 
     room.phoneConnected = true;
+    if (sessionId !== room.phoneSessionId) {
+      this.packetOrders.get(roomId)?.reset();
+      room.sensorData = {
+        ...room.sensorData,
+        lastUpdated: 0,
+        pourArmed: false,
+        isPourTilted: false,
+        pourIntensity: 0,
+      };
+    }
+    room.phoneSessionId = sessionId;
     room.phoneDeviceName = deviceName || "Điện thoại thông minh";
     room.lastActive = Date.now();
     this.notify(roomId);
@@ -131,16 +160,25 @@ class RemoteRoomManager {
   public updateSensorData(
     roomId: string,
     data: Partial<RemoteRoomState["sensorData"]>,
-    action?: RemoteRoomState["actions"][0]
+    action?: RemoteRoomState["actions"][0],
   ): boolean {
     const room = this.rooms.get(roomId);
     if (!room) return false;
 
-    room.sensorData = {
-      ...room.sensorData,
-      ...data,
-      lastUpdated: Date.now(),
-    };
+    if (data.sequence !== undefined) {
+      if (data.sessionId !== room.phoneSessionId) return true;
+      if (
+        !Number.isFinite(data.pitch) ||
+        !Number.isFinite(data.roll) ||
+        !this.packetOrders.get(roomId)?.accept(data as PhoneMotion)
+      )
+        return true;
+      room.sensorData = {
+        ...room.sensorData,
+        ...data,
+        lastUpdated: Date.now(),
+      };
+    }
     room.lastActive = Date.now();
 
     if (action) {
@@ -195,6 +233,7 @@ class RemoteRoomManager {
     this.rooms.forEach((room, roomId) => {
       if (now - room.lastActive > TWO_HOURS) {
         this.rooms.delete(roomId);
+        this.packetOrders.delete(roomId);
         this.listeners.delete(roomId);
       }
     });
@@ -209,6 +248,4 @@ const globalForRemote = globalThis as unknown as {
 export const remoteRoomManager =
   globalForRemote.__remoteRoomManager || new RemoteRoomManager();
 
-if (process.env.NODE_ENV !== "production") {
-  globalForRemote.__remoteRoomManager = remoteRoomManager;
-}
+globalForRemote.__remoteRoomManager = remoteRoomManager;

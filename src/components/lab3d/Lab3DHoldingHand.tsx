@@ -21,6 +21,7 @@ interface Lab3DHoldingHandProps {
     tiltAngle?: number;
     pitchAngle?: number;
     variant?: "nitrile-cyan" | "latex-white";
+    showSleeve?: boolean;
 }
 
 export default function Lab3DHoldingHand({
@@ -29,6 +30,7 @@ export default function Lab3DHoldingHand({
     tiltAngle = 0,
     pitchAngle = 0,
     variant = "nitrile-cyan",
+    showSleeve = true,
 }: Lab3DHoldingHandProps) {
     // Vật liệu găng tay Nitrile & vải áo blouse phòng thí nghiệm chuẩn y tế/hóa học
     const materials = useMemo(() => {
@@ -211,7 +213,7 @@ export default function Lab3DHoldingHand({
 
             {/* ── B. CẲNG TAY & ÁO BLOUSE PHÒNG LAB (Có Counter-Rotation chống vểnh ngược) ── */}
             {/* Điểm tựa cổ tay: [0.088, -0.022, 0.042] */}
-            <group
+            {showSleeve && <group
                 position={[0.088, -0.022, 0.042]}
                 rotation={[counterPitch, 0, counterTilt]}
             >
@@ -245,7 +247,7 @@ export default function Lab3DHoldingHand({
                         <primitive object={materials.sleeveInterior} attach="material" />
                     </mesh>
                 </group>
-            </group>
+            </group>}
         </group>
     );
 }

@@ -1,333 +1,582 @@
 "use client";
+import { WorkspaceGuide } from "@/components/workspace/GuideProvider";
+import { guides } from "@/lib/guideCatalog";
 
-import React, { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { User, getCurrentUser, seedIfNeeded } from "@/lib/storage";
-import UnifiedNavbar from "@/components/UnifiedNavbar";
-import Footer from "@/components/Footer";
-import EnterpriseLabShowcase from "@/components/EnterpriseLabShowcase";
 import {
-    Box,
-    GraduationCap,
-    School,
-    ShieldCheck,
-    Sparkles,
-    ArrowRight,
-    Smartphone,
-    Bot,
-    Layers,
-    Activity,
+  ArrowDown,
+  ArrowRight,
+  ArrowUpRight,
+  Atom,
+  BookOpen,
+  Box,
+  ChevronDown,
+  Dna,
+  FlaskConical,
+  GraduationCap,
+  Hand,
+  LogOut,
+  Menu,
+  MousePointer2,
+  Smartphone,
+  UserRound,
+  X,
 } from "lucide-react";
+import EnterpriseLabShowcase from "@/components/EnterpriseLabShowcase";
+import HeroStart from "@/components/home/HeroStart";
+import UnifiedNavbar from "@/components/UnifiedNavbar";
+import { LogoMark } from "@/components/Footer";
+import { ProfileModal } from "@/components/Avatar";
+import { getCurrentUser, logout, onDataChange, type User } from "@/lib/storage";
+import { labChemicals } from "@/lib/chemicals";
+import { experiments } from "@/lib/experiments";
+import "./home.css";
+import "./home-ux.css";
 
+const SUBJECTS = [
+  {
+    id: "chemistry",
+    number: "01",
+    name: "Hóa học",
+    english: "CHEMISTRY",
+    text: "Từ một thay đổi màu sắc đến bản chất của phản ứng.",
+    detail: `${labChemicals.length} hóa chất · Phương trình · Video đối chiếu`,
+    href: "/lab",
+    three: "/lab/3d?subject=chemistry",
+    icon: FlaskConical,
+  },
+  {
+    id: "physics",
+    number: "02",
+    name: "Vật lý",
+    english: "PHYSICS",
+    text: "Chạm vào những quy luật vốn chỉ thấy trên trang giấy.",
+    detail: "Cơ học · Điện–Quang · Nhiệt học · Chất lưu",
+    href: "/physics",
+    three: "/lab/3d?subject=physics",
+    icon: Atom,
+  },
+  {
+    id: "biology",
+    number: "03",
+    name: "Sinh học",
+    english: "BIOLOGY",
+    text: "Đi vào bên trong tế bào, khám phá từng hệ cơ quan.",
+    detail: "Tế bào · Giải phẫu · Mô hình cơ quan",
+    href: "/biology",
+    three: "/lab/3d?subject=biology",
+    icon: Dna,
+  },
+];
+const METHODS = [
+  {
+    title: "Chuột & bàn phím",
+    icon: MousePointer2,
+    text: "Kéo để xoay. Chọn để khám phá. Dùng thanh điều khiển để thay đổi thông số.",
+    href: "/lab",
+    cta: "Bắt đầu trên máy tính",
+  },
+  {
+    title: "Đôi tay của bạn",
+    icon: Hand,
+    text: "Dùng ký hiệu tay qua webcam để mở kho, chọn nội dung và điều khiển thí nghiệm.",
+    href: "/lab/3d",
+    cta: "Khám phá điều khiển tay",
+  },
+  {
+    title: "Chiếc điện thoại",
+    icon: Smartphone,
+    text: "Ghép nối bằng mã phòng. Dùng webcam theo dõi điện thoại để di chuyển bình; giữ nút cho phép khi rót.",
+    href: "/remote",
+    cta: "Kết nối điện thoại",
+  },
+];
+function SpecimenDrawing({ kind }: { kind: string }) {
+  return (
+    <svg
+      viewBox="0 0 360 210"
+      fill="none"
+      aria-hidden="true"
+      className={`subject-drawing drawing-${kind}`}
+    >
+      {kind === "chemistry" ? (
+        <>
+          <ellipse
+            cx="190"
+            cy="185"
+            rx="108"
+            ry="9"
+            fill="#3a5348"
+            opacity=".06"
+          />
+          <path
+            d="M113 37h40m-33 0v54l-39 68c-6 12 0 20 12 20h89c11 0 16-9 10-20l-39-68V37"
+            stroke="currentColor"
+            strokeWidth="1.5"
+          />
+          <path
+            d="M107 123l-23 40c-3 6 0 11 8 11h88c7 0 10-5 6-11l-23-40c-19 10-35-10-56 0Z"
+            fill="#6d9c9a"
+            opacity=".52"
+          />
+          <path
+            d="M219 68h67v95c0 11-7 16-16 16h-35c-10 0-16-5-16-16V68Z"
+            stroke="currentColor"
+            strokeWidth="1.5"
+          />
+          <path
+            d="M223 120c18-7 34 6 59-2v45c0 9-5 12-13 12h-31c-10 0-15-3-15-12v-43Z"
+            fill="#b8b8a2"
+            opacity=".45"
+          />
+          {[90, 110, 130, 150].map((y) => (
+            <path
+              key={y}
+              d={`M225 ${y}h10`}
+              stroke="currentColor"
+              opacity=".45"
+            />
+          ))}
+          <circle
+            className="specimen-bubble bubble-one"
+            cx="127"
+            cy="149"
+            r="4"
+            fill="#f7f6ef"
+          />
+          <circle
+            className="specimen-bubble bubble-two"
+            cx="148"
+            cy="155"
+            r="2.5"
+            fill="#f7f6ef"
+          />
+        </>
+      ) : kind === "physics" ? (
+        <>
+          <path
+            d="M43 119h279"
+            stroke="currentColor"
+            strokeDasharray="4 5"
+            opacity=".35"
+          />
+          <path
+            d="M180 29c-29 47-29 112 0 159 29-47 29-112 0-159Z"
+            fill="#b8d1cb"
+            fillOpacity=".4"
+            stroke="currentColor"
+            strokeWidth="1.5"
+          />
+          <path
+            className="specimen-ray"
+            d="M63 65h117l124 106M63 65l241 115"
+            stroke="#b77a43"
+            strokeWidth="1.4"
+          />
+          <path
+            d="M63 119V65m-6 9 6-9 6 9"
+            stroke="currentColor"
+            strokeWidth="2"
+          />
+          <path
+            d="M290 119v54m-6-9 6 9 6-9"
+            stroke="currentColor"
+            strokeWidth="2"
+          />
+          <circle cx="111" cy="119" r="3" fill="#b77a43" />
+          <circle cx="249" cy="119" r="3" fill="#b77a43" />
+          <text x="106" y="139" fill="currentColor" fontSize="10">
+            F
+          </text>
+          <text x="244" y="139" fill="currentColor" fontSize="10">
+            F′
+          </text>
+        </>
+      ) : (
+        <g className="specimen-cell">
+          <ellipse
+            cx="180"
+            cy="110"
+            rx="120"
+            ry="75"
+            transform="rotate(-12 180 110)"
+            fill="#c4cead"
+            fillOpacity=".3"
+            stroke="currentColor"
+            strokeWidth="1.4"
+          />
+          <ellipse
+            cx="180"
+            cy="110"
+            rx="110"
+            ry="66"
+            transform="rotate(-12 180 110)"
+            stroke="currentColor"
+            strokeOpacity=".25"
+          />
+          <ellipse
+            cx="145"
+            cy="113"
+            rx="54"
+            ry="37"
+            fill="#b8d0c5"
+            fillOpacity=".7"
+            transform="rotate(-12 145 113)"
+          />
+          <circle cx="228" cy="102" r="29" fill="#ad8785" fillOpacity=".5" />
+          <circle cx="232" cy="102" r="11" fill="#9b7377" />
+          {[
+            [112, 74],
+            [151, 61],
+            [208, 57],
+            [250, 143],
+            [190, 160],
+            [102, 150],
+            [275, 85],
+          ].map(([x, y], i) => (
+            <ellipse
+              key={i}
+              cx={x}
+              cy={y}
+              rx="14"
+              ry="6"
+              fill="#8c9e69"
+              transform={`rotate(${i * 23} ${x} ${y})`}
+            />
+          ))}
+          <path
+            d="m157 146 12-6 8 5m65-19 11-5 10 5"
+            stroke="#ba875c"
+            strokeWidth="6"
+            strokeLinecap="round"
+          />
+        </g>
+      )}
+    </svg>
+  );
+}
 export default function Home() {
-    const router = useRouter();
-    const [user, setUser] = useState<User | null>(null);
-
-    useEffect(() => {
-        seedIfNeeded();
-        const currentUser = getCurrentUser();
-        setUser(currentUser);
-    }, []);
-
-    return (
-        <div className="min-h-screen bg-slate-50 text-slate-900 dark:bg-[#070b14] dark:text-slate-100 flex flex-col transition-colors duration-200">
-            {/* 1. Header điều hướng thống nhất */}
-            <UnifiedNavbar />
-
-            {/* 2. Hero Section Doanh Nghiệp Cấp Quốc Gia */}
-            <section className="relative pt-12 pb-16 md:pt-18 md:pb-24 overflow-hidden border-b border-slate-200/80 dark:border-slate-800/80 bg-gradient-to-b from-sky-50/50 via-transparent to-transparent dark:from-sky-950/20 dark:via-transparent dark:to-transparent text-center">
-                {/* Background decorative glow */}
-                <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[360px] bg-gradient-to-r from-sky-500/10 via-teal-500/10 to-indigo-500/10 dark:from-sky-500/15 dark:via-teal-500/15 dark:to-indigo-500/15 blur-3xl pointer-events-none -z-10 rounded-full" />
-
-                <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-                    {/* Badge công nhận chương trình chuẩn */}
-                    <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sky-100/90 dark:bg-sky-950/90 border border-sky-300/60 dark:border-sky-700/50 text-sky-800 dark:text-sky-300 text-xs font-semibold shadow-sm">
-                        <Sparkles className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
-                        <span>Chương Trình GDPT 2018 Bộ GD&ĐT • Khối 10, 11 & 12</span>
-                    </div>
-
-                    {/* Headline Doanh Nghiệp */}
-                    <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-normal text-slate-900 dark:text-white leading-tight max-w-4xl mx-auto">
-                        Nền Tảng Thực Hành{" "}
-                        <span className="bg-gradient-to-r from-sky-600 via-teal-600 to-indigo-600 dark:from-sky-400 dark:via-teal-300 dark:to-indigo-300 bg-clip-text text-transparent">
-                            Thí Nghiệm Ảo 3D
-                        </span>{" "}
-                        Dành Cho THPT
-                    </h1>
-
-                    {/* Subtitle */}
-                    <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed max-w-3xl mx-auto">
-                        Giải pháp số hóa phòng thực hành môn Hóa học, Vật lý và Sinh học trực quan, an toàn tuyệt đối 100%. Tích hợp điều khiển cảm biến con quay hồi chuyển di động (Gyroscope Wand) và hệ thống LMS hỗ trợ kiểm tra, đánh giá kiến thức.
-                    </p>
-
-                    {/* CTA Group */}
-                    <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-                        <Link
-                            href="/lab/3d"
-                            className="px-6 py-3.5 rounded-xl bg-gradient-to-r from-sky-600 to-teal-600 hover:from-sky-500 hover:to-teal-500 text-white font-bold text-sm shadow-lg shadow-sky-600/25 border border-sky-400/30 flex items-center gap-2 transition-all transform hover:-translate-y-0.5 cursor-pointer"
-                        >
-                            <Box className="w-4 h-4" />
-                            <span>Vào Phòng Lab 3D VR</span>
-                            <ArrowRight className="w-4 h-4 ml-0.5" />
-                        </Link>
-
-                        <Link
-                            href="/login"
-                            className="px-6 py-3.5 rounded-xl bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 font-bold text-sm shadow-md border border-slate-300 dark:border-slate-700 flex items-center gap-2 transition-all cursor-pointer"
-                        >
-                            <School className="w-4 h-4 text-sky-600 dark:text-sky-400" />
-                            <span>Cổng Đăng Nhập LMS</span>
-                        </Link>
-
-                        <Link
-                            href="/remote"
-                            className="px-5 py-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 hover:bg-emerald-100 dark:hover:bg-emerald-900/40 text-emerald-800 dark:text-emerald-300 font-semibold text-sm border border-emerald-300/60 dark:border-emerald-700/50 flex items-center gap-1.5 transition-all cursor-pointer"
-                            title="Quét QR bằng điện thoại để cầm và rót bình thật"
-                        >
-                            <Smartphone className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                            <span>Cảm Biến Di Động</span>
-                        </Link>
-                    </div>
-
-                    {/* Metrics row */}
-                    <div className="pt-8 border-t border-slate-200 dark:border-slate-800/80 grid grid-cols-3 gap-4 max-w-xl mx-auto">
-                        <div className="p-2">
-                            <div className="text-2xl sm:text-3xl font-extrabold text-sky-600 dark:text-sky-400">107+</div>
-                            <div className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-1">Hóa chất chuẩn IUPAC</div>
-                        </div>
-                        <div className="p-2">
-                            <div className="text-2xl sm:text-3xl font-extrabold text-emerald-600 dark:text-emerald-400">100%</div>
-                            <div className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-1">An toàn phòng thực hành</div>
-                        </div>
-                        <div className="p-2">
-                            <div className="text-2xl sm:text-3xl font-extrabold text-indigo-600 dark:text-indigo-400">3 Môn</div>
-                            <div className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-1">Hóa • Lý • Sinh</div>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            {/* 3. Phân Hệ Trưng Bày Tương Tác Số (Interactive Product Suite) */}
-            <section className="py-16 md:py-24 bg-white dark:bg-slate-950/60 border-b border-slate-200 dark:border-slate-800 transition-colors">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div className="text-center max-w-3xl mx-auto mb-10">
-                        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-100 dark:bg-sky-950 text-sky-700 dark:text-sky-300 text-xs font-semibold mb-3">
-                            <Sparkles className="w-3.5 h-3.5" />
-                            <span>Mô Phỏng Trực Quan Thời Gian Thực</span>
-                        </div>
-                        <h2 className="text-2xl sm:text-4xl font-extrabold text-slate-900 dark:text-white">
-                            Không Gian Thực Hành Thí Nghiệm Đa Môn
-                        </h2>
-                        <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-2">
-                            Tương tác trực tiếp với các mô hình thí nghiệm chuẩn theo chương trình GDPT 2018. Chọn phân hệ bên dưới để bắt đầu thử nghiệm.
-                        </p>
-                    </div>
-
-                    {/* Sân Khấu Mô Phỏng Tương Tác Thật Đầy Đủ 4 Phân Hệ */}
-                    <div className="max-w-5xl mx-auto">
-                        <EnterpriseLabShowcase />
-                    </div>
-                </div>
-            </section>
-
-            {/* 4. Sáu Trụ Cột Giá Trị Cốt Lõi Cho Trường Học (Enterprise Value Matrix) */}
-            <section className="py-16 md:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div className="text-center max-w-3xl mx-auto mb-14">
-                    <h2 className="text-xs font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">
-                        Giải Pháp Toàn Diện Cho Nhà Trường
-                    </h2>
-                    <h3 className="text-2xl sm:text-4xl font-extrabold text-slate-900 dark:text-white mt-2">
-                        Nền Tảng Thực Hành Toàn Diện Dành Cho Giáo Viên & Học Sinh THPT
-                    </h3>
-                    <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-3">
-                        Giải quyết các rào cản về cơ sở vật chất phòng máy và thiết bị thí nghiệm, đảm bảo học sinh được quan sát, tương tác và hiểu sâu bản chất khoa học.
-                    </p>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {/* Card 1 */}
-                    <div className="p-6 rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow">
-                        <div className="w-12 h-12 rounded-xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-4">
-                            <ShieldCheck className="w-6 h-6" />
-                        </div>
-                        <h4 className="text-base font-bold text-slate-900 dark:text-white">
-                            An Toàn Tuyệt Đối 100%
-                        </h4>
-                        <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">
-                            Triệt tiêu hoàn toàn nguy cơ cháy nổ, ngộ độc khí Clo, SO₂, bỏng axit đặc sulfuric hay vỡ thủy tinh. Học sinh tự do khám phá các phản ứng nguy hiểm mà không gặp bất kỳ rủi ro nào.
-                        </p>
-                    </div>
-
-                    {/* Card 2 */}
-                    <div className="p-6 rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow">
-                        <div className="w-12 h-12 rounded-xl bg-sky-100 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400 flex items-center justify-center mb-4">
-                            <Smartphone className="w-6 h-6" />
-                        </div>
-                        <h4 className="text-base font-bold text-slate-900 dark:text-white">
-                            Điều Khiển Cảm Biến Gyro Độc Quyền
-                        </h4>
-                        <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">
-                            Biến chính chiếc điện thoại học sinh thành lọ hóa chất hoặc đũa phép. Nghiêng điện thoại để rót hóa chất vào cốc, lắc điện thoại để hòa tan kết tủa, tương tác chân thực như cầm bình ngoài đời.
-                        </p>
-                    </div>
-
-                    {/* Card 3 */}
-                    <div className="p-6 rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow">
-                        <div className="w-12 h-12 rounded-xl bg-indigo-100 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mb-4">
-                            <Bot className="w-6 h-6" />
-                        </div>
-                        <h4 className="text-base font-bold text-slate-900 dark:text-white">
-                            AI Cô Giáo Mai Chuẩn GDPT 2018
-                        </h4>
-                        <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">
-                            Trợ lý ảo thông minh đồng hành xuyên suốt quá trình thực hành. Giải đáp bản chất phản ứng, nhắc nhở an toàn, phân tích hiện tượng và hướng dẫn từng bước theo chuẩn sách giáo khoa mới.
-                        </p>
-                    </div>
-
-                    {/* Card 4 */}
-                    <div className="p-6 rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow">
-                        <div className="w-12 h-12 rounded-xl bg-amber-100 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center mb-4">
-                            <GraduationCap className="w-6 h-6" />
-                        </div>
-                        <h4 className="text-base font-bold text-slate-900 dark:text-white">
-                            Hệ Thống LMS Quản Lý Lớp Học
-                        </h4>
-                        <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">
-                            Giáo viên dễ dàng giao bài tập thí nghiệm, bài trắc nghiệm củng cố và xem báo cáo kết quả thực hành của từng học sinh. Chấm điểm tự động và xuất báo cáo xếp hạng minh bạch.
-                        </p>
-                    </div>
-
-                    {/* Card 5 */}
-                    <div className="p-6 rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow">
-                        <div className="w-12 h-12 rounded-xl bg-rose-100 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center mb-4">
-                            <Layers className="w-6 h-6" />
-                        </div>
-                        <h4 className="text-base font-bold text-slate-900 dark:text-white">
-                            Tiết Kiệm 90% Chi Phí Vật Tư Tiêu Hao
-                        </h4>
-                        <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">
-                            Không còn nỗi lo hóa chất hết hạn sử dụng, chi phí mua sắm ống nghiệm, đèn cồn hay chi phí xử lý chất thải độc hại ra môi trường sau mỗi tiết thực hành tại phòng máy.
-                        </p>
-                    </div>
-
-                    {/* Card 6 */}
-                    <div className="p-6 rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow">
-                        <div className="w-12 h-12 rounded-xl bg-teal-100 dark:bg-teal-950/60 text-teal-600 dark:text-teal-400 flex items-center justify-center mb-4">
-                            <Activity className="w-6 h-6" />
-                        </div>
-                        <h4 className="text-base font-bold text-slate-900 dark:text-white">
-                            Hoạt Động Mượt Trên Mọi Thiết Bị
-                        </h4>
-                        <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">
-                            Công nghệ WebGL và Three.js tối ưu hóa phần cứng, chạy mượt mà ngay trên máy tính phòng tin học của trường, Chromebook, iPad hay laptop cá nhân mà không cần cài đặt phần mềm phức tạp.
-                        </p>
-                    </div>
-                </div>
-            </section>
-
-            {/* 5. Khung Khảo Sát Chương Trình GDPT 2018 (Curriculum Matrix) */}
-            <section className="py-16 bg-slate-100/70 dark:bg-slate-950/40 border-y border-slate-200 dark:border-slate-800 transition-colors">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div className="text-center max-w-3xl mx-auto mb-10">
-                        <h2 className="text-xs font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">
-                            Chuẩn Chương Trình Bộ Giáo Dục
-                        </h2>
-                        <h3 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1">
-                            Bám Sát Khung Kiến Thức Các Khối Lớp 10, 11 và 12
-                        </h3>
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                        {/* Lớp 10 */}
-                        <div className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
-                            <div className="flex items-center justify-between">
-                                <span className="text-xs font-bold px-2.5 py-1 rounded-md bg-sky-100 dark:bg-sky-950 text-sky-700 dark:text-sky-300">
-                                    Khối Lớp 10
-                                </span>
-                                <span className="text-[11px] text-slate-500 font-mono">GDPT 2018</span>
-                            </div>
-                            <h4 className="text-sm font-bold text-slate-900 dark:text-white">Cơ Bản & Nền Tảng Khoa Học</h4>
-                            <ul className="text-xs text-slate-600 dark:text-slate-400 space-y-2">
-                                <li className="flex items-center gap-1.5">• Cấu tạo nguyên tử & Bảng tuần hoàn Men-đê-lê-ép</li>
-                                <li className="flex items-center gap-1.5">• Phản ứng oxi hóa khử & Cân bằng electron</li>
-                                <li className="flex items-center gap-1.5">• Động học chất điểm & Định luật bảo toàn cơ năng</li>
-                                <li className="flex items-center gap-1.5">• Cấu tạo tế bào & Năng lượng sinh học</li>
-                            </ul>
-                        </div>
-
-                        {/* Lớp 11 */}
-                        <div className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
-                            <div className="flex items-center justify-between">
-                                <span className="text-xs font-bold px-2.5 py-1 rounded-md bg-teal-100 dark:bg-teal-950 text-teal-700 dark:text-teal-300">
-                                    Khối Lớp 11
-                                </span>
-                                <span className="text-[11px] text-slate-500 font-mono">GDPT 2018</span>
-                            </div>
-                            <h4 className="text-sm font-bold text-slate-900 dark:text-white">Cân Bằng, Điện & Cơ Thể</h4>
-                            <ul className="text-xs text-slate-600 dark:text-slate-400 space-y-2">
-                                <li className="flex items-center gap-1.5">• Cân bằng hóa học & Dung dịch chất điện li (pH)</li>
-                                <li className="flex items-center gap-1.5">• Hợp chất hữu cơ: Hydrocacbon & Dẫn xuất halogen</li>
-                                <li className="flex items-center gap-1.5">• Dao động điều hòa, sóng cơ & quang hình học thấu kính</li>
-                                <li className="flex items-center gap-1.5">• Giải phẫu tuần hoàn, hô hấp & hệ thần kinh người</li>
-                            </ul>
-                        </div>
-
-                        {/* Lớp 12 */}
-                        <div className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
-                            <div className="flex items-center justify-between">
-                                <span className="text-xs font-bold px-2.5 py-1 rounded-md bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300">
-                                    Khối Lớp 12
-                                </span>
-                                <span className="text-[11px] text-slate-500 font-mono">GDPT 2018</span>
-                            </div>
-                            <h4 className="text-sm font-bold text-slate-900 dark:text-white">Nâng Cao & Ứng Dụng Thực Tiễn</h4>
-                            <ul className="text-xs text-slate-600 dark:text-slate-400 space-y-2">
-                                <li className="flex items-center gap-1.5">• Este - Lipit, Cacbohidrat & Polyme tổng hợp</li>
-                                <li className="flex items-center gap-1.5">• Điện phân dung dịch & Ăn mòn kim loại</li>
-                                <li className="flex items-center gap-1.5">• Dòng điện xoay chiều & Sóng ánh sáng giao thoa</li>
-                                <li className="flex items-center gap-1.5">• Di truyền học phân tử, ADN & Công nghệ sinh học gen</li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            {/* 6. Banner Kêu Gọi Hành Động Dành Cho Trường Học (Institutional Call to Action) */}
-            <section className="py-16 md:py-20 bg-gradient-to-r from-sky-900 via-slate-900 to-indigo-950 text-white border-t border-sky-800/40">
-                <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
-                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-sky-200 border border-white/20 text-xs font-semibold">
-                        <School className="w-3.5 h-3.5" />
-                        <span>Dành Cho Ban Giám Hiệu & Tổ Chuyên Môn KHTN</span>
-                    </div>
-
-                    <h3 className="text-2xl sm:text-4xl font-extrabold leading-tight">
-                        Sẵn Sàng Nâng Tầm Chất Lượng Giảng Dạy Khoa Học Cho Trường Của Bạn?
-                    </h3>
-
-                    <p className="text-sm sm:text-base text-slate-300 max-w-2xl mx-auto leading-relaxed">
-                        Đăng ký tài khoản trường học để nhận quyền quản trị phân công giáo viên, tạo lớp học trực tuyến và cấp mã tham gia cho toàn bộ học sinh các khối lớp.
-                    </p>
-
-                    <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-                        <Link
-                            href="/login?mode=register"
-                            className="px-6 py-3.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm sm:text-base shadow-lg transition-all"
-                        >
-                            Đăng Ký Tài Khoản Trường Học
-                        </Link>
-                        <Link
-                            href="/login"
-                            className="px-6 py-3.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-sm sm:text-base border border-white/20 transition-colors"
-                        >
-                            Đăng Nhập Trải Nghiệm Demo
-                        </Link>
-                    </div>
-                </div>
-            </section>
-
-            {/* 7. Footer Thống Nhất */}
-            <Footer />
-        </div>
+  const root = useRef<HTMLDivElement>(null);
+  const [method, setMethod] = useState(0);
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-revealed");
+            observer.unobserve(entry.target);
+          }
+        }),
+      { threshold: 0.08 },
     );
+    root.current
+      ?.querySelectorAll("[data-reveal]")
+      .forEach((element) => observer.observe(element));
+    return () => observer.disconnect();
+  }, []);
+  return (
+    <div className="home-page" ref={root}>
+      <a className="home-skip" href="#main-content">
+        Đến nội dung chính
+      </a>
+      <WorkspaceGuide guide={guides.home} />
+      <UnifiedNavbar currentSubject="home" />
+      <main id="main-content">
+        <section className="home-hero home-container">
+          <HeroStart />
+          <EnterpriseLabShowcase />
+        </section>
+        <div className="home-index-strip">
+          <div className="home-container">
+            <span>THỰC HÀNH, KHÔNG CHỈ GHI NHỚ.</span>
+            <div>
+              <span>
+                <b>{labChemicals.length}</b> hóa chất
+              </span>
+              <i />
+              <span>
+                <b>{experiments.length}</b> thí nghiệm hướng dẫn
+              </span>
+              <i />
+              <span>
+                <b>03</b> lĩnh vực khoa học
+              </span>
+            </div>
+          </div>
+        </div>
+        <section className="home-subjects home-container" id="phong-thuc-hanh">
+          <div className="home-section-heading" data-reveal>
+            <p className="home-eyebrow">01 / PHÒNG THỰC HÀNH</p>
+            <div>
+              <h2>Bạn muốn khám phá môn nào?</h2>
+              <p>Mỗi phòng đều có hướng dẫn. Chọn môn và bắt đầu ngay.</p>
+            </div>
+          </div>
+          <div className="home-subject-grid">
+            {SUBJECTS.map((subject) => (
+              <article
+                className={`home-subject subject-${subject.id}`}
+                key={subject.id}
+                data-reveal
+              >
+                <div className="subject-topline">
+                  <span>
+                    {subject.number} / {subject.english}
+                  </span>
+                  <subject.icon size={17} />
+                </div>
+                <Link
+                  href={subject.three}
+                  className="subject-visual"
+                  aria-label={`Khám phá ${subject.name} trong không gian 3D`}
+                >
+                  <SpecimenDrawing kind={subject.id} />
+                  <span>
+                    <ArrowUpRight size={18} />
+                  </span>
+                </Link>
+                <div className="subject-info">
+                  <h3>{subject.name}</h3>
+                  <p>{subject.text}</p>
+                  <small>{subject.detail}</small>
+                  <div className="subject-links">
+                    <Link href={subject.href}>
+                      Bắt đầu học {subject.name} <ArrowRight size={14} />
+                    </Link>
+                    <Link href={subject.three}>
+                      Khám phá 3D <ArrowUpRight size={13} />
+                    </Link>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+        <section className="home-interaction" id="cach-dieu-khien">
+          <div className="home-container interaction-layout">
+            <div data-reveal>
+              <p className="home-eyebrow">02 / TƯƠNG TÁC TỰ NHIÊN</p>
+              <h2>
+                Chọn cách
+                <br />
+                <span className="heading-accent">điều khiển.</span>
+              </h2>
+              <p className="interaction-description">
+                Đừng dừng ở việc quan sát. Tự tay thay đổi điều kiện, thử lại và
+                tìm ra câu trả lời của riêng bạn.
+              </p>
+              <div
+                className="method-tabs"
+                role="tablist"
+                aria-label="Cách điều khiển phòng lab"
+              >
+                {METHODS.map((item, index) => (
+                  <button
+                    key={item.title}
+                    role="tab"
+                    id={`method-${index}`}
+                    aria-selected={method === index}
+                    aria-controls="method-panel"
+                    tabIndex={method === index ? 0 : -1}
+                    onKeyDown={(event) => {
+                      if (
+                        !["ArrowUp", "ArrowDown", "Home", "End"].includes(
+                          event.key,
+                        )
+                      )
+                        return;
+                      event.preventDefault();
+                      const next =
+                        event.key === "Home"
+                          ? 0
+                          : event.key === "End"
+                            ? METHODS.length - 1
+                            : (index +
+                                (event.key === "ArrowDown" ? 1 : -1) +
+                                METHODS.length) %
+                              METHODS.length;
+                      setMethod(next);
+                      document.getElementById(`method-${next}`)?.focus();
+                    }}
+                    onClick={() => setMethod(index)}
+                  >
+                    <item.icon size={17} />
+                    <span>{item.title}</span>
+                    <span>0{index + 1}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div
+              className="method-visual"
+              id="method-panel"
+              role="tabpanel"
+              aria-labelledby={`method-${method}`}
+              data-reveal
+            >
+              <div
+                className="method-illustration"
+                key={method}
+                aria-hidden="true"
+              >
+                <span className="method-cross cross-one">+</span>
+                <span className="method-cross cross-two">+</span>
+                <div className="method-orbit" />
+                <div className={`method-object method-object-${method}`}>
+                  {method === 0 ? (
+                    <MousePointer2 strokeWidth={0.75} />
+                  ) : method === 1 ? (
+                    <Hand strokeWidth={0.75} />
+                  ) : (
+                    <Smartphone strokeWidth={0.75} />
+                  )}
+                </div>
+                <span className="method-point" />
+                <div className="method-vector" />
+                <div className="method-caption">
+                  {method === 0
+                    ? "CLICK / DRAG / EXPLORE"
+                    : method === 1
+                      ? "POINT / GRAB / POUR"
+                      : "TILT / SHAKE / INTERACT"}
+                </div>
+              </div>
+              <div className="method-details">
+                <p>{METHODS[method].text}</p>
+                <Link href={METHODS[method].href}>
+                  {METHODS[method].cta} <ArrowUpRight size={16} />
+                </Link>
+                {method === 1 && (
+                  <small>
+                    Camera chỉ bật khi bạn cho phép trong phòng lab.
+                  </small>
+                )}
+              </div>
+            </div>
+          </div>
+        </section>
+        <section className="home-classroom home-container" id="lop-hoc">
+          <div className="classroom-preview" data-reveal>
+            <div className="preview-windowbar">
+              <span />
+              <span />
+              <span />
+              <p>SIMLAB / KHÔNG GIAN LỚP HỌC</p>
+            </div>
+            <div className="preview-content">
+              <div className="preview-title">
+                <span>Lớp học của bạn</span>
+                <GraduationCap size={20} />
+              </div>
+              <p>Giao bài. Theo dõi. Cùng tiến bộ.</p>
+              <div className="preview-assignment">
+                <span>HÓA HỌC · THỰC HÀNH</span>
+                <strong>Khảo sát phản ứng kết tủa</strong>
+                <div>
+                  <span>Quan sát hiện tượng</span>
+                  <b>01</b>
+                </div>
+                <div>
+                  <span>Giải thích phương trình</span>
+                  <b>02</b>
+                </div>
+                <div>
+                  <span>Hoàn thành đánh giá</span>
+                  <b>03</b>
+                </div>
+              </div>
+              <div className="preview-footnote">
+                <span className="home-signal" /> Minh họa quy trình giao bài
+              </div>
+            </div>
+          </div>
+          <div className="classroom-copy" data-reveal>
+            <p className="home-eyebrow">03 / KẾT NỐI LỚP HỌC</p>
+            <h2>
+              Từ một thí nghiệm,
+              <br />
+              <span className="heading-accent">đến cả lớp học.</span>
+            </h2>
+            <p>
+              Tạo lớp, giao nhiệm vụ thực hành và xem kết quả từng học sinh. Mỗi
+              bài học đi cùng câu hỏi đánh giá và nhật ký thao tác.
+            </p>
+            <ul>
+              <li>
+                <span>01</span>Giao bài theo môn học và khối lớp
+              </li>
+              <li>
+                <span>02</span>Theo dõi bài đã nộp và tiến độ học sinh
+              </li>
+              <li>
+                <span>03</span>Xem kết quả, nhận xét và xuất bảng điểm
+              </li>
+            </ul>
+            <div className="classroom-actions">
+              <Link className="home-primary" href="/dashboard/teacher">
+                Không gian giáo viên <ArrowUpRight size={16} />
+              </Link>
+              <Link className="home-text-link" href="/dashboard/student">
+                Tôi là học sinh <ArrowRight size={15} />
+              </Link>
+            </div>
+          </div>
+        </section>
+        <section className="home-final">
+          <div className="home-container" data-reveal>
+            <p className="home-eyebrow">BẮT ĐẦU BẰNG MỘT CÂU HỎI.</p>
+            <h2>
+              Điều gì sẽ xảy ra
+              <br />
+              nếu <span className="heading-accent">bạn thử?</span>
+            </h2>
+            <Link href="/lab/3d" className="home-primary">
+              Mở phòng thí nghiệm 3D <ArrowUpRight size={18} />
+            </Link>
+          </div>
+          <span aria-hidden="true" className="final-orbit orbit-a" />
+          <span aria-hidden="true" className="final-orbit orbit-b" />
+        </section>
+      </main>
+      <footer className="home-footer home-container">
+        <div>
+          <Link
+            className="home-wordmark"
+            href="/"
+            aria-label="SimLab — Trang chủ"
+          >
+            <LogoMark className="home-logo-mark" />
+            <span>
+              simlab<span className="wordmark-dot">.</span>
+            </span>
+          </Link>
+          <p>Một không gian cho sự tò mò.</p>
+        </div>
+        <div className="footer-linkgroup">
+          <span>KHÁM PHÁ</span>
+          <Link href="/lab">Hóa học</Link>
+          <Link href="/physics">Vật lý</Link>
+          <Link href="/biology">Sinh học</Link>
+        </div>
+        <div className="footer-linkgroup">
+          <span>TRẢI NGHIỆM</span>
+          <Link href="/lab/3d">Phòng lab 3D</Link>
+          <Link href="/minigame">Luyện tập phương trình</Link>
+          <Link href="/remote">Điều khiển bằng điện thoại</Link>
+        </div>
+        <div className="footer-linkgroup">
+          <span>LỚP HỌC</span>
+          <Link href="/dashboard/teacher">Dành cho giáo viên</Link>
+          <Link href="/dashboard/student">Dành cho học sinh</Link>
+          <Link href="/login?mode=register">Tạo tài khoản</Link>
+        </div>
+        <div className="footer-bottom">
+          <span>© {new Date().getFullYear()} SimLab Education</span>
+          <span>Hóa học / Vật lý / Sinh học</span>
+          <a href="#main-content">Về đầu trang ↑</a>
+        </div>
+      </footer>
+    </div>
+  );
 }

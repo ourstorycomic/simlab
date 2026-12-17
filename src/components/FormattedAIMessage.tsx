@@ -92,9 +92,9 @@ export function cleanLatexSymbols(math: string): string {
 
 /**
  * Phân tích và render các phần tử nội tuyến:
- * - **chữ in đậm**: font-bold text-white (nổi bật, rõ nét)
+ * - **chữ in đậm**: font-bold text-slate-900 (nổi bật, rõ nét)
  * - `mã/công thức`: phông monospace, viền nhẹ
- * - *chữ nghiêng*: text-slate-300 italic
+ * - *chữ nghiêng*: text-slate-700 italic
  * - \(...\) hoặc $...$ hoặc \[...\]: công thức toán gọn gàng
  */
 function renderInlineContent(text: string): React.ReactNode[] {
@@ -109,7 +109,7 @@ function renderInlineContent(text: string): React.ReactNode[] {
     if (part.startsWith("**") && part.endsWith("**") && part.length >= 4) {
       const boldText = part.slice(2, -2);
       return (
-        <strong key={index} className="font-bold text-white tracking-wide">
+        <strong key={index} className="font-bold text-slate-900 tracking-normal">
           {boldText}
         </strong>
       );
@@ -121,7 +121,7 @@ function renderInlineContent(text: string): React.ReactNode[] {
       return (
         <code
           key={index}
-          className="mx-0.5 px-1.5 py-0.5 rounded bg-blue-950/70 border border-blue-500/30 text-sky-300 font-mono text-[11px]"
+          className="mx-0.5 px-1.5 py-0.5 rounded bg-blue-50 border border-blue-500/30 text-sky-800 font-mono text-[11px]"
         >
           {cleanLatexSymbols(codeText)}
         </code>
@@ -144,7 +144,7 @@ function renderInlineContent(text: string): React.ReactNode[] {
       return (
         <span
           key={index}
-          className="mx-0.5 px-1.5 py-0.5 rounded bg-indigo-950/70 border border-indigo-500/30 text-indigo-200 font-mono text-[11px] font-medium inline-block shadow-sm"
+          className="mx-0.5 px-1.5 py-0.5 rounded bg-indigo-50 border border-indigo-500/30 text-indigo-800 font-mono text-[11px] font-medium inline-block shadow-sm"
         >
           {mathCleaned}
         </span>
@@ -155,7 +155,7 @@ function renderInlineContent(text: string): React.ReactNode[] {
     if (part.startsWith("*") && part.endsWith("*") && part.length >= 2) {
       const italicText = part.slice(1, -1);
       return (
-        <em key={index} className="italic text-slate-300">
+        <em key={index} className="italic text-slate-700">
           {italicText}
         </em>
       );
@@ -198,7 +198,7 @@ export function FormattedAIMessage({ content, className = "" }: FormattedAIMessa
           renderedElements.push(
             <div
               key={`math-multiline-${i}`}
-              className="my-2 py-2 px-3 rounded-xl bg-slate-950/85 border border-indigo-500/30 text-sky-200 font-mono text-[12px] font-medium text-center overflow-x-auto tracking-wider shadow-inner"
+              className="my-2 py-2 px-3 rounded-md bg-slate-50 border border-indigo-500/30 text-sky-800 font-mono text-[12px] font-medium text-center overflow-x-auto tracking-normal "
             >
               {formula}
             </div>
@@ -221,7 +221,7 @@ export function FormattedAIMessage({ content, className = "" }: FormattedAIMessa
         renderedElements.push(
           <div
             key={`math-single-${i}`}
-            className="my-2 py-2 px-3 rounded-xl bg-slate-950/85 border border-indigo-500/30 text-sky-200 font-mono text-[12px] font-medium text-center overflow-x-auto tracking-wider shadow-inner"
+            className="my-2 py-2 px-3 rounded-md bg-slate-50 border border-indigo-500/30 text-sky-800 font-mono text-[12px] font-medium text-center overflow-x-auto tracking-normal "
           >
             {formula}
           </div>
@@ -236,7 +236,7 @@ export function FormattedAIMessage({ content, className = "" }: FormattedAIMessa
         renderedElements.push(
           <pre
             key={`code-${i}`}
-            className="my-2 p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sky-300 font-mono text-[11px] overflow-x-auto leading-normal"
+            className="my-2 p-2.5 rounded-md bg-slate-50 border border-slate-200 text-sky-800 font-mono text-[11px] overflow-x-auto leading-normal"
           >
             <code>{codeBlockBuffer.join("\n")}</code>
           </pre>
@@ -262,7 +262,7 @@ export function FormattedAIMessage({ content, className = "" }: FormattedAIMessa
 
     if (trimmed === "---" || trimmed === "***" || trimmed === "___") {
       renderedElements.push(
-        <hr key={`hr-${i}`} className="my-2 border-slate-700/60" />
+        <hr key={`hr-${i}`} className="my-2 border-slate-200" />
       );
       continue;
     }
@@ -273,7 +273,7 @@ export function FormattedAIMessage({ content, className = "" }: FormattedAIMessa
       renderedElements.push(
         <h3
           key={`h2-${i}`}
-          className="text-xs font-bold text-sky-300 mt-2.5 mb-1 flex items-center gap-1.5 tracking-wide border-b border-slate-700/40 pb-1"
+          className="text-xs font-bold text-sky-800 mt-2.5 mb-1 flex items-center gap-1.5 tracking-normal border-b border-slate-200 pb-1"
         >
           {renderInlineContent(headingText)}
         </h3>
@@ -286,7 +286,7 @@ export function FormattedAIMessage({ content, className = "" }: FormattedAIMessa
       renderedElements.push(
         <h4
           key={`h3-${i}`}
-          className="text-xs font-bold text-indigo-300 mt-2 mb-1 flex items-center gap-1"
+          className="text-xs font-bold text-indigo-800 mt-2 mb-1 flex items-center gap-1"
         >
           {renderInlineContent(headingText)}
         </h4>
@@ -300,7 +300,7 @@ export function FormattedAIMessage({ content, className = "" }: FormattedAIMessa
       renderedElements.push(
         <blockquote
           key={`quote-${i}`}
-          className="my-1.5 pl-2.5 py-1.5 border-l-2 border-amber-400 bg-amber-500/10 text-amber-200/90 rounded-r-lg text-[11px] leading-relaxed"
+          className="my-1.5 pl-2.5 py-1.5 border-l-2 border-amber-400 bg-amber-500/10 text-amber-800 rounded-r-lg text-[11px] leading-relaxed"
         >
           {renderInlineContent(quoteText)}
         </blockquote>
@@ -312,8 +312,8 @@ export function FormattedAIMessage({ content, className = "" }: FormattedAIMessa
     if (trimmed.startsWith("- ") || trimmed.startsWith("* ")) {
       const itemText = trimmed.slice(2);
       renderedElements.push(
-        <div key={`bullet-${i}`} className="flex items-start gap-1.5 my-1 text-slate-200/95 pl-1">
-          <span className="text-blue-400 font-bold shrink-0 leading-tight">•</span>
+        <div key={`bullet-${i}`} className="flex items-start gap-1.5 my-1 text-slate-700 pl-1">
+          <span className="text-blue-800 font-bold shrink-0 leading-tight">•</span>
           <div className="flex-1 leading-relaxed">{renderInlineContent(itemText)}</div>
         </div>
       );
@@ -325,8 +325,8 @@ export function FormattedAIMessage({ content, className = "" }: FormattedAIMessa
       const numLabel = numberMatch[1];
       const itemText = numberMatch[2];
       renderedElements.push(
-        <div key={`num-${i}`} className="flex items-start gap-1.5 my-1 text-slate-200/95 pl-1">
-          <span className="font-bold text-sky-400 shrink-0 text-[10px] leading-tight bg-sky-500/15 px-1 py-0.5 rounded border border-sky-500/30">
+        <div key={`num-${i}`} className="flex items-start gap-1.5 my-1 text-slate-700 pl-1">
+          <span className="font-bold text-sky-800 shrink-0 text-[10px] leading-tight bg-sky-500/15 px-1 py-0.5 rounded border border-sky-500/30">
             {numLabel}
           </span>
           <div className="flex-1 leading-relaxed">{renderInlineContent(itemText)}</div>
@@ -342,7 +342,7 @@ export function FormattedAIMessage({ content, className = "" }: FormattedAIMessa
         renderedElements.push(
           <div
             key={`math-raw-${i}`}
-            className="my-1.5 py-1.5 px-2.5 rounded-xl bg-slate-950/85 border border-indigo-500/30 text-sky-200 font-mono text-[12px] font-medium text-center overflow-x-auto tracking-wider shadow-inner"
+            className="my-1.5 py-1.5 px-2.5 rounded-md bg-slate-50 border border-indigo-500/30 text-sky-800 font-mono text-[12px] font-medium text-center overflow-x-auto tracking-normal "
           >
             {cleaned}
           </div>
@@ -353,7 +353,7 @@ export function FormattedAIMessage({ content, className = "" }: FormattedAIMessa
 
     // ─── 8. ĐOẠN VĂN THÔNG THƯỜNG ───
     renderedElements.push(
-      <p key={`p-${i}`} className="leading-relaxed text-slate-200/90 my-1 font-normal">
+      <p key={`p-${i}`} className="leading-relaxed text-slate-700 my-1 font-normal">
         {renderInlineContent(trimmed)}
       </p>
     );
@@ -365,7 +365,7 @@ export function FormattedAIMessage({ content, className = "" }: FormattedAIMessa
     renderedElements.push(
       <div
         key="math-multiline-end"
-        className="my-2 py-2 px-3 rounded-xl bg-slate-950/85 border border-indigo-500/30 text-sky-200 font-mono text-[12px] font-medium text-center overflow-x-auto tracking-wider shadow-inner"
+        className="my-2 py-2 px-3 rounded-md bg-slate-50 border border-indigo-500/30 text-sky-800 font-mono text-[12px] font-medium text-center overflow-x-auto tracking-normal "
       >
         {formula}
       </div>
@@ -377,7 +377,7 @@ export function FormattedAIMessage({ content, className = "" }: FormattedAIMessa
     renderedElements.push(
       <pre
         key="code-remaining"
-        className="my-2 p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sky-300 font-mono text-[11px] overflow-x-auto leading-normal"
+        className="my-2 p-2.5 rounded-md bg-slate-50 border border-slate-200 text-sky-800 font-mono text-[11px] overflow-x-auto leading-normal"
       >
         <code>{codeBlockBuffer.join("\n")}</code>
       </pre>

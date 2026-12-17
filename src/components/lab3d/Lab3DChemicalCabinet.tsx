@@ -12,15 +12,16 @@
 
 import React, { useState, useEffect, useMemo, useRef, MutableRefObject } from "react";
 import { useFrame } from "@react-three/fiber";
-import { Text } from "@react-three/drei";
+import { Text } from "./LabLabel";
 import * as THREE from "three";
-import { Chemical, chemicals as allChemicals } from "@/lib/chemicals";
+import { Chemical, labChemicals as allChemicals } from "@/lib/chemicals";
 import { normalizeChemicalFormula } from "@/components/ChemicalSelector";
 import { getDisplayLiquidColor } from "./Lab3DScene";
 import { playLabSound } from "./ChemistryRealisticModels";
 import { HandState } from "@/lib/handTracking";
 import { deviceSensors } from "@/lib/deviceSensors";
 import { getReaction } from "@/lib/reactions";
+import { dampCabinetAngle } from "@/lib/physicsStudio";
 
 export type ChemCategory = "all" | "acid" | "base" | "salt" | "metal" | "indicator" | "organic";
 
@@ -92,8 +93,8 @@ export default function Lab3DChemicalCabinet({
         const targetLeft = isOpen ? -Math.PI * 0.65 : 0; // Mở ra -117 độ
         const targetRight = isOpen ? Math.PI * 0.65 : 0; // Mở ra +117 độ
 
-        currentAngle.current.left = THREE.MathUtils.lerp(currentAngle.current.left, targetLeft, delta * 7);
-        currentAngle.current.right = THREE.MathUtils.lerp(currentAngle.current.right, targetRight, delta * 7);
+        currentAngle.current.left = dampCabinetAngle(currentAngle.current.left, targetLeft, delta);
+        currentAngle.current.right = dampCabinetAngle(currentAngle.current.right, targetRight, delta);
 
         if (leftDoorPivotRef.current) {
             leftDoorPivotRef.current.rotation.y = currentAngle.current.left;
@@ -229,18 +230,7 @@ export default function Lab3DChemicalCabinet({
     });
 
     // Lọc danh sách 107 hóa chất
-    const validChemicals = useMemo(() => {
-        return allChemicals.filter(
-            (c) =>
-                c.category !== "other" &&
-                c.id !== "microscope" &&
-                c.id !== "onion" &&
-                c.id !== "lens" &&
-                c.id !== "object" &&
-                c.id !== "screen" &&
-                c.id !== "light-source"
-        );
-    }, []);
+    const validChemicals = useMemo(() => allChemicals, []);
 
     const displayedChemicals = useMemo(() => {
         let list = validChemicals;
@@ -286,41 +276,41 @@ export default function Lab3DChemicalCabinet({
             {/* Tấm lưng tủ (Backboard) mỏng nằm ở tận cùng phía sau (Z = -0.35), KHÔNG làm khối đặc để lộ các kệ & lọ */}
             <mesh position={[0, 0, -0.35]} receiveShadow>
                 <boxGeometry args={[1.72, 0.88, 0.02]} />
-                <meshStandardMaterial color="#0b1329" roughness={0.4} metalness={0.3} />
+                <meshStandardMaterial color="#dce5d5" roughness={0.4} metalness={0.3} />
             </mesh>
 
             {/* Nóc tủ có vòm LED hắt sáng */}
             <mesh position={[0, 0.45, -0.16]}>
                 <boxGeometry args={[1.76, 0.05, 0.40]} />
-                <meshStandardMaterial color="#1e293b" roughness={0.3} metalness={0.5} />
+                <meshStandardMaterial color="#c4d0c1" roughness={0.3} metalness={0.5} />
             </mesh>
 
             {/* Đáy tủ gắn vững lên bệ sau bàn */}
             <mesh position={[0, -0.45, -0.16]}>
                 <boxGeometry args={[1.76, 0.05, 0.40]} />
-                <meshStandardMaterial color="#1e293b" roughness={0.3} metalness={0.5} />
+                <meshStandardMaterial color="#c4d0c1" roughness={0.3} metalness={0.5} />
             </mesh>
 
             {/* 2 Vách hồi 2 bên tủ */}
             <mesh position={[-0.85, 0, -0.16]}>
                 <boxGeometry args={[0.04, 0.88, 0.38]} />
-                <meshStandardMaterial color="#1e293b" roughness={0.3} metalness={0.5} />
+                <meshStandardMaterial color="#c4d0c1" roughness={0.3} metalness={0.5} />
             </mesh>
             <mesh position={[0.85, 0, -0.16]}>
                 <boxGeometry args={[0.04, 0.88, 0.38]} />
-                <meshStandardMaterial color="#1e293b" roughness={0.3} metalness={0.5} />
+                <meshStandardMaterial color="#c4d0c1" roughness={0.3} metalness={0.5} />
             </mesh>
 
             {/* Tấm kính lưng phản chiếu ánh sáng */}
             <mesh position={[0, 0, -0.33]}>
                 <planeGeometry args={[1.66, 0.84]} />
-                <meshStandardMaterial color="#1e293b" roughness={0.15} metalness={0.6} />
+                <meshStandardMaterial color="#c4d0c1" roughness={0.15} metalness={0.6} />
             </mesh>
 
             {/* Đèn LED chiếu sáng rực rỡ bên trong tủ */}
             <pointLight position={[0, 0.38, -0.10]} intensity={2.4} color="#f8fafc" distance={3.0} />
-            <pointLight position={[-0.5, 0.05, -0.10]} intensity={1.8} color="#bae6fd" distance={2.5} />
-            <pointLight position={[0.5, 0.05, -0.10]} intensity={1.8} color="#bae6fd" distance={2.5} />
+            <pointLight position={[-0.5, 0.05, -0.10]} intensity={1.8} color="#eef4e8" distance={2.5} />
+            <pointLight position={[0.5, 0.05, -0.10]} intensity={1.8} color="#eef4e8" distance={2.5} />
 
             {/* ─── 2. CÁC ĐỢT KỆ THỦY TINH TRONG SUỐT BÊN TRONG ─── */}
             {/* Đợt kệ tầng 1 */}
@@ -350,16 +340,16 @@ export default function Lab3DChemicalCabinet({
                 <mesh>
                     <boxGeometry args={[1.65, 0.18, 0.06]} />
                     <meshStandardMaterial
-                        color="#0284c7"
-                        emissive="#0369a1"
-                        emissiveIntensity={0.5}
+                        color="#66855b"
+                        emissive="#45623d"
+                        emissiveIntensity={0.02}
                         roughness={0.2}
                     />
                 </mesh>
-                <Text position={[0, 0.03, 0.035]} fontSize={0.048} color="#ffffff" anchorX="center" anchorY="middle">
-                    TỦ HÓA CHẤT (107 CHẤT)
+                <Text position={[0, 0.03, 0.035]} fontSize={0.048} color="#294c30" anchorX="center" anchorY="middle">
+                    TỦ HÓA CHẤT ({validChemicals.length} CHẤT)
                 </Text>
-                <Text position={[0, -0.045, 0.035]} fontSize={0.026} color={isHandNearCabinet ? "#4ade80" : "#bae6fd"} anchorX="center" anchorY="middle">
+                <Text position={[0, -0.045, 0.035]} fontSize={0.026} color={isHandNearCabinet ? "#4ade80" : "#eef4e8"} anchorX="center" anchorY="middle">
                     {isHandNearCabinet ? "Ngón út: Mở Tủ • Ngón trỏ: Chọn lọ • Ngón giữa: Cầm" : "Ngón út: Mở tủ • Ngón trỏ: Chọn lọ • Click để Mở"}
                 </Text>
             </group>
@@ -378,15 +368,15 @@ export default function Lab3DChemicalCabinet({
                     >
                         <mesh>
                             <boxGeometry args={[0.18, 0.05, 0.02]} />
-                            <meshStandardMaterial color="#334155" roughness={0.3} />
+                            <meshStandardMaterial color="#cad5c5" roughness={0.3} />
                         </mesh>
-                        <Text position={[0, 0, 0.012]} fontSize={0.028} color="#ffffff" anchorX="center" anchorY="middle">
+                        <Text position={[0, 0, 0.012]} fontSize={0.028} color="#294c30" anchorX="center" anchorY="middle">
                             ◀ Trước
                         </Text>
                     </group>
 
                     {/* Hiển thị số trang */}
-                    <Text position={[0, 0, 0.01]} fontSize={0.028} color="#38bdf8" anchorX="center" anchorY="middle">
+                    <Text position={[0, 0, 0.01]} fontSize={0.028} color="#446a3d" anchorX="center" anchorY="middle">
                         Trang {safePage + 1} / {totalPages}
                     </Text>
 
@@ -401,9 +391,9 @@ export default function Lab3DChemicalCabinet({
                     >
                         <mesh>
                             <boxGeometry args={[0.18, 0.05, 0.02]} />
-                            <meshStandardMaterial color="#334155" roughness={0.3} />
+                            <meshStandardMaterial color="#cad5c5" roughness={0.3} />
                         </mesh>
-                        <Text position={[0, 0, 0.012]} fontSize={0.028} color="#ffffff" anchorX="center" anchorY="middle">
+                        <Text position={[0, 0, 0.012]} fontSize={0.028} color="#294c30" anchorX="center" anchorY="middle">
                             Sau ▶
                         </Text>
                     </group>
@@ -423,7 +413,7 @@ export default function Lab3DChemicalCabinet({
 
                 const isActive = activeChemicalId === chem.id;
                 const canReactWithRef = Boolean(refChemical && (getReaction(refChemical, chem) || getReaction(chem, refChemical)));
-                const liquidColor = getDisplayLiquidColor(chem, "#38bdf8");
+                const liquidColor = getDisplayLiquidColor(chem, "#446a3d");
 
                 return (
                     <group
@@ -467,7 +457,7 @@ export default function Lab3DChemicalCabinet({
                         {/* Nắp chai xanh */}
                         <mesh position={[0, 0.10, 0]}>
                             <cylinderGeometry args={[0.03, 0.03, 0.03, 14]} />
-                            <meshStandardMaterial color="#0284c7" roughness={0.3} />
+                            <meshStandardMaterial color="#66855b" roughness={0.3} />
                         </mesh>
 
                         {/* Nhãn dán công thức hóa học */}
@@ -511,9 +501,9 @@ export default function Lab3DChemicalCabinet({
                             <group position={[0, 0.16, 0]}>
                                 <mesh rotation={[-Math.PI / 2, 0, 0]}>
                                     <ringGeometry args={[0.055, 0.08, 24]} />
-                                    <meshBasicMaterial color="#38bdf8" side={THREE.DoubleSide} />
+                                    <meshBasicMaterial color="#446a3d" side={THREE.DoubleSide} />
                                 </mesh>
-                                <Text position={[0, 0.035, 0]} fontSize={0.022} color="#38bdf8" anchorX="center" anchorY="bottom">
+                                <Text position={[0, 0.035, 0]} fontSize={0.022} color="#446a3d" anchorX="center" anchorY="bottom">
                                     Click hoặc Dơ tay lấy
                                 </Text>
                             </group>

@@ -6,6 +6,7 @@ import { FlaskConical, RotateCcw } from "lucide-react";
 interface Props {
     children: ReactNode;
     fallback?: ReactNode;
+    onError?: (error: Error) => void;
 }
 
 interface State {
@@ -25,6 +26,7 @@ export default class WebGLErrorBoundary extends Component<Props, State> {
 
     componentDidCatch(error: Error, errorInfo: ErrorInfo) {
         console.warn("WebGLErrorBoundary caught an error:", error, errorInfo);
+        this.props.onError?.(error);
     }
 
     handleReload = () => {

@@ -16,14 +16,9 @@
  */
 
 import React, { useState, useEffect, useRef, useCallback } from "react";
-import {
-  Volume2,
-  VolumeX,
-  Send,
-  GraduationCap,
-  X,
-  Play,
-} from "lucide-react";
+import useFloatingPanel from "@/hooks/useFloatingPanel";
+import "./LabTutor.css";
+import { Volume2, VolumeX, Send, GraduationCap, X, Play } from "lucide-react";
 
 function GripIcon({ className }: { className?: string }) {
   return (
@@ -85,19 +80,23 @@ function getSharedAudioContext(): AudioContext | null {
 
 interface Lab3DAITutorVoiceProps {
   subject: "chemistry" | "physics" | "biology";
+  getLabContext?: () => Record<string, string>;
   activeChemical?: Chemical | null;
   reactionBeakerChemical?: Chemical | null;
   reactionBeakerSolid?: Chemical | null;
   activeReaction?: ReactionResult | null;
   handStateRef?: React.MutableRefObject<HandState>;
-  onTeacherModeChange?: (mode: "idle" | "speaking" | "warning" | "success" | "listening") => void;
+  onTeacherModeChange?: (
+    mode: "idle" | "speaking" | "warning" | "success" | "listening",
+  ) => void;
   onTeacherMessageChange?: (msg: string) => void;
   show3DTeacher: boolean;
-  onToggle3DTeacher: () => void;
+  onToggle3DTeacher?: () => void;
 }
 
 export default function Lab3DAITutorVoice({
   subject,
+  getLabContext,
   activeChemical,
   reactionBeakerChemical,
   reactionBeakerSolid,
@@ -108,69 +107,22 @@ export default function Lab3DAITutorVoice({
   show3DTeacher,
   onToggle3DTeacher,
 }: Lab3DAITutorVoiceProps) {
-  const [isOpen, setIsOpen] = useState(true);
+  const [isOpen, setIsOpen] = useState(false);
   const [isListening, setIsListening] = useState(false);
   const [transcript, setTranscript] = useState("");
   const [isThinking, setIsThinking] = useState(false);
   const [voiceEnabled, setVoiceEnabled] = useState(true);
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
   const [teacherResponse, setTeacherResponse] = useState<string>(
-    "Chào em! Cô là cô giáo Mai. Em có thể giơ 3 ngón tay 🤟 để hỏi cô và khi hạ tay cô sẽ tự động trả lời nhé!"
+    "Em muốn giải thích hiện tượng hay kiểm tra một dự đoán? Hãy mô tả điều em vừa quan sát, cô sẽ cùng em tìm hiểu.",
   );
   const [inputQuery, setInputQuery] = useState("");
 
-  // Vị trí cửa sổ chat có thể kéo thả di chuyển linh hoạt khắp màn hình
-  const [position, setPosition] = useState<{ x: number; y: number } | null>(null);
-  const cardRef = useRef<HTMLDivElement>(null);
-  const isDraggingRef = useRef<boolean>(false);
-  const dragStartRef = useRef<{ startX: number; startY: number; initX: number; initY: number }>({
-    startX: 0,
-    startY: 0,
-    initX: 0,
-    initY: 0,
-  });
-
-  const handlePointerDown = useCallback((e: React.PointerEvent) => {
-    // Không kích hoạt kéo khi bấm vào nút bấm hoặc ô nhập liệu
-    if ((e.target as HTMLElement).closest("button, input, textarea, form, a")) return;
-
-    const box = cardRef.current?.getBoundingClientRect();
-    if (!box) return;
-
-    isDraggingRef.current = true;
-    dragStartRef.current = {
-      startX: e.clientX,
-      startY: e.clientY,
-      initX: box.left,
-      initY: box.top,
-    };
-
-    const handlePointerMove = (ev: PointerEvent) => {
-      if (!isDraggingRef.current) return;
-      const dx = ev.clientX - dragStartRef.current.startX;
-      const dy = ev.clientY - dragStartRef.current.startY;
-      const cardW = cardRef.current?.offsetWidth || 350;
-      const cardH = cardRef.current?.offsetHeight || 280;
-
-      const maxX = Math.max(10, window.innerWidth - cardW - 10);
-      const maxY = Math.max(10, window.innerHeight - cardH - 10);
-
-      const nextX = Math.max(10, Math.min(maxX, dragStartRef.current.initX + dx));
-      const nextY = Math.max(10, Math.min(maxY, dragStartRef.current.initY + dy));
-
-      setPosition({ x: nextX, y: nextY });
-    };
-
-    const handlePointerUp = () => {
-      isDraggingRef.current = false;
-      window.removeEventListener("pointermove", handlePointerMove);
-      window.removeEventListener("pointerup", handlePointerUp);
-      window.removeEventListener("pointercancel", handlePointerUp);
-    };
-
-    window.addEventListener("pointermove", handlePointerMove);
-    window.addEventListener("pointerup", handlePointerUp);
-    window.addEventListener("pointercancel", handlePointerUp);
+  const { cardRef, position, moving, handle } = useFloatingPanel(isOpen);
+  useEffect(() => {
+    const open = () => setIsOpen(true);
+    window.addEventListener("open-lab-tutor", open);
+    return () => window.removeEventListener("open-lab-tutor", open);
   }, []);
 
   const recognitionRef = useRef<any>(null);
@@ -271,11 +223,13 @@ export default function Lab3DAITutorVoice({
                 v.name.includes("Female") ||
                 v.name.includes("An") ||
                 v.name.includes("Linh") ||
-                v.name.includes("Mai"))
+                v.name.includes("Mai")),
           ) || voices.find((v) => v.lang.toLowerCase().startsWith("vi"));
 
         if (!viVoice) {
-          console.warn("Không có giọng đọc tiếng Việt tích hợp trong trình duyệt. Không dùng WebSpeech để tránh phát âm tiếng Anh.");
+          console.warn(
+            "Không có giọng đọc tiếng Việt tích hợp trong trình duyệt. Không dùng WebSpeech để tránh phát âm tiếng Anh.",
+          );
           return;
         }
 
@@ -314,7 +268,7 @@ export default function Lab3DAITutorVoice({
         onTeacherModeChange?.("idle");
       }
     },
-    [onTeacherModeChange]
+    [onTeacherModeChange],
   );
 
   // ─── 1. Phát âm thanh Giọng Nữ Thuần Việt qua Web Audio API & Blob Audio ───
@@ -352,9 +306,11 @@ export default function Lab3DAITutorVoice({
         if (audioCtx && audioCtx.state === "running") {
           try {
             // decodeAudioData giải nén toàn bộ luồng MP3 thành PCM nguyên vẹn
-            const audioBuffer = await new Promise<AudioBuffer>((resolve, reject) => {
-              audioCtx.decodeAudioData(arrayBuffer.slice(0), resolve, reject);
-            });
+            const audioBuffer = await new Promise<AudioBuffer>(
+              (resolve, reject) => {
+                audioCtx.decodeAudioData(arrayBuffer.slice(0), resolve, reject);
+              },
+            );
 
             const source = audioCtx.createBufferSource();
             source.buffer = audioBuffer;
@@ -372,7 +328,10 @@ export default function Lab3DAITutorVoice({
             if (onTeacherModeChange) onTeacherModeChange("speaking");
             return;
           } catch (decodeErr) {
-            console.warn("Web Audio decodeAudioData không thành công, chuyển sang HTML5 Audio:", decodeErr);
+            console.warn(
+              "Web Audio decodeAudioData không thành công, chuyển sang HTML5 Audio:",
+              decodeErr,
+            );
           }
         }
 
@@ -404,16 +363,22 @@ export default function Lab3DAITutorVoice({
         const playPromise = player.play();
         if (playPromise !== undefined) {
           playPromise.catch((err) => {
-            console.warn("Autoplay HTML5 Audio bị chặn, thử Web Speech tiếng Việt:", err);
+            console.warn(
+              "Autoplay HTML5 Audio bị chặn, thử Web Speech tiếng Việt:",
+              err,
+            );
             speakWithWebSpeech(cleanText);
           });
         }
       } catch (err) {
-        console.warn("TTS Fetch error, fallback Web Speech tiếng Việt nếu có:", err);
+        console.warn(
+          "TTS Fetch error, fallback Web Speech tiếng Việt nếu có:",
+          err,
+        );
         speakWithWebSpeech(cleanText);
       }
     },
-    [voiceEnabled, onTeacherModeChange, stopAllSpeech, speakWithWebSpeech]
+    [voiceEnabled, onTeacherModeChange, stopAllSpeech, speakWithWebSpeech],
   );
 
   // ─── 2. Gửi câu hỏi đến AI Tutor kèm Toàn Bộ Ngữ Cảnh Thí Nghiệm ───
@@ -428,6 +393,7 @@ export default function Lab3DAITutorVoice({
       // Xây dựng ngữ cảnh phòng thí nghiệm chi tiết
       const labContext: any = {
         subject,
+        ...getLabContext?.(),
       };
 
       if (subject === "chemistry") {
@@ -445,12 +411,12 @@ export default function Lab3DAITutorVoice({
               state: reactionBeakerChemical.state,
             }
           : reactionBeakerSolid
-          ? {
-              name: reactionBeakerSolid.name,
-              formula: reactionBeakerSolid.formula,
-              state: "solid",
-            }
-          : null;
+            ? {
+                name: reactionBeakerSolid.name,
+                formula: reactionBeakerSolid.formula,
+                state: "solid",
+              }
+            : null;
 
         if (activeReaction) {
           labContext.reactionResult = {
@@ -479,7 +445,8 @@ export default function Lab3DAITutorVoice({
           if (onTeacherMessageChange) onTeacherMessageChange(answerText);
           speakText(answerText);
         } else {
-          const fallbackAns = "Cô đã nhận được câu hỏi. Em hãy thử rót hoặc trộn chất để quan sát hiện tượng nhé!";
+          const fallbackAns =
+            "Cô đã nhận được câu hỏi. Em hãy thử rót hoặc trộn chất để quan sát hiện tượng nhé!";
           setTeacherResponse(fallbackAns);
           speakText(fallbackAns);
         }
@@ -497,6 +464,7 @@ export default function Lab3DAITutorVoice({
     },
     [
       subject,
+      getLabContext,
       activeChemical,
       reactionBeakerChemical,
       reactionBeakerSolid,
@@ -504,7 +472,7 @@ export default function Lab3DAITutorVoice({
       onTeacherModeChange,
       onTeacherMessageChange,
       speakText,
-    ]
+    ],
   );
 
   // ─── 3. Bắt đầu thu âm giọng nói ───
@@ -564,7 +532,8 @@ export default function Lab3DAITutorVoice({
     if (typeof window === "undefined") return;
 
     const SpeechRecognition =
-      (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+      (window as any).SpeechRecognition ||
+      (window as any).webkitSpeechRecognition;
 
     if (SpeechRecognition) {
       const recognition = new SpeechRecognition();
@@ -620,7 +589,10 @@ export default function Lab3DAITutorVoice({
           const hs = handStateRef.current;
           // Kiểm tra cả 2 tay (Trái & Phải độc lập) để dù tay kia đang cầm điện thoại thì tay còn lại vẫn giơ 3 ngón nói được
           const hands = [hs.rightHand, hs.leftHand, hs].filter(
-            (h): h is NonNullable<typeof h> => Boolean(h && h.detected && h.landmarks && h.landmarks.length >= 21)
+            (h): h is NonNullable<typeof h> =>
+              Boolean(
+                h && h.detected && h.landmarks && h.landmarks.length >= 21,
+              ),
           );
 
           let isThreeFingersGesture = false;
@@ -632,19 +604,31 @@ export default function Lab3DAITutorVoice({
 
             // 2. Kiểu 1: Ngón trỏ + ngón giữa + ngón áp út duỗi (Scout 3-finger salute, ngón út & cái gập)
             const isIndexMiddleRing = Boolean(
-              hand.isIndexExtended && hand.isMiddleExtended && hand.isRingExtended && !hand.isPinkyExtended
+              hand.isIndexExtended &&
+              hand.isMiddleExtended &&
+              hand.isRingExtended &&
+              !hand.isPinkyExtended,
             );
 
             // 3. Kiểu 2: Ngón cái + ngón trỏ + ngón giữa duỗi (Kiểu đếm 1-2-3 quen thuộc của người Việt)
             const isThumbIndexMiddle = Boolean(
-              hand.isThumbExtended && hand.isIndexExtended && hand.isMiddleExtended && !hand.isPinkyExtended
+              hand.isThumbExtended &&
+              hand.isIndexExtended &&
+              hand.isMiddleExtended &&
+              !hand.isPinkyExtended,
             );
 
             // 4. Kiểu 3: 3 ngón bất kỳ nhưng có ngón trỏ hoặc ngón giữa
             const isFlexibleThree =
-              hand.extendedFingersCount === 3 && (hand.isIndexExtended || hand.isMiddleExtended);
+              hand.extendedFingersCount === 3 &&
+              (hand.isIndexExtended || hand.isMiddleExtended);
 
-            if (isCountThree || isIndexMiddleRing || isThumbIndexMiddle || isFlexibleThree) {
+            if (
+              isCountThree ||
+              isIndexMiddleRing ||
+              isThumbIndexMiddle ||
+              isFlexibleThree
+            ) {
               isThreeFingersGesture = true;
               break;
             }
@@ -680,233 +664,138 @@ export default function Lab3DAITutorVoice({
   return (
     <div
       ref={cardRef}
+      className="lab-tutor"
+      data-moving={moving}
       style={
         position
-          ? {
-              left: `${position.x}px`,
-              top: `${position.y}px`,
-              right: "auto",
-              bottom: "auto",
-            }
+          ? { left: position.x, top: position.y, right: "auto", bottom: "auto" }
           : undefined
       }
-      className={`fixed ${!position ? "top-16 right-3 sm:right-4" : ""} z-40 pointer-events-auto select-none max-w-sm w-[92vw] sm:w-88 transition-shadow`}
     >
       {isOpen ? (
-        <div className="bg-slate-950/90 backdrop-blur-2xl border border-sky-400/50 rounded-3xl p-3.5 shadow-2xl text-white ring-1 ring-sky-400/20">
-          {/* ── Thanh Kéo Thả Di Chuyển (Drag Handle) ── */}
-          <div
-            onPointerDown={handlePointerDown}
-            className="flex items-center justify-center -mt-1 mb-1.5 py-0.5 text-slate-500 hover:text-sky-300 transition-colors cursor-grab active:cursor-grabbing touch-none select-none"
-            title="Kéo thả để di chuyển vị trí bảng chat Cô Giáo Mai bất kỳ đâu trên màn hình"
+        <section
+          className="lab-tutor-card"
+          aria-label="Cô giáo Mai — trợ giảng AI"
+        >
+          <button
+            className="lab-tutor-grip"
+            {...handle}
+            aria-label="Di chuyển cửa sổ cô giáo Mai. Kéo hoặc dùng phím mũi tên; Home để đặt lại."
+            title="Kéo để di chuyển · Phím mũi tên để điều chỉnh"
           >
-            <div className="flex items-center gap-1 px-3 py-0.5 rounded-full bg-slate-800/50 hover:bg-slate-800 border border-slate-700/50">
-              <GripIcon className="w-4 h-3 opacity-70" />
-              <span className="text-[9px] text-slate-400 font-medium">Di chuyển bảng</span>
+            <GripIcon className="w-4 h-3" /> Kéo để di chuyển
+          </button>
+          <header className="lab-tutor-header">
+            <GraduationCap size={23} />
+            <div>
+              <h3>Cô giáo Mai</h3>
+              <small>
+                Trợ giảng AI ·{" "}
+                {subject === "physics"
+                  ? "Vật lý"
+                  : subject === "chemistry"
+                    ? "Hóa học"
+                    : "Sinh học"}
+              </small>
             </div>
-          </div>
-
-          {/* ── Header Cô Giáo Mai AI ── */}
-          <div
-            onPointerDown={handlePointerDown}
-            className="flex items-center justify-between pb-2 mb-2 border-b border-slate-800 cursor-grab active:cursor-grabbing touch-none"
-          >
-            <div className="flex items-center gap-2">
-              <div className="relative">
-                <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-sky-500 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-sky-500/30">
-                  <GraduationCap className="w-4 h-4" />
-                </div>
-                {isListening && (
-                  <span className="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-emerald-400 animate-ping" />
-                )}
-                {isPlayingAudio && (
-                  <span className="absolute -bottom-1 -right-1 w-3 h-3 rounded-full bg-sky-400 animate-pulse" />
-                )}
-              </div>
-              <div>
-                <h3 className="text-xs font-bold text-white flex items-center gap-1.5">
-                  <span>Cô Giáo Mai (AI)</span>
-                  <span className="px-1.5 py-0.2 bg-gradient-to-r from-sky-500 to-blue-600 text-[9px] font-semibold text-white rounded-md">
-                    GDPT 2018
-                  </span>
-                </h3>
-                <p className="text-[10px] text-slate-400">
-                  {isPlayingAudio
-                    ? "🔊 Đang giảng giải bằng giọng nữ tiếng Việt..."
-                    : isListening
-                    ? "🎙️ Đang lắng nghe câu hỏi..."
-                    : "Hỏi đáp & Hướng dẫn thí nghiệm"}
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-1">
-              {/* Nút bật/tắt âm thanh đọc */}
+            <button
+              onClick={() => {
+                if (voiceEnabled) stopAllSpeech();
+                setVoiceEnabled(!voiceEnabled);
+              }}
+              aria-label={voiceEnabled ? "Tắt giọng đọc" : "Bật giọng đọc"}
+            >
+              {voiceEnabled ? <Volume2 size={15} /> : <VolumeX size={15} />}
+            </button>
+            <button
+              onClick={() => setIsOpen(false)}
+              aria-label="Thu gọn cô giáo Mai"
+            >
+              <X size={16} />
+            </button>
+          </header>
+          <div className="lab-tutor-response" role="log" aria-live="polite">
+            <p>
+              {isThinking ? "Cô đang xem câu hỏi của em…" : teacherResponse}
+            </p>
+            {!isThinking && teacherResponse && (
               <button
-                onClick={() => {
-                  if (voiceEnabled) {
-                    stopAllSpeech();
-                  }
-                  setVoiceEnabled(!voiceEnabled);
-                }}
-                className={`p-1.5 rounded-xl border transition-colors ${
-                  voiceEnabled
-                    ? "bg-slate-800 text-sky-400 border-sky-500/40"
-                    : "bg-slate-900 text-slate-500 border-slate-800"
-                }`}
-                title={voiceEnabled ? "Tắt giọng đọc của Cô" : "Bật giọng đọc tiếng Việt nữ"}
+                onClick={() =>
+                  isPlayingAudio ? stopAllSpeech() : speakText(teacherResponse)
+                }
               >
-                {voiceEnabled ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
+                <Play size={12} />
+                {isPlayingAudio ? "Dừng giọng đọc" : "Nghe giải thích"}
               </button>
-
-              {/* Nút thu nhỏ */}
-              <button
-                onClick={() => setIsOpen(false)}
-                className="w-7 h-7 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition-colors"
-                title="Thu nhỏ"
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          </div>
-
-          {/* ── Lời Cô Giáo Giảng Giải ── */}
-          <div className="max-h-48 overflow-y-auto scrollbar-thin scrollbar-thumb-slate-700 pr-1 text-xs text-slate-200 leading-relaxed mb-3 space-y-1.5">
-            <p className="whitespace-pre-line">{teacherResponse}</p>
-            {teacherResponse && (
-              <div className="flex justify-end pt-1">
-                <button
-                  onClick={() => {
-                    // Mở khóa ngay lập tức trên thao tác click chuột
-                    const ctx = getSharedAudioContext();
-                    if (ctx && ctx.state === "suspended") {
-                      ctx.resume().catch(() => {});
-                    }
-                    if (isPlayingAudio) {
-                      stopAllSpeech();
-                    } else {
-                      speakText(teacherResponse);
-                    }
-                  }}
-                  className={`inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-xl transition-all shadow-md cursor-pointer ${
-                    isPlayingAudio
-                      ? "bg-sky-500/20 text-sky-300 border border-sky-400/50 animate-pulse ring-2 ring-sky-400/20"
-                      : "bg-sky-950/70 hover:bg-sky-900/80 text-sky-300 hover:text-white border border-sky-700/60 hover:border-sky-400 active:scale-95"
-                  }`}
-                  title={isPlayingAudio ? "Bấm để dừng giọng nói" : "Nghe cô nói bằng giọng nữ tiếng Việt chuẩn"}
-                >
-                  {isPlayingAudio ? (
-                    <>
-                      <Volume2 className="w-3.5 h-3.5 text-sky-400 animate-bounce" />
-                      <span>Đang nói... (Bấm dừng)</span>
-                    </>
-                  ) : (
-                    <>
-                      <Play className="w-3 h-3 text-sky-400 fill-current" />
-                      <span>Nghe cô nói</span>
-                    </>
-                  )}
-                </button>
-              </div>
             )}
           </div>
-
-          {/* ── Trạng Thái Sóng Âm Khi Đang Nói / Push to Talk ── */}
           {isListening && (
-            <div className="p-2.5 rounded-2xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 flex items-center justify-between mb-2.5 animate-pulse">
-              <div className="flex items-center gap-2 text-xs">
-                <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping shrink-0" />
-                <span className="truncate">{transcript || "Cô đang lắng nghe (Hạ 3 ngón tay để gửi)..."}</span>
-              </div>
-              <span className="text-[10px] font-bold text-emerald-400 bg-emerald-950/80 px-2 py-0.5 rounded-full shrink-0">
-                REC 🤟
-              </span>
-            </div>
+            <p className="lab-tutor-listening" role="status">
+              {transcript || "Đang lắng nghe… Thả nút để gửi."}
+            </p>
           )}
-
-          {/* ── Thanh Tương Tác: Nút Push-To-Talk Lớn & Ô Nhập Chữ ── */}
-          <div className="flex items-center gap-1.5 pt-2 border-t border-slate-800/80">
-            {/* Nút Push-to-Talk bằng cảm ứng/chuột */}
+          <div className="lab-tutor-compose">
             <button
-              onMouseDown={startVoiceRecognition}
-              onMouseUp={stopVoiceRecognitionAndSend}
-              onTouchStart={startVoiceRecognition}
-              onTouchEnd={stopVoiceRecognitionAndSend}
-              className={`px-3 py-2 rounded-2xl font-bold text-xs flex items-center gap-1.5 transition-all shadow-lg active:scale-95 cursor-pointer ${
-                isListening
-                  ? "bg-rose-600 text-white animate-pulse shadow-rose-500/30 ring-2 ring-rose-400"
-                  : "bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-500 hover:to-indigo-500 text-white shadow-sky-500/25"
-              }`}
-              title="Nhấn giữ để nói (hoặc giơ 3 ngón tay 🤟 trước webcam), buông ra sẽ tự động gửi"
+              className="lab-tutor-mic"
+              aria-pressed={isListening}
+              onPointerDown={(e) => {
+                e.currentTarget.setPointerCapture(e.pointerId);
+                startVoiceRecognition();
+              }}
+              onPointerUp={stopVoiceRecognitionAndSend}
+              onPointerCancel={stopVoiceRecognitionAndSend}
+              onKeyDown={(e) => {
+                if ((e.key === " " || e.key === "Enter") && !e.repeat) {
+                  e.preventDefault();
+                  startVoiceRecognition();
+                }
+              }}
+              onKeyUp={(e) => {
+                if (e.key === " " || e.key === "Enter") {
+                  e.preventDefault();
+                  stopVoiceRecognitionAndSend();
+                }
+              }}
+              title="Giữ để nói, thả để gửi"
             >
-              <Mic className="w-3.5 h-3.5" />
-              <span className="whitespace-nowrap">{isListening ? "Đang thu..." : "Giữ Nói"}</span>
+              <MicIcon className="w-4 h-4" />
+              {isListening ? "Đang nghe" : "Giữ nói"}
             </button>
-
-            {/* Ô gõ câu hỏi bằng phím */}
             <form
               onSubmit={(e) => {
                 e.preventDefault();
-                // Kích hoạt AudioContext ngay khi bấm phím/submit để sẵn sàng phát tiếng
-                const ctx = getSharedAudioContext();
-                if (ctx && ctx.state === "suspended") {
-                  ctx.resume().catch(() => {});
-                }
                 handleAskAITutor(inputQuery);
               }}
-              className="flex-1 flex items-center gap-1 bg-slate-900 border border-slate-800 focus-within:border-sky-500 rounded-2xl px-2.5 py-1 transition-all"
             >
               <input
-                type="text"
+                aria-label="Câu hỏi cho cô giáo Mai"
+                placeholder="Hỏi về thí nghiệm…"
                 value={inputQuery}
                 onChange={(e) => setInputQuery(e.target.value)}
-                placeholder="Hỏi cô giáo..."
                 disabled={isThinking}
-                className="bg-transparent text-xs text-white placeholder-slate-500 outline-none w-full"
               />
               <button
                 type="submit"
+                aria-label="Gửi câu hỏi"
                 disabled={!inputQuery.trim() || isThinking}
-                className="p-1 rounded-xl text-sky-400 hover:text-white disabled:opacity-30 transition-colors cursor-pointer"
-                title="Gửi câu hỏi"
               >
-                <Send className="w-3.5 h-3.5" />
+                <Send size={15} />
               </button>
             </form>
           </div>
-
-          {/* ── Gợi ý cử chỉ ngón tay & nút ẩn/hiện 3D Teacher ── */}
-          <div className="mt-2.5 pt-2 border-t border-slate-900 flex items-center justify-between text-[10px] text-slate-400">
-            <span className="flex items-center gap-1 text-amber-300/90 font-medium">
-              <span>🤟</span>
-              <span>Giơ 3 ngón tay để hỏi • Hạ tay tự gửi</span>
-            </span>
-
-            <button
-              onClick={onToggle3DTeacher}
-              className="text-[10px] text-sky-400 hover:text-sky-300 transition-colors underline decoration-dotted"
-            >
-              {show3DTeacher ? "Ẩn Cô 3D" : "Hiện Cô 3D"}
-            </button>
-          </div>
-        </div>
+          <footer className="lab-tutor-footer">
+            <span>Có thể dùng 3 ngón tay để hỏi khi bật camera.</span>
+            {onToggle3DTeacher && onTeacherMessageChange && (
+              <button onClick={onToggle3DTeacher}>
+                {show3DTeacher ? "Ẩn nhân vật" : "Hiện nhân vật"}
+              </button>
+            )}
+          </footer>
+        </section>
       ) : (
-        /* Widget khi thu nhỏ (có thể kéo di chuyển vị trí) */
-        <div
-          onPointerDown={handlePointerDown}
-          className="cursor-grab active:cursor-grabbing touch-none inline-block"
-        >
-          <button
-            onClick={() => setIsOpen(true)}
-            className="flex items-center gap-2 px-3 py-2 rounded-2xl bg-slate-950/90 border border-sky-500/50 hover:border-sky-400 shadow-xl text-white backdrop-blur-xl transition-all group hover:scale-105"
-          >
-            <div className="w-6 h-6 rounded-lg bg-gradient-to-tr from-sky-500 to-indigo-600 flex items-center justify-center text-white">
-              <GraduationCap className="w-3.5 h-3.5" />
-            </div>
-            <span className="text-xs font-semibold">Cô Giáo Mai AI</span>
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-          </button>
-        </div>
+        <button className="lab-tutor-launcher" onClick={() => setIsOpen(true)}>
+          <GraduationCap size={18} /> Hỏi cô Mai
+        </button>
       )}
     </div>
   );

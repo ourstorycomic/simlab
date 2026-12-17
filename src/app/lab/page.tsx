@@ -8,10 +8,10 @@ export const metadata = {
 
 function LabFallback() {
     return (
-        <div className="w-full h-screen flex items-center justify-center bg-[#0a0e17]">
+        <div className="w-full h-screen flex items-center justify-center bg-[#f4f6f5]">
             <div className="flex flex-col items-center gap-4">
                 <div className="w-12 h-12 border-4 border-blue-500 border-t-transparent rounded-full animate-spin" />
-                <p className="text-sm text-gray-400">Đang khởi động phòng thí nghiệm…</p>
+                <p className="text-sm text-slate-600">Đang khởi động phòng thí nghiệm…</p>
             </div>
         </div>
     );

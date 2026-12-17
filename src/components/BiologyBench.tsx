@@ -1,6 +1,14 @@
 "use client";
+import { WorkspaceGuide } from "@/components/workspace/GuideProvider";
+import { guides } from "@/lib/guideCatalog";
 
-import React, { useState, useEffect, useCallback, useMemo, useRef } from "react";
+import React, {
+  useState,
+  useEffect,
+  useCallback,
+  useMemo,
+  useRef,
+} from "react";
 import { useSearchParams } from "next/navigation";
 import dynamic from "next/dynamic";
 import { getAssignmentById, Assignment } from "@/lib/storage";
@@ -15,35 +23,68 @@ import BioHandOverlay from "./biology/BioHandOverlay";
 import BioLive3DHandCanvas from "./biology/BioLive3DHandCanvas";
 import Lab3DAITutorVoice from "@/components/lab3d/Lab3DAITutorVoice";
 
-import { HandState, DEFAULT_HAND_STATE } from "@/lib/handTracking";
+import { HandState, createHandState } from "@/lib/handTracking";
 import { playLabSound } from "@/components/lab3d/ChemistryRealisticModels";
-import { MousePointer, Hand } from "lucide-react";
+import { CircleDot, Heart, UserRound, Expand, Shrink } from "lucide-react";
+import "./biology/BiologyWorkspace.css";
 
 export type BioTabMode = "cell" | "human" | "organs";
 
 interface BiologyBenchProps {
   externalHandStateRef?: React.MutableRefObject<HandState>;
   hideHandTracker?: boolean;
+  studioMode?: boolean;
+  externalHandActive?: boolean;
+  initialMode?: BioTabMode;
 }
 
 export default function BiologyBench({
   externalHandStateRef,
   hideHandTracker = false,
+  studioMode = false,
+  externalHandActive = false,
+  initialMode = "cell",
 }: BiologyBenchProps = {}) {
   const searchParams = useSearchParams();
   const assignmentId = searchParams.get("assignment");
 
   // Assignment & Experiment State
   const [assignment, setAssignment] = useState<Assignment | null>(null);
-  const [activeExperiment, setActiveExperiment] = useState<Experiment | null>(null);
+  const [activeExperiment, setActiveExperiment] = useState<Experiment | null>(
+    null,
+  );
   const [completedSteps, setCompletedSteps] = useState<number[]>([]);
 
   // Tab Mode
-  const [tabMode, setTabMode] = useState<BioTabMode>("cell");
+  const [tabMode, setTabMode] = useState<BioTabMode>(initialMode);
+  const [expanded, setExpanded] = useState(false);
+  const expansionButtonRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!expanded) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.dispatchEvent(
+      new CustomEvent("anatomy-expanded", { detail: { active: true } }),
+    );
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setExpanded(false);
+        expansionButtonRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", escape);
+    return () => {
+      document.body.style.overflow = previous;
+      window.removeEventListener("keydown", escape);
+      window.dispatchEvent(
+        new CustomEvent("anatomy-expanded", { detail: { active: false } }),
+      );
+    };
+  }, [expanded]);
   const [selectedOrganId, setSelectedOrganId] = useState<string>("heart");
   // MẶC ĐỊNH TẮT CAMERA ngoài Lab 3D: chỉ khi người dùng bấm "Bật Camera Tay" mới mở camera
   const [isHandTrackingEnabled, setIsHandTrackingEnabled] = useState(false);
-  const internalHandStateRef = useRef<HandState>({ ...DEFAULT_HAND_STATE });
+  const internalHandStateRef = useRef<HandState>(createHandState());
   const activeHandStateRef = externalHandStateRef || internalHandStateRef;
 
   // Load assignment on mount or param change
@@ -74,12 +115,16 @@ export default function BiologyBench({
 
   // Mark step complete
   const markStepComplete = useCallback((stepIdx: number) => {
-    setCompletedSteps((prev) => (prev.includes(stepIdx) ? prev : [...prev, stepIdx]));
+    setCompletedSteps((prev) =>
+      prev.includes(stepIdx) ? prev : [...prev, stepIdx],
+    );
   }, []);
 
   const toggleStep = useCallback((stepIdx: number) => {
     setCompletedSteps((prev) =>
-      prev.includes(stepIdx) ? prev.filter((i) => i !== stepIdx) : [...prev, stepIdx]
+      prev.includes(stepIdx)
+        ? prev.filter((i) => i !== stepIdx)
+        : [...prev, stepIdx],
     );
   }, []);
 
@@ -91,10 +136,11 @@ export default function BiologyBench({
         if (org.id === "cell-wall") markStepComplete(1);
         if (org.id === "chloroplast") markStepComplete(2);
         if (org.id === "vacuole") markStepComplete(3);
-        if (org.id === "nucleus" || org.id === "mitochondrion") markStepComplete(4);
+        if (org.id === "nucleus" || org.id === "mitochondrion")
+          markStepComplete(4);
       }
     },
-    [activeExperiment, markStepComplete]
+    [activeExperiment, markStepComplete],
   );
 
   const [mounted, setMounted] = useState(false);
@@ -104,15 +150,22 @@ export default function BiologyBench({
 
   if (!mounted) {
     return (
-      <div className="w-full h-full flex flex-col items-center justify-center bg-slate-950 text-slate-400">
+      <div className="w-full h-full flex flex-col items-center justify-center bg-[#f7f9f4] text-slate-600">
         <div className="w-10 h-10 border-3 border-emerald-500 border-t-transparent rounded-full animate-spin mb-3" />
-        <p className="text-xs font-medium text-slate-300">Đang khởi tạo môi trường 3D...</p>
+        <p className="text-xs font-medium text-slate-600">
+          Đang khởi tạo môi trường 3D...
+        </p>
       </div>
     );
   }
 
   return (
-    <div className="w-full h-full flex flex-col bg-slate-950 text-slate-100 overflow-hidden relative">
+    <div
+      className={`biology-workspace w-full h-full flex flex-col bg-[#f7f9f4] text-slate-800 overflow-hidden relative ${studioMode ? "biology-studio-content" : ""} ${expanded ? "biology-focus" : ""}`}
+    >
+      <WorkspaceGuide
+        guide={studioMode ? null : guides[`biology-${tabMode}`]}
+      />
       {/* Top Assignment HUD (if in assignment mode) */}
       {assignment && activeExperiment && (
         <BioAssignmentHud
@@ -130,120 +183,83 @@ export default function BiologyBench({
       )}
 
       {/* Main Mode Navigation Bar (Sleek Sub-Navigation, Zero Overlap, Mobile-Optimized) */}
-      <div id="tour-bio-tabs" className={`bg-slate-900/90 backdrop-blur-md border-b border-slate-800/80 px-2 sm:px-4 py-1.5 z-[65] relative pointer-events-auto flex items-center ${hideHandTracker ? "justify-center" : "justify-between"} gap-2 overflow-x-auto scrollbar-none flex-shrink-0`}>
+      <div
+        id="tour-bio-tabs"
+        className={`bg-white border-b border-slate-200 px-3 sm:px-5 py-2 z-[35] relative pointer-events-auto flex flex-wrap lg:flex-nowrap items-center ${hideHandTracker ? "justify-center" : "justify-between"} gap-3 flex-shrink-0`}
+      >
         {!hideHandTracker && (
-          <div className="hidden md:flex items-center gap-2.5 flex-shrink-0">
-            <div className="w-7 h-7 rounded-lg bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
-              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+          <div className="flex items-center gap-2.5 flex-shrink-0">
+            <div className="w-8 h-8 rounded-lg bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-700">
+              <svg
+                className="w-4 h-4"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"
+                />
               </svg>
             </div>
             <div>
-              <h2 className="text-xs font-bold text-slate-200 tracking-wide uppercase">
+              <h2 className="text-xs font-semibold text-slate-800">
                 Mô phỏng Sinh học 3D
               </h2>
-              <p className="text-[10px] text-slate-400 font-medium">Chương trình GDPT 2018</p>
+              <p className="text-[10px] text-slate-600 font-medium">
+                Chương trình GDPT 2018
+              </p>
             </div>
           </div>
         )}
 
-        {/* 3 Main Mode Switcher Pills */}
-        <div className="flex items-center bg-slate-950/90 p-1 rounded-xl border border-slate-800 shadow-lg gap-1 flex-nowrap overflow-x-auto scrollbar-none">
-          {/* Prev Mode Button */}
-          <button
-            onClick={() => {
-              const modes: BioTabMode[] = ["cell", "human", "organs"];
-              const idx = modes.indexOf(tabMode);
-              setTabMode(modes[(idx - 1 + modes.length) % modes.length]);
-              playLabSound("pick");
-            }}
-            className="p-1 sm:p-1.5 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition-all active:scale-90 flex-shrink-0"
-            title="Chuyển chế độ trước (◀)"
-            aria-label="Chế độ trước"
-          >
-            <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5" />
-            </svg>
-          </button>
-
-          <button
-            onClick={() => {
-              setTabMode("cell");
-              playLabSound("pick");
-            }}
-            className={`px-2 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 flex-shrink-0 ${
-              tabMode === "cell"
-                ? "bg-emerald-600 text-white shadow-sm"
-                : "text-slate-400 hover:text-slate-200 hover:bg-slate-900"
-            }`}
-          >
-            <svg className="w-3.5 h-3.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <circle cx="12" cy="12" r="9" strokeWidth={2} />
-              <circle cx="12" cy="12" r="4" strokeWidth={2} />
-            </svg>
-            <span className="sm:hidden">Tế bào</span>
-            <span className="hidden sm:inline">Thế giới Tế bào 3D</span>
-            <span className="text-[10px] px-1 py-0.2 rounded bg-black/30 font-mono">8</span>
-          </button>
-
-          <button
-            onClick={() => {
-              setTabMode("human");
-              playLabSound("pick");
-            }}
-            className={`px-2 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 flex-shrink-0 ${
-              tabMode === "human"
-                ? "bg-sky-600 text-white shadow-sm"
-                : "text-slate-400 hover:text-slate-200 hover:bg-slate-900"
-            }`}
-          >
-            <svg className="w-3.5 h-3.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-            </svg>
-            <span className="sm:hidden">Toàn thân</span>
-            <span className="hidden sm:inline">Giải phẫu toàn thân</span>
-            <span className="text-[10px] px-1 py-0.2 rounded bg-black/30 font-mono">14</span>
-          </button>
-
-          <button
-            onClick={() => {
-              setTabMode("organs");
-              playLabSound("pick");
-            }}
-            className={`px-2 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 flex-shrink-0 ${
-              tabMode === "organs"
-                ? "bg-rose-600 text-white shadow-sm"
-                : "text-slate-400 hover:text-slate-200 hover:bg-slate-900"
-            }`}
-          >
-            <svg className="w-3.5 h-3.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
-            </svg>
-            <span className="sm:hidden">Nội tạng</span>
-            <span className="hidden sm:inline">Nội tạng chuyên biệt</span>
-            <span className="text-[10px] px-1 py-0.2 rounded bg-black/30 font-mono">9</span>
-          </button>
-
-          {/* Next Mode Button */}
-          <button
-            onClick={() => {
-              const modes: BioTabMode[] = ["cell", "human", "organs"];
-              const idx = modes.indexOf(tabMode);
-              setTabMode(modes[(idx + 1) % modes.length]);
-              playLabSound("pick");
-            }}
-            className="p-1 sm:p-1.5 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition-all active:scale-90 flex-shrink-0"
-            title="Chuyển chế độ tiếp theo (▶)"
-            aria-label="Chế độ tiếp theo"
-          >
-            <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
-            </svg>
-          </button>
-        </div>
+        <nav className="bio-mode-navigation" aria-label="Không gian Sinh học">
+          {(
+            [
+              { id: "cell", label: "Tế bào", count: 8, Icon: CircleDot },
+              {
+                id: "human",
+                label: "Giải phẫu toàn thân",
+                count: 14,
+                Icon: UserRound,
+              },
+              { id: "organs", label: "Cơ quan", count: 9, Icon: Heart },
+            ] as const
+          ).map(({ id, label, count, Icon }) => (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={tabMode === id}
+              onClick={() => {
+                setTabMode(id);
+                playLabSound("pick");
+              }}
+            >
+              <Icon size={16} />
+              <span>{label}</span>
+              <small>{count}</small>
+            </button>
+          ))}
+        </nav>
 
         {/* Hand Tracking Toggle & Status */}
-        <div className="flex items-center gap-3">
+        <div className="biology-workspace-actions ml-auto flex items-center gap-3 shrink-0">
+          {!studioMode && (
+            <button
+              ref={expansionButtonRef}
+              className="ui-button"
+              aria-pressed={expanded}
+              aria-label={
+                expanded ? "Thu gọn phòng thực hành" : "Mở rộng phòng thực hành"
+              }
+              onClick={() => setExpanded(!expanded)}
+            >
+              {expanded ? <Shrink size={15} /> : <Expand size={15} />}
+              <span>{expanded ? "Thu gọn" : "Mở rộng"}</span>
+            </button>
+          )}
           <BioHandOverlay
             currentTab={tabMode}
             onTabChange={setTabMode}
@@ -252,39 +268,23 @@ export default function BiologyBench({
             enabled={isHandTrackingEnabled}
             onEnabledChange={setIsHandTrackingEnabled}
           />
-          {!hideHandTracker && (
-            <div className="hidden xl:flex items-center gap-2 text-[11px] bg-slate-950/80 px-2.5 py-1 rounded-lg border border-slate-800 text-slate-300">
-              <span className="text-emerald-400 font-medium inline-flex items-center gap-1.5">
-                <MousePointer className="w-3 h-3" />
-                <span>Kéo chuột để xoay 360°</span>
-              </span>
-              {isHandTrackingEnabled && (
-                <>
-                  <span className="text-slate-600">•</span>
-                  <span className="text-amber-400 font-medium inline-flex items-center gap-1.5">
-                    <Hand className="w-3 h-3" />
-                    <span>Nắm tay để xoay</span>
-                  </span>
-                  <span className="text-slate-600">•</span>
-                  <span className="text-sky-400 font-medium inline-flex items-center gap-1.5">
-                    <Hand className="w-3 h-3" />
-                    <span>Phất tay đổi tab</span>
-                  </span>
-                </>
-              )}
-            </div>
-          )}
         </div>
       </div>
 
       {/* Main 3D Workspace Area */}
-      <div id="tour-bio-workspace" className="flex-1 w-full h-full relative overflow-hidden min-h-0">
+      <div
+        id="tour-bio-workspace"
+        className="flex-1 w-full h-full relative overflow-hidden min-h-0"
+      >
         {tabMode === "cell" && (
-          <PlantCellViewer onOrganelleSelect={handleOrganelleSelect} />
+          <PlantCellViewer onOrganelleSelect={handleOrganelleSelect} light />
         )}
 
         {tabMode === "human" && (
           <HumanBodyAtlasViewer
+            light
+            expanded={expanded}
+            onExpandedChange={setExpanded}
             onStructureSelect={() => {
               if (activeExperiment?.id.includes("human")) {
                 markStepComplete(0);
@@ -301,6 +301,7 @@ export default function BiologyBench({
 
         {tabMode === "organs" && (
           <BioOrganViewer
+            light
             selectedId={selectedOrganId}
             onBackToBody={() => setTabMode("human")}
             onOrganSelect={(org) => setSelectedOrganId(org.id)}
@@ -309,7 +310,7 @@ export default function BiologyBench({
         )}
 
         {/* Unified 3D Hand Overlay & Gesture Dispatcher cho Tế bào, Toàn thân & Nội tạng (Tim, Thận...) */}
-        {(hideHandTracker ? externalHandStateRef : isHandTrackingEnabled) && (
+        {(hideHandTracker ? externalHandActive : isHandTrackingEnabled) && (
           <BioLive3DHandCanvas
             handStateRef={activeHandStateRef}
             active={true}
@@ -322,7 +323,6 @@ export default function BiologyBench({
           subject="biology"
           handStateRef={activeHandStateRef}
           show3DTeacher={false}
-          onToggle3DTeacher={() => {}}
         />
       </div>
     </div>

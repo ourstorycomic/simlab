@@ -48,10 +48,10 @@ function splitTextIntoChunks(text: string, maxLen = 190): string[] {
 async function fetchGoogleTTSChunk(chunkText: string): Promise<Buffer> {
   const urls = [
     `https://translate.google.com/translate_tts?ie=UTF-8&tl=vi&client=tw-ob&q=${encodeURIComponent(
-      chunkText
+      chunkText,
     )}`,
     `https://translate.googleapis.com/translate_tts?client=gtx&ie=UTF-8&tl=vi&q=${encodeURIComponent(
-      chunkText
+      chunkText,
     )}`,
   ];
 
@@ -60,6 +60,7 @@ async function fetchGoogleTTSChunk(chunkText: string): Promise<Buffer> {
   for (const url of urls) {
     try {
       const res = await fetch(url, {
+        signal: AbortSignal.timeout(6000),
         headers: {
           "User-Agent":
             "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
@@ -98,7 +99,10 @@ export async function GET(req: NextRequest) {
       .trim();
 
     if (!cleanText) {
-      return NextResponse.json({ error: "Thiếu văn bản cần đọc" }, { status: 400 });
+      return NextResponse.json(
+        { error: "Thiếu văn bản cần đọc" },
+        { status: 400 },
+      );
     }
 
     const chunks = splitTextIntoChunks(cleanText, 190);
@@ -109,16 +113,19 @@ export async function GET(req: NextRequest) {
         fetchGoogleTTSChunk(chunk).catch((err) => {
           console.error("Lỗi khi tải đoạn TTS:", chunk, err);
           return null;
-        })
-      )
+        }),
+      ),
     );
 
     const validBuffers = audioBuffers.filter(
-      (b): b is Buffer => b !== null && b.length > 0
+      (b): b is Buffer => b !== null && b.length > 0,
     );
 
     if (validBuffers.length === 0) {
-      return NextResponse.json({ error: "Không thể tạo âm thanh" }, { status: 500 });
+      return NextResponse.json(
+        { error: "Không thể tạo âm thanh" },
+        { status: 500 },
+      );
     }
 
     // Ghép các buffer MPEG Audio chuẩn
@@ -135,7 +142,10 @@ export async function GET(req: NextRequest) {
     });
   } catch (error: any) {
     console.error("TTS API GET Error:", error);
-    return NextResponse.json({ error: error.message || "Lỗi hệ thống TTS" }, { status: 500 });
+    return NextResponse.json(
+      { error: error.message || "Lỗi hệ thống TTS" },
+      { status: 500 },
+    );
   }
 }
 
@@ -149,7 +159,10 @@ export async function POST(req: NextRequest) {
       .trim();
 
     if (!cleanText) {
-      return NextResponse.json({ error: "Thiếu văn bản cần đọc" }, { status: 400 });
+      return NextResponse.json(
+        { error: "Thiếu văn bản cần đọc" },
+        { status: 400 },
+      );
     }
 
     const chunks = splitTextIntoChunks(cleanText, 190);
@@ -159,16 +172,19 @@ export async function POST(req: NextRequest) {
         fetchGoogleTTSChunk(chunk).catch((err) => {
           console.error("Lỗi khi tải đoạn TTS:", chunk, err);
           return null;
-        })
-      )
+        }),
+      ),
     );
 
     const validBuffers = audioBuffers.filter(
-      (b): b is Buffer => b !== null && b.length > 0
+      (b): b is Buffer => b !== null && b.length > 0,
     );
 
     if (validBuffers.length === 0) {
-      return NextResponse.json({ error: "Không thể tạo âm thanh" }, { status: 500 });
+      return NextResponse.json(
+        { error: "Không thể tạo âm thanh" },
+        { status: 500 },
+      );
     }
 
     const combined = Buffer.concat(validBuffers);
@@ -184,6 +200,9 @@ export async function POST(req: NextRequest) {
     });
   } catch (error: any) {
     console.error("TTS API POST Error:", error);
-    return NextResponse.json({ error: error.message || "Lỗi hệ thống TTS" }, { status: 500 });
+    return NextResponse.json(
+      { error: error.message || "Lỗi hệ thống TTS" },
+      { status: 500 },
+    );
   }
 }

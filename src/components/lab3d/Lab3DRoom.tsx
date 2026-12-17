@@ -1,907 +1,1149 @@
 "use client";
 
-/**
- * ─── Lab3DRoom ───
- * Không gian Phòng Thí Nghiệm Hóa Học Hiện Đại, Tươi Sáng & Chuẩn Quốc Tế:
- * 1. Tông màu tươi sáng phòng sạch ISO (Bright Science Cleanroom):
- *    - Tường trắng sứ tinh khôi (#f8fafc) kết hợp ốp lamri chống bám bẩn pastel lam nhạt (#e0f2fe)
- *    - Tuyệt đối loại bỏ gạch nung tối tăm để không gian tràn ngập ánh sáng khoa học.
- * 2. Hệ thống đèn treo thả phòng lab trực quan (Visible Hanging Pendant Lights):
- *    - 2 dải đèn LED tuyến tính công nghiệp thả từ trần nhà Y=4.3 xuống ngay trên bàn thí nghiệm
- *    - Cáp treo thép mảnh chịu lực, hộp đèn nhôm phay xước trắng, mặt tán quang LED tỏa sáng rực rỡ
- *    - Ánh sáng rọi hội tụ thẳng xuống các lọ hóa chất và dụng cụ thủy tinh
- * 3. Bàn ghế và thiết bị tiếp đất chuẩn xác 100%:
- *    - Sàn nhà phản chiếu ở Y = -1.20
- *    - Ghế xoay phòng lab (RealisticLabChair) đặt chuẩn trên mặt sàn Y = -1.20
- *    - Mặt bàn thí nghiệm ở Y = -0.06
- */
-
-import React, { useMemo } from "react";
+import React, { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
-import { MeshReflectorMaterial, Text } from "@react-three/drei";
-import {
-    RealisticLabProps,
-    RealisticPeriodicTable,
-    RealisticLabCupboard,
-    RealisticLabChair,
-} from "./ChemistryRealisticModels";
+import { useFrame } from "@react-three/fiber";
+import { dampCabinetAngle } from "@/lib/physicsStudio";
+import { RoundedBox } from "@react-three/drei";
+import StudioEnvironment from "./StudioEnvironment";
+import ResearchGlassware from "./ResearchGlassware";
+import { Text } from "./LabLabel";
 
-export default function Lab3DRoom() {
-    // ─── Materials ───
-    const materials = useMemo(() => {
-        return {
-            // Mặt bàn đá epoxy xám than chuyên dụng chống ăn mòn hóa chất
-            counterTop: new THREE.MeshStandardMaterial({
-                color: new THREE.Color("#1e293b"),
-                roughness: 0.22,
-                metalness: 0.12,
-            }),
-            // Viền nẹp nhôm bo cạnh chống va đập
-            edgeTrim: new THREE.MeshStandardMaterial({
-                color: new THREE.Color("#94a3b8"),
-                metalness: 0.85,
-                roughness: 0.25,
-            }),
-            // Thân tủ thép phòng lab sơn tĩnh điện màu ghi sáng thanh lịch
-            cabinetSteel: new THREE.MeshStandardMaterial({
-                color: new THREE.Color("#f1f5f9"),
-                roughness: 0.35,
-                metalness: 0.15,
-            }),
-            // Tay nắm ngăn kéo nhôm phay xước
-            drawerHandle: new THREE.MeshStandardMaterial({
-                color: new THREE.Color("#475569"),
-                metalness: 0.9,
-                roughness: 0.15,
-            }),
-            // Đế chân bàn màu tối chống ẩm
-            cabinetBase: new THREE.MeshStandardMaterial({
-                color: new THREE.Color("#0f172a"),
-                roughness: 0.6,
-                metalness: 0.1,
-            }),
-            // Tường chính phòng lab: Trắng sứ sạch bóng, tươi sáng rực rỡ
-            wallMain: new THREE.MeshStandardMaterial({
-                color: new THREE.Color("#f8fafc"),
-                roughness: 0.28,
-                metalness: 0.04,
-            }),
-            // Ốp lamri chân tường: Xanh pastel ngọc lam nhạt thanh nhã
-            wallWainscot: new THREE.MeshStandardMaterial({
-                color: new THREE.Color("#e0f2fe"),
-                roughness: 0.32,
-                metalness: 0.06,
-            }),
-            // Nẹp nhôm trang trí bo viền lamri
-            wallTrim: new THREE.MeshStandardMaterial({
-                color: new THREE.Color("#0284c7"),
-                roughness: 0.3,
-                metalness: 0.45,
-            }),
-            // Chân len tường chống ẩm màu ghi sẫm
-            baseboard: new THREE.MeshStandardMaterial({
-                color: new THREE.Color("#334155"),
-                roughness: 0.5,
-                metalness: 0.2,
-            }),
-            // Trần nhà thạch cao tiêu âm
-            ceiling: new THREE.MeshStandardMaterial({
-                color: new THREE.Color("#ffffff"),
-                roughness: 0.75,
-            }),
-            // Đèn trần panel LED & Mặt tán quang đèn thả
-            lampGlow: new THREE.MeshBasicMaterial({
-                color: new THREE.Color("#ffffff"),
-            }),
-            // Khung đèn treo hợp kim nhôm
-            pendantHousing: new THREE.MeshStandardMaterial({
-                color: new THREE.Color("#f8fafc"),
-                roughness: 0.2,
-                metalness: 0.2,
-            }),
-            // Cáp treo inox sáng bóng
-            steelCable: new THREE.MeshStandardMaterial({
-                color: new THREE.Color("#94a3b8"),
-                metalness: 0.9,
-                roughness: 0.2,
-            }),
-            windowFrame: new THREE.MeshStandardMaterial({
-                color: new THREE.Color("#475569"),
-                roughness: 0.3,
-                metalness: 0.5,
-            }),
-            sky: new THREE.MeshBasicMaterial({
-                color: new THREE.Color("#bae6fd"),
-            }),
-            boardFrame: new THREE.MeshStandardMaterial({
-                color: new THREE.Color("#573010"),
-                roughness: 0.65,
-            }),
-            greenboard: new THREE.MeshStandardMaterial({
-                color: new THREE.Color("#134e4a"),
-                roughness: 0.75,
-            }),
-        };
-    }, []);
+export interface RoomEquipment {
+  id: string;
+  name: string;
+  purpose: string;
+  detail: string;
+}
+export const ROOM_EQUIPMENT: RoomEquipment[] = [
+  {
+    id: "balance",
+    name: "Cân điện tử",
+    purpose: "Xác định khối lượng mẫu trước khi pha dung dịch.",
+    detail:
+      "Đặt cân trên mặt phẳng ổn định, trừ bì dụng cụ chứa rồi mới thêm mẫu. Trong bàn tự do này, cân là thiết bị tham khảo; lượng chứa trong cốc vẫn được biểu thị theo %.",
+  },
+  {
+    id: "hotplate",
+    name: "Máy khuấy từ & gia nhiệt",
+    purpose: "Khuấy đều dung dịch bằng cá từ và kiểm soát nhiệt độ.",
+    detail:
+      "Mặt gốm chịu nhiệt, hai núm điều chỉnh tốc độ và nhiệt độ, đèn báo trạng thái. Đạo cụ tham khảo; phản ứng hiện tại chưa tính động học theo nhiệt độ.",
+  },
+  {
+    id: "burette",
+    name: "Giá chuẩn độ",
+    purpose: "Giữ buret thẳng đứng để thêm dung dịch từng giọt.",
+    detail:
+      "Gồm đế gang, trụ thép, kẹp đôi, khóa buret và bình tam giác. Đạo cụ giúp nhận biết bộ dụng cụ chuẩn độ; không dùng vạch trên mô hình để đọc thể tích thật.",
+  },
+  {
+    id: "microscope",
+    name: "Kính hiển vi quang học",
+    purpose: "Quan sát tiêu bản với vật kính có các độ phóng đại khác nhau.",
+    detail:
+      "Nhận biết thị kính, mâm vật kính, bàn đặt tiêu bản, núm chỉnh thô/tinh và nguồn sáng. Mở khu Sinh học từ mục Đổi thí nghiệm để quan sát mô hình tế bào.",
+  },
+  {
+    id: "sink",
+    name: "Bồn rửa dụng cụ",
+    purpose: "Làm sạch dụng cụ và tổ chức khu ướt riêng với khu thực hành.",
+    detail:
+      "Bồn inox có vòi cổ cao, khay úp dụng cụ và bình rửa. Dùng nút Làm sạch bàn để đặt lại thí nghiệm đang mở.",
+  },
+  {
+    id: "hood",
+    name: "Tủ hút khí độc",
+    purpose: "Tách khu thao tác có hơi hoặc khí khỏi không gian phòng.",
+    detail:
+      "Khung kính kéo, khoang thao tác, đèn và cửa hút phía sau. Trong mô phỏng, đây là thiết bị tham khảo để học sinh nhận biết bố trí phòng lab.",
+  },
+  {
+    id: "centrifuge",
+    name: "Máy ly tâm để bàn",
+    purpose: "Phân tách thành phần mẫu nhờ chuyển động quay.",
+    detail:
+      "Nắp khóa, rotor đặt ống đối xứng, bảng tốc độ và thời gian. Thiết bị nền trong phòng; không tác động đến phản ứng trong cốc.",
+  },
+  {
+    id: "pipettes",
+    name: "Giá micropipette",
+    purpose: "Sắp xếp dụng cụ lấy lượng chất lỏng nhỏ.",
+    detail:
+      "Pipette có nút bấm, vòng chỉnh và đầu côn dùng một lần. Chọn hóa chất và nút Rót để thao tác với hai dụng cụ chính trên bàn.",
+  },
+];
+type V = [number, number, number];
+const metal = { color: "#a8b3b6", metalness: 0.82, roughness: 0.26 };
+const glass = {
+  color: "#e8f4f4",
+  transparent: true,
+  opacity: 0.22,
+  roughness: 0.07,
+  depthWrite: false,
+};
 
-    return (
-        <group>
-            {/* ─── 1. HỆ THỐNG ÁNH SÁNG PHÒNG LAB CHUẨN KHOA HỌC & TƯƠI SÁNG ─── */}
-            <ambientLight intensity={1.35} color="#f8fafc" />
-            {/* Ánh sáng mặt trời tự nhiên từ cửa sổ chiếu vào */}
-            <directionalLight
-                position={[5, 8, 4]}
-                intensity={2.0}
-                color="#ffffff"
-                castShadow
-                shadow-mapSize-width={1024}
-                shadow-mapSize-height={1024}
-            />
-            {/* Đèn trần lan tỏa tổng thể */}
-            <pointLight position={[0, 3.8, 0.5]} intensity={1.8} color="#ffffff" distance={10} />
-            <pointLight position={[-3.5, 2.5, -0.5]} intensity={1.2} color="#e0f2fe" distance={8} />
-            <pointLight position={[3.5, 2.5, -0.5]} intensity={1.2} color="#fef3c7" distance={8} />
-
-            {/* ─── 2. HỆ THỐNG ĐÈN TREO THẢ PENDANT HIỆN DIỆN TRỰC QUAN TRÊN BÀN LAB ─── */}
-            {[-1.2, 1.2].map((xOffset, idx) => (
-                <group key={`pendant-${idx}`} position={[xOffset, 1.72, 0.25]}>
-                    {/* 2 Dây cáp treo inox thả từ trần nhà Y = 4.3 xuống Y = 1.72 (dài 2.58m) */}
-                    <mesh position={[-0.55, 1.29, 0]}>
-                        <cylinderGeometry args={[0.003, 0.003, 2.58, 8]} />
-                        <primitive object={materials.steelCable} />
-                    </mesh>
-                    <mesh position={[0.55, 1.29, 0]}>
-                        <cylinderGeometry args={[0.003, 0.003, 2.58, 8]} />
-                        <primitive object={materials.steelCable} />
-                    </mesh>
-
-                    {/* Khung đèn LED hộp dài công nghiệp màu trắng phòng sạch */}
-                    <mesh position={[0, 0, 0]}>
-                        <boxGeometry args={[1.5, 0.09, 0.24]} />
-                        <primitive object={materials.pendantHousing} />
-                    </mesh>
-                    {/* Đầu bịt kim loại hai bên */}
-                    <mesh position={[-0.755, 0, 0]}>
-                        <boxGeometry args={[0.015, 0.092, 0.242]} />
-                        <primitive object={materials.edgeTrim} />
-                    </mesh>
-                    <mesh position={[0.755, 0, 0]}>
-                        <boxGeometry args={[0.015, 0.092, 0.242]} />
-                        <primitive object={materials.edgeTrim} />
-                    </mesh>
-
-                    {/* Mặt đèn tán quang LED phát sáng trắng rực rỡ */}
-                    <mesh position={[0, -0.046, 0]} rotation={[Math.PI / 2, 0, 0]}>
-                        <planeGeometry args={[1.44, 0.2]} />
-                        <primitive object={materials.lampGlow} />
-                    </mesh>
-
-                    {/* Luồng sáng hội tụ thẳng xuống bàn thí nghiệm */}
-                    <spotLight
-                        position={[0, -0.05, 0]}
-                        intensity={3.5}
-                        angle={0.8}
-                        penumbra={0.5}
-                        color="#ffffff"
-                        distance={4.5}
-                        castShadow
-                    />
-                </group>
-            ))}
-
-            {/* ─── 3. SÀN NHÀ PHÒNG LAB GẠCH MEN PHẢN CHIẾU CAO CẤP (Y = -1.20) ─── */}
-            <mesh position={[0, -1.2, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-                <planeGeometry args={[26, 26]} />
-                <MeshReflectorMaterial
-                    blur={[300, 100]}
-                    resolution={512}
-                    mirror={0.25}
-                    mixBlur={0.85}
-                    mixStrength={0.45}
-                    roughness={0.25}
-                    depthScale={0.8}
-                    minDepthThreshold={0.4}
-                    maxDepthThreshold={1.4}
-                    color="#f1f5f9"
-                    metalness={0.08}
-                />
-            </mesh>
-
-            {/* ─── 4. TRẦN NHÀ TÍCH HỢP HỘP ĐÈN PANEL LED (Ceiling Y = 4.3) ─── */}
-            <group position={[0, 4.3, 0]}>
-                {/* Tấm trần thạch cao */}
-                <mesh rotation={[Math.PI / 2, 0, 0]}>
-                    <planeGeometry args={[26, 26]} />
-                    <primitive object={materials.ceiling} />
-                </mesh>
-
-                {/* 6 Hộp đèn Panel LED âm trần */}
-                {[-3.5, 0, 3.5].map((x, xi) =>
-                    [-1.5, 2.0].map((z, zi) => (
-                        <group key={`${xi}-${zi}`} position={[x, -0.02, z]}>
-                            {/* Khung đèn */}
-                            <mesh rotation={[Math.PI / 2, 0, 0]}>
-                                <boxGeometry args={[1.5, 0.9, 0.04]} />
-                                <primitive object={materials.edgeTrim} />
-                            </mesh>
-                            {/* Mặt phát sáng */}
-                            <mesh position={[0, -0.01, 0]} rotation={[Math.PI / 2, 0, 0]}>
-                                <planeGeometry args={[1.38, 0.78]} />
-                                <primitive object={materials.lampGlow} />
-                            </mesh>
-                        </group>
-                    ))
-                )}
-            </group>
-
-            {/* ─── 5. TƯỜNG TRÁI (LEFT WALL X = -6.8) - TƯƠI SÁNG & TỦ HÓA CHẤT ─── */}
-            <group position={[-6.8, 1.6, 0]} rotation={[0, Math.PI / 2, 0]}>
-                {/* Tường chính phần trên trắng sáng */}
-                <mesh position={[0, 0.5, 0]}>
-                    <planeGeometry args={[24, 5.0]} />
-                    <primitive object={materials.wallMain} />
-                </mesh>
-                {/* Ốp lamri pastel xanh nhạt chống bám bẩn */}
-                <mesh position={[0, -2.1, 0.01]}>
-                    <planeGeometry args={[24, 1.8]} />
-                    <primitive object={materials.wallWainscot} />
-                </mesh>
-                {/* Nẹp viền trang trí */}
-                <mesh position={[0, -1.2, 0.02]}>
-                    <boxGeometry args={[24, 0.04, 0.02]} />
-                    <primitive object={materials.wallTrim} />
-                </mesh>
-                {/* Chân len tường */}
-                <mesh position={[0, -2.75, 0.03]}>
-                    <boxGeometry args={[24, 0.16, 0.05]} />
-                    <primitive object={materials.baseboard} />
-                </mesh>
-
-                {/* Bảng Nội quy An toàn Phòng Thí nghiệm (Lab Safety Poster) */}
-                <group position={[1.5, 0.6, 0.05]}>
-                    <mesh>
-                        <boxGeometry args={[1.6, 2.2, 0.03]} />
-                        <meshStandardMaterial color="#0284c7" roughness={0.3} />
-                    </mesh>
-                    <mesh position={[0, 0, 0.02]}>
-                        <planeGeometry args={[1.48, 2.08]} />
-                        <meshBasicMaterial color="#ffffff" />
-                    </mesh>
-                    <Text position={[0, 0.8, 0.03]} fontSize={0.11} color="#0369a1" anchorX="center">
-                        LAB SAFETY RULES
-                    </Text>
-                    <Text position={[0, 0.55, 0.03]} fontSize={0.07} color="#0f172a" anchorX="center">
-                        1. Đeo kính & găng tay
-                    </Text>
-                    <Text position={[0, 0.35, 0.03]} fontSize={0.07} color="#0f172a" anchorX="center">
-                        2. Không nếm, ngửi trực tiếp
-                    </Text>
-                    <Text position={[0, 0.15, 0.03]} fontSize={0.07} color="#0f172a" anchorX="center">
-                        3. Rót axit vào nước, không làm ngược lại
-                    </Text>
-                    <Text position={[0, -0.05, 0.03]} fontSize={0.07} color="#0f172a" anchorX="center">
-                        4. Rửa sạch dụng cụ sau khi dùng
-                    </Text>
-                    <Text position={[0, -0.3, 0.03]} fontSize={0.08} color="#b91c1c" anchorX="center">
-                        AN TOÀN LÀ TRÊN HẾT
-                    </Text>
-                </group>
-
-                {/* Biểu tượng kim cương nguy hại hóa chất (NFPA 704 Diamond) */}
-                <group position={[-2.2, 0.8, 0.06]} rotation={[0, 0, Math.PI / 4]}>
-                    <mesh position={[-0.22, 0.22, 0]}>
-                        <boxGeometry args={[0.38, 0.38, 0.02]} />
-                        <meshStandardMaterial color="#dc2626" />
-                    </mesh>
-                    <mesh position={[0.22, 0.22, 0]}>
-                        <boxGeometry args={[0.38, 0.38, 0.02]} />
-                        <meshStandardMaterial color="#2563eb" />
-                    </mesh>
-                    <mesh position={[0.22, -0.22, 0]}>
-                        <boxGeometry args={[0.38, 0.38, 0.02]} />
-                        <meshStandardMaterial color="#eab308" />
-                    </mesh>
-                    <mesh position={[-0.22, -0.22, 0]}>
-                        <boxGeometry args={[0.38, 0.38, 0.02]} />
-                        <meshStandardMaterial color="#f8fafc" />
-                    </mesh>
-                </group>
-            </group>
-
-            {/* 2 Tủ Đựng Hóa Chất Cao Cấp bằng FBX kê dọc Tường Trái (đặt sát sàn) */}
-            <RealisticLabCupboard
-                position={[-6.1, -1.05, -1.4]}
-                rotation={[0, Math.PI / 2, 0]}
-                scale={[1.15, 1.15, 1.15]}
-            />
-            <RealisticLabCupboard
-                position={[-6.1, -1.05, 0.4]}
-                rotation={[0, Math.PI / 2, 0]}
-                scale={[1.15, 1.15, 1.15]}
-            />
-
-            {/* ─── 6. TƯỜNG PHẢI (RIGHT WALL X = 6.8) - THIẾT BỊ Y TẾ & THÔNG GIÓ ─── */}
-            <group position={[6.8, 1.6, 0]} rotation={[0, -Math.PI / 2, 0]}>
-                <mesh position={[0, 0.5, 0]}>
-                    <planeGeometry args={[24, 5.0]} />
-                    <primitive object={materials.wallMain} />
-                </mesh>
-                <mesh position={[0, -2.1, 0.01]}>
-                    <planeGeometry args={[24, 1.8]} />
-                    <primitive object={materials.wallWainscot} />
-                </mesh>
-                <mesh position={[0, -1.2, 0.02]}>
-                    <boxGeometry args={[24, 0.04, 0.02]} />
-                    <primitive object={materials.wallTrim} />
-                </mesh>
-                <mesh position={[0, -2.75, 0.03]}>
-                    <boxGeometry args={[24, 0.16, 0.05]} />
-                    <primitive object={materials.baseboard} />
-                </mesh>
-
-                {/* Hộp Cấp Cứu Y Tế (First Aid Box) */}
-                <group position={[-1.2, 0.5, 0.08]}>
-                    <mesh>
-                        <boxGeometry args={[0.5, 0.6, 0.16]} />
-                        <meshStandardMaterial color="#ffffff" roughness={0.3} />
-                    </mesh>
-                    <mesh position={[0, 0, 0.09]}>
-                        <boxGeometry args={[0.22, 0.07, 0.01]} />
-                        <meshStandardMaterial color="#dc2626" />
-                    </mesh>
-                    <mesh position={[0, 0, 0.09]}>
-                        <boxGeometry args={[0.07, 0.22, 0.01]} />
-                        <meshStandardMaterial color="#dc2626" />
-                    </mesh>
-                </group>
-
-                {/* Bình Chữa Cháy Treo Tường (Fire Extinguisher) */}
-                <group position={[1.4, 0.1, 0.12]}>
-                    <mesh position={[0, 0, 0]}>
-                        <cylinderGeometry args={[0.09, 0.09, 0.55, 20]} />
-                        <meshStandardMaterial color="#dc2626" roughness={0.3} metalness={0.4} />
-                    </mesh>
-                    <mesh position={[0, 0.32, 0]}>
-                        <cylinderGeometry args={[0.03, 0.04, 0.08, 12]} />
-                        <meshStandardMaterial color="#0f172a" metalness={0.8} />
-                    </mesh>
-                    <mesh position={[0.08, 0.24, 0]} rotation={[0, 0, 0.5]}>
-                        <cylinderGeometry args={[0.012, 0.012, 0.3, 10]} />
-                        <meshStandardMaterial color="#0f172a" roughness={0.8} />
-                    </mesh>
-                </group>
-
-                {/* ─── KỆ TREO TƯỜNG MỞ CHỨA HÓA CHẤT BỔ SUNG (Wall-Mounted Open Shelves) ─── */}
-                {/* Kệ 1 */}
-                <group position={[3.0, 0.2, 0.15]}>
-                    {/* Giá đỡ L sắt */}
-                    <mesh position={[-0.55, -0.02, -0.06]}>
-                        <boxGeometry args={[0.04, 0.04, 0.12]} />
-                        <meshStandardMaterial color="#475569" metalness={0.7} roughness={0.25} />
-                    </mesh>
-                    <mesh position={[0.55, -0.02, -0.06]}>
-                        <boxGeometry args={[0.04, 0.04, 0.12]} />
-                        <meshStandardMaterial color="#475569" metalness={0.7} roughness={0.25} />
-                    </mesh>
-                    {/* Tấm kệ gỗ */}
-                    <mesh>
-                        <boxGeometry args={[1.2, 0.04, 0.28]} />
-                        <meshStandardMaterial color="#475569" roughness={0.4} metalness={0.15} />
-                    </mesh>
-                    {/* 4 Lọ hóa chất trên kệ */}
-                    {["#ef4444", "#fbbf24", "#22c55e", "#6366f1"].map((col, i) => (
-                        <group key={`shelf-bottle-r1-${i}`} position={[-0.35 + i * 0.24, 0.12, 0]}>
-                            <mesh>
-                                <cylinderGeometry args={[0.04, 0.045, 0.18, 14]} />
-                                <meshStandardMaterial color="#ffffff" transparent opacity={0.35} roughness={0.1} />
-                            </mesh>
-                            <mesh position={[0, -0.02, 0]}>
-                                <cylinderGeometry args={[0.035, 0.04, 0.12, 14]} />
-                                <meshStandardMaterial color={col} roughness={0.15} transparent opacity={0.85} />
-                            </mesh>
-                            <mesh position={[0, 0.11, 0]}>
-                                <cylinderGeometry args={[0.025, 0.03, 0.04, 12]} />
-                                <meshStandardMaterial color="#64748b" metalness={0.5} />
-                            </mesh>
-                        </group>
-                    ))}
-                </group>
-
-                {/* Kệ 2 cao hơn */}
-                <group position={[3.0, 0.8, 0.15]}>
-                    <mesh position={[-0.55, -0.02, -0.06]}>
-                        <boxGeometry args={[0.04, 0.04, 0.12]} />
-                        <meshStandardMaterial color="#475569" metalness={0.7} roughness={0.25} />
-                    </mesh>
-                    <mesh position={[0.55, -0.02, -0.06]}>
-                        <boxGeometry args={[0.04, 0.04, 0.12]} />
-                        <meshStandardMaterial color="#475569" metalness={0.7} roughness={0.25} />
-                    </mesh>
-                    <mesh>
-                        <boxGeometry args={[1.2, 0.04, 0.28]} />
-                        <meshStandardMaterial color="#475569" roughness={0.4} metalness={0.15} />
-                    </mesh>
-                    {/* 3 Lọ thuốc thử lớn */}
-                    {["#0ea5e9", "#a855f7", "#f97316"].map((col, i) => (
-                        <group key={`shelf-bottle-r2-${i}`} position={[-0.25 + i * 0.25, 0.14, 0]}>
-                            <mesh>
-                                <cylinderGeometry args={[0.05, 0.055, 0.22, 14]} />
-                                <meshStandardMaterial color="#ffffff" transparent opacity={0.35} roughness={0.1} />
-                            </mesh>
-                            <mesh position={[0, -0.02, 0]}>
-                                <cylinderGeometry args={[0.045, 0.05, 0.15, 14]} />
-                                <meshStandardMaterial color={col} roughness={0.15} transparent opacity={0.82} />
-                            </mesh>
-                            <mesh position={[0, 0.13, 0]}>
-                                <cylinderGeometry args={[0.03, 0.035, 0.04, 12]} />
-                                <meshStandardMaterial color="#334155" metalness={0.5} />
-                            </mesh>
-                        </group>
-                    ))}
-                </group>
-
-                {/* Poster Cấu trúc phân tử DNA */}
-                <group position={[-3.5, 0.6, 0.04]}>
-                    <mesh>
-                        <boxGeometry args={[1.4, 1.8, 0.02]} />
-                        <meshStandardMaterial color="#0369a1" roughness={0.3} />
-                    </mesh>
-                    <mesh position={[0, 0, 0.015]}>
-                        <planeGeometry args={[1.3, 1.7]} />
-                        <meshBasicMaterial color="#e0f2fe" />
-                    </mesh>
-                    <Text position={[0, 0.7, 0.02]} fontSize={0.09} color="#0c4a6e" anchorX="center">
-                        CẤU TRÚC PHÂN TỬ
-                    </Text>
-                    <Text position={[0, 0.52, 0.02]} fontSize={0.065} color="#0369a1" anchorX="center">
-                        H₂O • CO₂ • NaCl
-                    </Text>
-                    {/* Mô hình phân tử H2O đơn giản */}
-                    <mesh position={[0, 0, 0.04]}>
-                        <sphereGeometry args={[0.12, 16, 16]} />
-                        <meshStandardMaterial color="#ef4444" roughness={0.3} />
-                    </mesh>
-                    <mesh position={[-0.15, -0.12, 0.04]}>
-                        <sphereGeometry args={[0.08, 14, 14]} />
-                        <meshStandardMaterial color="#ffffff" roughness={0.3} />
-                    </mesh>
-                    <mesh position={[0.15, -0.12, 0.04]}>
-                        <sphereGeometry args={[0.08, 14, 14]} />
-                        <meshStandardMaterial color="#ffffff" roughness={0.3} />
-                    </mesh>
-                </group>
-            </group>
-
-            {/* Tủ lưu trữ thiết bị bên tường phải (đặt sát sàn) */}
-            <RealisticLabCupboard
-                position={[6.1, -1.05, -0.8]}
-                rotation={[0, -Math.PI / 2, 0]}
-                scale={[1.15, 1.15, 1.15]}
-            />
-            {/* Thêm 1 tủ nữa bên tường phải */}
-            <RealisticLabCupboard
-                position={[6.1, -1.05, 1.8]}
-                rotation={[0, -Math.PI / 2, 0]}
-                scale={[1.15, 1.15, 1.15]}
-            />
-
-            {/* ─── 7. TƯỜNG TRƯỚC PHÍA SAU LƯNG NGƯỜI DÙNG (FRONT WALL Z = 6.8) ─── */}
-            <group position={[0, 1.6, 6.8]} rotation={[0, Math.PI, 0]}>
-                <mesh position={[0, 0.5, 0]}>
-                    <planeGeometry args={[24, 5.0]} />
-                    <primitive object={materials.wallMain} />
-                </mesh>
-                <mesh position={[0, -2.1, 0.01]}>
-                    <planeGeometry args={[24, 1.8]} />
-                    <primitive object={materials.wallWainscot} />
-                </mesh>
-                <mesh position={[0, -1.2, 0.02]}>
-                    <boxGeometry args={[24, 0.04, 0.02]} />
-                    <primitive object={materials.wallTrim} />
-                </mesh>
-                <mesh position={[0, -2.75, 0.03]}>
-                    <boxGeometry args={[24, 0.16, 0.05]} />
-                    <primitive object={materials.baseboard} />
-                </mesh>
-
-                {/* Bảng trắng phía sau lưng (Whiteboard) */}
-                <group position={[-3.0, 0.4, 0.05]}>
-                    <mesh>
-                        <boxGeometry args={[2.4, 1.6, 0.04]} />
-                        <meshStandardMaterial color="#e2e8f0" roughness={0.2} metalness={0.05} />
-                    </mesh>
-                    <mesh position={[0, 0, 0.025]}>
-                        <planeGeometry args={[2.28, 1.48]} />
-                        <meshStandardMaterial color="#ffffff" roughness={0.12} metalness={0.02} />
-                    </mesh>
-                    {/* Khay đựng bút vẽ */}
-                    <mesh position={[0, -0.88, 0.06]}>
-                        <boxGeometry args={[0.8, 0.05, 0.08]} />
-                        <meshStandardMaterial color="#94a3b8" metalness={0.6} roughness={0.25} />
-                    </mesh>
-                </group>
-
-                {/* Móc treo áo lab (Coat Hooks) */}
-                <group position={[3.5, -0.5, 0.06]}>
-                    {[0, 0.3, 0.6].map((dx, i) => (
-                        <group key={`hook-${i}`} position={[dx, 0, 0]}>
-                            <mesh>
-                                <cylinderGeometry args={[0.015, 0.015, 0.08, 8]} />
-                                <meshStandardMaterial color="#94a3b8" metalness={0.8} roughness={0.2} />
-                            </mesh>
-                            {/* Áo lab treo */}
-                            {i === 0 && (
-                                <mesh position={[0, -0.18, 0.02]}>
-                                    <boxGeometry args={[0.18, 0.32, 0.02]} />
-                                    <meshStandardMaterial color="#ffffff" roughness={0.4} />
-                                </mesh>
-                            )}
-                        </group>
-                    ))}
-                </group>
-            </group>
-
-            {/* ─── 8. BỨC TƯỜNG CHÍNH PHÍA SAU (BACK WALL Z = -3.8) ─── */}
-            <group position={[0, 1.8, -3.8]}>
-                {/* Tường chính phần trên trắng sáng */}
-                <mesh position={[0, 0.5, 0]}>
-                    <planeGeometry args={[24, 5.5]} />
-                    <primitive object={materials.wallMain} />
-                </mesh>
-                {/* Ốp lamri pastel xanh nhạt chân tường */}
-                <mesh position={[0, -2.3, 0.01]}>
-                    <planeGeometry args={[24, 1.8]} />
-                    <primitive object={materials.wallWainscot} />
-                </mesh>
-                {/* Nẹp viền trang trí */}
-                <mesh position={[0, -1.4, 0.02]}>
-                    <boxGeometry args={[24, 0.04, 0.02]} />
-                    <primitive object={materials.wallTrim} />
-                </mesh>
-                {/* Chân len tường */}
-                <mesh position={[0, -2.9, 0.03]}>
-                    <boxGeometry args={[24, 0.18, 0.05]} />
-                    <primitive object={materials.baseboard} />
-                </mesh>
-
-                {/* Cửa sổ lớn nhìn ra bầu trời hoạt hình tươi sáng */}
-                <group position={[-4.0, 0.6, 0.05]}>
-                    {/* Bầu trời xanh biếc */}
-                    <mesh position={[0, 0, -0.05]}>
-                        <planeGeometry args={[2.8, 2.6]} />
-                        <primitive object={materials.sky} />
-                    </mesh>
-                    {/* Khung cửa sổ nhôm xám công nghiệp */}
-                    <mesh position={[0, 0, 0.05]}>
-                        <boxGeometry args={[2.9, 0.08, 0.1]} />
-                        <primitive object={materials.windowFrame} />
-                    </mesh>
-                    <mesh position={[0, 0, 0.05]}>
-                        <boxGeometry args={[0.08, 2.7, 0.1]} />
-                        <primitive object={materials.windowFrame} />
-                    </mesh>
-                    <mesh position={[-1.4, 0, 0.05]}>
-                        <boxGeometry args={[0.08, 2.7, 0.1]} />
-                        <primitive object={materials.windowFrame} />
-                    </mesh>
-                    <mesh position={[1.4, 0, 0.05]}>
-                        <boxGeometry args={[0.08, 2.7, 0.1]} />
-                        <primitive object={materials.windowFrame} />
-                    </mesh>
-                </group>
-
-                {/* Cửa sổ thứ 2 bên phải */}
-                <group position={[4.5, 0.6, 0.05]}>
-                    <mesh position={[0, 0, -0.05]}>
-                        <planeGeometry args={[2.0, 2.2]} />
-                        <primitive object={materials.sky} />
-                    </mesh>
-                    <mesh position={[0, 0, 0.05]}>
-                        <boxGeometry args={[2.1, 0.08, 0.1]} />
-                        <primitive object={materials.windowFrame} />
-                    </mesh>
-                    <mesh position={[0, 0, 0.05]}>
-                        <boxGeometry args={[0.08, 2.3, 0.1]} />
-                        <primitive object={materials.windowFrame} />
-                    </mesh>
-                    <mesh position={[-1.0, 0, 0.05]}>
-                        <boxGeometry args={[0.08, 2.3, 0.1]} />
-                        <primitive object={materials.windowFrame} />
-                    </mesh>
-                    <mesh position={[1.0, 0, 0.05]}>
-                        <boxGeometry args={[0.08, 2.3, 0.1]} />
-                        <primitive object={materials.windowFrame} />
-                    </mesh>
-                </group>
-
-                {/* Bảng Xanh Khoa Học (Science Blackboard) ở giữa tường - hạ thấp vừa tầm mắt */}
-                <group position={[0.2, -0.42, 0.05]}>
-                    {/* Khung gỗ sang trọng */}
-                    <mesh position={[0, 0, 0]}>
-                        <boxGeometry args={[4.2, 2.3, 0.06]} />
-                        <primitive object={materials.boardFrame} />
-                    </mesh>
-                    {/* Mặt bảng xanh ngọc */}
-                    <mesh position={[0, 0, 0.035]}>
-                        <planeGeometry args={[4.0, 2.1]} />
-                        <primitive object={materials.greenboard} />
-                    </mesh>
-
-                    {/* Tiêu đề thanh lịch & công thức cân đối hai bên */}
-                    <Text position={[-1.2, 0.5, 0.05]} fontSize={0.13} color="#a7f3d0" anchorX="center">
-                        2H2 + O2 → 2H2O
-                    </Text>
-                    <Text position={[-1.2, 0.15, 0.05]} fontSize={0.11} color="#fef08a" anchorX="center">
-                        Fe + CuSO4 → FeSO4 + Cu
-                    </Text>
-                    <Text position={[1.2, 0.5, 0.05]} fontSize={0.13} color="#67e8f9" anchorX="center">
-                        HCl + NaOH → NaCl + H2O
-                    </Text>
-                    <Text position={[1.2, 0.15, 0.05]} fontSize={0.11} color="#f472b6" anchorX="center">
-                        E = mc² • PV = nRT
-                    </Text>
-                </group>
-
-                {/* Bảng Tuần Hoàn Hóa Học Chuyên Nghiệp */}
-                <group position={[4.2, 0.6, 0.05]}>
-                    <RealisticPeriodicTable />
-                </group>
-            </group>
-
-            {/* ─── 9. BÀN THÍ NGHIỆM TRUNG TÂM CAO CẤP (CHEMISTRY LAB ISLAND) ─── */}
-            <group position={[0, -0.4, 0.25]}>
-                {/* 1. Mặt bàn đá Epoxy xám graphite (Y = -0.06 tuyệt đối) */}
-                <mesh position={[0, 0.30, 0]} receiveShadow castShadow>
-                    <boxGeometry args={[4.4, 0.08, 1.8]} />
-                    <primitive object={materials.counterTop} />
-                </mesh>
-
-                {/* Gờ nẹp nhôm bo viền mặt bàn */}
-                <mesh position={[0, 0.342, 0.89]}>
-                    <boxGeometry args={[4.42, 0.035, 0.03]} />
-                    <primitive object={materials.edgeTrim} />
-                </mesh>
-                <mesh position={[0, 0.342, -0.89]}>
-                    <boxGeometry args={[4.42, 0.035, 0.03]} />
-                    <primitive object={materials.edgeTrim} />
-                </mesh>
-                <mesh position={[-2.19, 0.342, 0]}>
-                    <boxGeometry args={[0.03, 0.035, 1.8]} />
-                    <primitive object={materials.edgeTrim} />
-                </mesh>
-                <mesh position={[2.19, 0.342, 0]}>
-                    <boxGeometry args={[0.03, 0.035, 1.8]} />
-                    <primitive object={materials.edgeTrim} />
-                </mesh>
-
-                {/* 2. Thân tủ kỹ thuật phòng lab */}
-                <mesh position={[0, -0.19, 0]} receiveShadow>
-                    <boxGeometry args={[4.1, 0.86, 1.6]} />
-                    <primitive object={materials.cabinetSteel} />
-                </mesh>
-
-                {/* Các rãnh chia ngăn kéo và hộc tủ phía trước */}
-                {[-1.5, -0.5, 0.5, 1.5].map((x, idx) => (
-                    <group key={idx} position={[x, 0, 0.81]}>
-                        <mesh position={[0, 0.12, 0]}>
-                            <boxGeometry args={[0.88, 0.22, 0.02]} />
-                            <primitive object={materials.cabinetSteel} />
-                        </mesh>
-                        <mesh position={[0, 0.12, 0.02]}>
-                            <boxGeometry args={[0.26, 0.024, 0.02]} />
-                            <primitive object={materials.drawerHandle} />
-                        </mesh>
-                        <mesh position={[0, -0.22, 0]}>
-                            <boxGeometry args={[0.88, 0.42, 0.02]} />
-                            <primitive object={materials.cabinetSteel} />
-                        </mesh>
-                        <mesh position={[0.3, -0.22, 0.02]}>
-                            <boxGeometry args={[0.024, 0.18, 0.02]} />
-                            <primitive object={materials.drawerHandle} />
-                        </mesh>
-                    </group>
-                ))}
-
-                {/* 3. Chân đế chống ẩm (Toe-kick) */}
-                <mesh position={[0, -0.68, 0]}>
-                    <boxGeometry args={[3.85, 0.14, 1.4]} />
-                    <primitive object={materials.cabinetBase} />
-                </mesh>
-            </group>
-
-            {/* ─── 10. BÀN PHỤ TƯỜNG TRÁI VỚI BỒN RỬA (SIDE COUNTER & SINK) ─── */}
-            <group position={[-5.5, -0.4, 3.0]}>
-                {/* Mặt bàn đá */}
-                <mesh position={[0, 0.30, 0]} castShadow receiveShadow>
-                    <boxGeometry args={[2.0, 0.07, 0.8]} />
-                    <primitive object={materials.counterTop} />
-                </mesh>
-                {/* Thân tủ bên dưới */}
-                <mesh position={[0, -0.19, 0]}>
-                    <boxGeometry args={[1.8, 0.85, 0.7]} />
-                    <primitive object={materials.cabinetSteel} />
-                </mesh>
-                <mesh position={[0, -0.68, 0]}>
-                    <boxGeometry args={[1.6, 0.14, 0.55]} />
-                    <primitive object={materials.cabinetBase} />
-                </mesh>
-                {/* Bồn rửa (Sink basin) */}
-                <mesh position={[0.3, 0.28, 0]}>
-                    <boxGeometry args={[0.5, 0.06, 0.38]} />
-                    <meshStandardMaterial color="#94a3b8" metalness={0.7} roughness={0.15} />
-                </mesh>
-                {/* Vòi nước hình cổ ngỗng */}
-                <mesh position={[0.3, 0.42, -0.12]}>
-                    <cylinderGeometry args={[0.012, 0.012, 0.15, 8]} />
-                    <meshStandardMaterial color="#94a3b8" metalness={0.85} roughness={0.15} />
-                </mesh>
-                <mesh position={[0.3, 0.48, -0.06]} rotation={[0, 0, 0.5]}>
-                    <cylinderGeometry args={[0.012, 0.012, 0.14, 8]} />
-                    <meshStandardMaterial color="#94a3b8" metalness={0.85} roughness={0.15} />
-                </mesh>
-                {/* Bình xà phòng rửa tay */}
-                <mesh position={[-0.35, 0.36, 0.15]}>
-                    <boxGeometry args={[0.07, 0.1, 0.05]} />
-                    <meshStandardMaterial color="#22c55e" roughness={0.3} />
-                </mesh>
-            </group>
-
-            {/* ─── 11. GHẾ XOAY PHÒNG LAB ĐẶT CHUẨN TRÊN MẶT SÀN ─── */}
-            <RealisticLabChair
-                position={[-1.6, -1.35, 1.45]}
-                rotation={[0, 0.3, 0]}
-                scale={[1.1, 1.1, 1.1]}
-            />
-            <RealisticLabChair
-                position={[1.6, -1.35, 1.45]}
-                rotation={[0, -0.3, 0]}
-                scale={[1.1, 1.1, 1.1]}
-            />
-            {/* Thêm 1 ghế phụ bên bồn rửa */}
-            <RealisticLabChair
-                position={[-4.8, -1.35, 3.6]}
-                rotation={[0, -1.2, 0]}
-                scale={[1.0, 1.0, 1.0]}
-            />
-
-            {/* ─── 12. ĐẠO CỤ PHÒNG LAB CHUYÊN NGHIỆP TỪ UNITY ─── */}
-            <RealisticLabProps />
-
-            {/* Giá để ống nghiệm màu sắc trên bàn (đặt chuẩn tại Y = -0.06) */}
-            <group position={[1.7, -0.06, -0.1]}>
-                <mesh position={[0, 0.08, 0]}>
-                    <boxGeometry args={[0.55, 0.16, 0.16]} />
-                    <meshStandardMaterial color="#64748b" roughness={0.3} metalness={0.4} />
-                </mesh>
-                {["#ef4444", "#3b82f6", "#10b981", "#8b5cf6"].map((col, idx) => (
-                    <mesh key={idx} position={[-0.18 + idx * 0.12, 0.14, 0]}>
-                        <cylinderGeometry args={[0.022, 0.022, 0.26, 12]} />
-                        <meshStandardMaterial color={col} roughness={0.1} transparent opacity={0.9} />
-                    </mesh>
-                ))}
-            </group>
-
-            {/* ─── 13. THÙNG RÁC PHÂN LOẠI PHÒNG LAB (Waste Bins) ─── */}
-            <group position={[2.8, -1.2, 1.2]}>
-                {/* Thùng rác y tế đỏ */}
-                <mesh position={[0, 0.22, 0]}>
-                    <cylinderGeometry args={[0.14, 0.12, 0.44, 16]} />
-                    <meshStandardMaterial color="#dc2626" roughness={0.35} />
-                </mesh>
-                <mesh position={[0, 0.45, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-                    <circleGeometry args={[0.14, 16]} />
-                    <meshStandardMaterial color="#b91c1c" roughness={0.3} />
-                </mesh>
-                <Text position={[0, 0.28, 0.145]} fontSize={0.035} color="#ffffff" anchorX="center">
-                    RÁC ĐỘC HẠI
-                </Text>
-            </group>
-            <group position={[3.2, -1.2, 1.2]}>
-                {/* Thùng rác thường xanh lá */}
-                <mesh position={[0, 0.22, 0]}>
-                    <cylinderGeometry args={[0.14, 0.12, 0.44, 16]} />
-                    <meshStandardMaterial color="#16a34a" roughness={0.35} />
-                </mesh>
-                <mesh position={[0, 0.45, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-                    <circleGeometry args={[0.14, 16]} />
-                    <meshStandardMaterial color="#15803d" roughness={0.3} />
-                </mesh>
-                <Text position={[0, 0.28, 0.145]} fontSize={0.035} color="#ffffff" anchorX="center">
-                    RÁC TÁI CHẾ
-                </Text>
-            </group>
-
-            {/* ─── 14. CHẬU CÂY XANH TRANG TRÍ PHÒNG LAB (Potted Plant) ─── */}
-            <group position={[-5.8, -1.2, -2.5]}>
-                {/* Chậu gốm */}
-                <mesh position={[0, 0.2, 0]}>
-                    <cylinderGeometry args={[0.18, 0.14, 0.4, 16]} />
-                    <meshStandardMaterial color="#78350f" roughness={0.7} />
-                </mesh>
-                {/* Đất trồng */}
-                <mesh position={[0, 0.41, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-                    <circleGeometry args={[0.17, 16]} />
-                    <meshStandardMaterial color="#451a03" roughness={0.8} />
-                </mesh>
-                {/* Thân cây */}
-                <mesh position={[0, 0.62, 0]}>
-                    <cylinderGeometry args={[0.02, 0.025, 0.42, 8]} />
-                    <meshStandardMaterial color="#166534" roughness={0.6} />
-                </mesh>
-                {/* Tán lá tròn */}
-                <mesh position={[-0.08, 0.82, 0.05]}>
-                    <sphereGeometry args={[0.18, 12, 12]} />
-                    <meshStandardMaterial color="#22c55e" roughness={0.55} />
-                </mesh>
-                <mesh position={[0.1, 0.88, -0.05]}>
-                    <sphereGeometry args={[0.15, 12, 12]} />
-                    <meshStandardMaterial color="#16a34a" roughness={0.55} />
-                </mesh>
-                <mesh position={[0, 0.95, 0]}>
-                    <sphereGeometry args={[0.14, 12, 12]} />
-                    <meshStandardMaterial color="#4ade80" roughness={0.55} />
-                </mesh>
-            </group>
-
-            {/* ─── 15. KỆ SÁCH TƯỜNG SAU BÊN CẠNH BẢNG XANH ─── */}
-            <group position={[-6.5, 0.4, -3.6]} rotation={[0, Math.PI / 2, 0]}>
-                {/* Khung kệ */}
-                <mesh>
-                    <boxGeometry args={[1.0, 0.04, 0.24]} />
-                    <meshStandardMaterial color="#334155" roughness={0.35} metalness={0.2} />
-                </mesh>
-                {/* Sách giáo trình Hóa học */}
-                {[
-                    { c: "#1d4ed8", w: 0.06 }, { c: "#0891b2", w: 0.05 }, { c: "#dc2626", w: 0.07 },
-                    { c: "#059669", w: 0.05 }, { c: "#7c3aed", w: 0.06 }, { c: "#ea580c", w: 0.04 },
-                    { c: "#0284c7", w: 0.07 }, { c: "#be123c", w: 0.05 },
-                ].map((book, i) => (
-                    <mesh key={`book-${i}`} position={[-0.4 + i * 0.11, 0.1, 0]}>
-                        <boxGeometry args={[book.w, 0.18, 0.16]} />
-                        <meshStandardMaterial color={book.c} roughness={0.55} />
-                    </mesh>
-                ))}
-            </group>
-            {/* Kệ sách thứ 2 cao hơn */}
-            <group position={[-6.5, 0.9, -3.6]} rotation={[0, Math.PI / 2, 0]}>
-                <mesh>
-                    <boxGeometry args={[1.0, 0.04, 0.24]} />
-                    <meshStandardMaterial color="#334155" roughness={0.35} metalness={0.2} />
-                </mesh>
-                {[
-                    { c: "#0f766e", w: 0.07 }, { c: "#9333ea", w: 0.05 }, { c: "#b45309", w: 0.06 },
-                    { c: "#1e40af", w: 0.05 }, { c: "#be185d", w: 0.06 },
-                ].map((book, i) => (
-                    <mesh key={`book2-${i}`} position={[-0.3 + i * 0.13, 0.1, 0]}>
-                        <boxGeometry args={[book.w, 0.16, 0.14]} />
-                        <meshStandardMaterial color={book.c} roughness={0.55} />
-                    </mesh>
-                ))}
-            </group>
-
-            {/* ─── 16. MÔ HÌNH PHÂN TỬ 3D TRÊN BÀN PHỤ (Molecule Display Model) ─── */}
-            <group position={[-5.8, -0.06, 3.2]}>
-                {/* Đế trưng bày acrylic */}
-                <mesh position={[0, 0, 0]}>
-                    <cylinderGeometry args={[0.12, 0.14, 0.04, 16]} />
-                    <meshStandardMaterial color="#e2e8f0" transparent opacity={0.6} roughness={0.1} />
-                </mesh>
-                {/* Mô hình phân tử NaCl */}
-                <mesh position={[0, 0.1, 0]}>
-                    <sphereGeometry args={[0.05, 12, 12]} />
-                    <meshStandardMaterial color="#6366f1" roughness={0.3} />
-                </mesh>
-                <mesh position={[0.08, 0.1, 0]}>
-                    <sphereGeometry args={[0.04, 12, 12]} />
-                    <meshStandardMaterial color="#22c55e" roughness={0.3} />
-                </mesh>
-                {/* Liên kết */}
-                <mesh position={[0.04, 0.1, 0]} rotation={[0, 0, Math.PI / 2]}>
-                    <cylinderGeometry args={[0.006, 0.006, 0.06, 6]} />
-                    <meshStandardMaterial color="#94a3b8" metalness={0.5} />
-                </mesh>
-            </group>
+function Box({
+  at,
+  size,
+  color = "#e9eeeb",
+  metalness = 0.05,
+  roughness = 0.55,
+  radius = 0.008,
+}: {
+  at: V;
+  size: V;
+  color?: string;
+  metalness?: number;
+  roughness?: number;
+  radius?: number;
+}) {
+  return (
+    <RoundedBox
+      position={at}
+      args={size}
+      radius={Math.min(radius, Math.min(...size) * 0.35)}
+      smoothness={3}
+      castShadow
+      receiveShadow
+    >
+      <meshStandardMaterial
+        color={color}
+        metalness={metalness}
+        roughness={roughness}
+      />
+    </RoundedBox>
+  );
+}
+function Rod({
+  from,
+  to,
+  radius = 0.008,
+  color = "#a8b3b6",
+}: {
+  from: V;
+  to: V;
+  radius?: number;
+  color?: string;
+}) {
+  const transform = useMemo(() => {
+    const a = new THREE.Vector3(...from),
+      b = new THREE.Vector3(...to),
+      d = b.clone().sub(a);
+    return {
+      at: a.add(b).multiplyScalar(0.5),
+      length: d.length(),
+      q: new THREE.Quaternion().setFromUnitVectors(
+        new THREE.Vector3(0, 1, 0),
+        d.normalize(),
+      ),
+    };
+  }, [from, to]);
+  return (
+    <mesh position={transform.at} quaternion={transform.q} castShadow>
+      <cylinderGeometry args={[radius, radius, transform.length, 16]} />
+      <meshStandardMaterial {...metal} color={color} />
+    </mesh>
+  );
+}
+function Knob({ at, radius = 0.025 }: { at: V; radius?: number }) {
+  return (
+    <group position={at}>
+      <mesh rotation={[Math.PI / 2, 0, 0]} castShadow>
+        <cylinderGeometry args={[radius, radius, 0.02, 24]} />
+        <meshStandardMaterial color="#2c3b40" roughness={0.7} />
+      </mesh>
+      <mesh position={[0, radius * 0.55, 0.011]}>
+        <boxGeometry args={[0.003, radius * 0.45, 0.002]} />
+        <meshBasicMaterial color="#e9efea" />
+      </mesh>
+    </group>
+  );
+}
+function Equipment({
+  id,
+  at,
+  rotate = 0,
+  onInspect,
+  children,
+}: {
+  id: string;
+  at: V;
+  rotate?: number;
+  onInspect?: (item: RoomEquipment) => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <group
+      position={at}
+      rotation={[0, rotate, 0]}
+      onClick={(e) => {
+        e.stopPropagation();
+        const item = ROOM_EQUIPMENT.find((item) => item.id === id);
+        if (item) onInspect?.(item);
+      }}
+      onPointerOver={(e) => {
+        e.stopPropagation();
+        document.body.style.cursor = "pointer";
+      }}
+      onPointerOut={() => {
+        document.body.style.cursor = "auto";
+      }}
+    >
+      {children}
+    </group>
+  );
+}
+function Bottle({
+  at,
+  color = "#b39b62",
+  label = "NaCl",
+  scale = 1,
+}: {
+  at: V;
+  color?: string;
+  label?: string;
+  scale?: number;
+}) {
+  return (
+    <group position={at} scale={scale}>
+      <mesh position={[0, 0.096, 0]} castShadow>
+        <cylinderGeometry args={[0.039, 0.041, 0.17, 24]} />
+        <meshPhysicalMaterial
+          color={color}
+          roughness={0.19}
+          metalness={0.03}
+          clearcoat={0.7}
+        />
+      </mesh>
+      <mesh position={[0, 0.193, 0]}>
+        <cylinderGeometry args={[0.021, 0.03, 0.025, 24]} />
+        <meshStandardMaterial color={color} roughness={0.24} />
+      </mesh>
+      <mesh position={[0, 0.215, 0]} castShadow>
+        <cylinderGeometry args={[0.027, 0.027, 0.025, 32]} />
+        <meshStandardMaterial color="#e2e9e6" roughness={0.55} />
+      </mesh>
+      <Box
+        at={[0, 0.1, 0.04]}
+        size={[0.063, 0.075, 0.001]}
+        color="#f4f1df"
+        radius={0.001}
+      />
+      <Text position={[0, 0.108, 0.041]} fontSize={0.014} color="#314944">
+        {label}
+      </Text>
+      <Text position={[0, 0.08, 0.041]} fontSize={0.0055} color="#728178">
+        SIMLAB · REAGENT
+      </Text>
+    </group>
+  );
+}
+function Cabinet({
+  at,
+  width = 1,
+  drawers = false,
+}: {
+  at: V;
+  width?: number;
+  drawers?: boolean;
+}) {
+  return (
+    <group position={at}>
+      <Box at={[0, -0.48, 0]} size={[width, 0.9, 0.68]} color="#dbe4e0" />
+      <Box
+        at={[0, -0.955, 0.015]}
+        size={[width - 0.07, 0.08, 0.56]}
+        color="#627d78"
+      />
+      {(drawers ? [0, 1, 2] : [0, 1]).map((i) => (
+        <group key={i}>
+          <Box
+            at={
+              drawers
+                ? [0, -0.18 - i * 0.26, 0.35]
+                : [((i - 0.5) * width) / 2, -0.47, 0.35]
+            }
+            size={
+              drawers
+                ? [width - 0.035, 0.247, 0.026]
+                : [width / 2 - 0.023, 0.81, 0.026]
+            }
+            color="#f2f4ef"
+            radius={0.003}
+          />
+          <Rod
+            from={
+              drawers
+                ? [-0.1, -0.12 - i * 0.26, 0.378]
+                : [((i - 0.5) * width) / 2 - 0.07, -0.17, 0.38]
+            }
+            to={
+              drawers
+                ? [0.1, -0.12 - i * 0.26, 0.378]
+                : [((i - 0.5) * width) / 2 + 0.07, -0.17, 0.38]
+            }
+            radius={0.006}
+          />
         </group>
-    );
+      ))}
+      <Box
+        at={[0, 0, 0.015]}
+        size={[width + 0.025, 0.038, 0.76]}
+        color="#526764"
+        roughness={0.35}
+      />
+    </group>
+  );
+}
+function CabinetDoor({ side, open }: { side: -1 | 1; open: boolean }) {
+  const pivot = useRef<THREE.Group>(null);
+  useFrame((_, delta) => {
+    if (pivot.current)
+      pivot.current.rotation.y = dampCabinetAngle(
+        pivot.current.rotation.y,
+        open ? side * 1.12 : 0,
+        delta,
+      );
+  });
+  return (
+    <group ref={pivot} position={[side * 0.825, 0, 0.215]}>
+      <mesh position={[-side * 0.408, 0, 0]}>
+        <boxGeometry args={[0.795, 1.39, 0.008]} />
+        <meshPhysicalMaterial {...glass} opacity={0.09} />
+      </mesh>
+      {[-0.69, 0.69].map((y) => (
+        <Box
+          key={y}
+          at={[-side * 0.408, y, 0]}
+          size={[0.815, 0.018, 0.022]}
+          color="#58776c"
+        />
+      ))}
+      <Rod
+        from={[-side * 0.72, -0.08, 0.025]}
+        to={[-side * 0.72, 0.12, 0.025]}
+        radius={0.009}
+      />
+      {[-0.49, 0.49].map((y) => (
+        <mesh key={y} position={[0, y, 0]}>
+          <cylinderGeometry args={[0.013, 0.013, 0.07, 16]} />
+          <meshStandardMaterial {...metal} />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+function ShelfCabinet({
+  at,
+  onOpen,
+  open,
+}: {
+  at: V;
+  onOpen?: () => void;
+  open: boolean;
+}) {
+  return (
+    <group
+      position={at}
+      onClick={(e) => {
+        e.stopPropagation();
+        onOpen?.();
+      }}
+      onPointerOver={() => {
+        document.body.style.cursor = "pointer";
+      }}
+      onPointerOut={() => {
+        document.body.style.cursor = "auto";
+      }}
+    >
+      <Box at={[0, 0, -0.17]} size={[1.65, 1.42, 0.035]} color="#d3dfdb" />
+      {[-0.83, 0.83].map((x) => (
+        <Box
+          key={x}
+          at={[x, 0, 0]}
+          size={[0.035, 1.48, 0.39]}
+          color="#536f69"
+        />
+      ))}
+      {[-0.73, -0.27, 0.21, 0.73].map((y) => (
+        <Box
+          key={y}
+          at={[0, y, 0]}
+          size={[1.68, 0.026, 0.39]}
+          color="#648178"
+        />
+      ))}
+      {[-0.68, -0.22, 0.26].map((y, row) =>
+        [-0.66, -0.44, -0.22, 0, 0.22, 0.44, 0.66].map((x, i) => (
+          <Bottle
+            key={`${row}-${i}`}
+            at={[x, y, 0.018]}
+            label={
+              ["NaCl", "CuSO₄", "HCl", "NaOH", "FeCl₃", "KMnO₄", "AgNO₃"][
+                (i + row) % 7
+              ]
+            }
+            color={
+              [
+                "#c2ab71",
+                "#68a5b1",
+                "#b3a273",
+                "#c7d7cf",
+                "#aa7c42",
+                "#7d7089",
+                "#aa9575",
+              ][(i + row) % 7]
+            }
+            scale={0.9}
+          />
+        )),
+      )}
+      <CabinetDoor side={-1} open={open} />
+      <CabinetDoor side={1} open={open} />
+      <Box at={[0, 0.8, 0]} size={[1.7, 0.13, 0.39]} color="#314f49" />
+      <Text position={[0, 0.8, 0.202]} color="#ecf2ea" fontSize={0.044}>
+        TỦ HÓA CHẤT · REAGENTS
+      </Text>
+      <Box at={[0, 0.66, 0.1]} size={[1.5, 0.008, 0.018]} color="#e5ebd7" />
+    </group>
+  );
+}
+function Microscope() {
+  return (
+    <group>
+      <Box at={[0, 0.025, 0]} size={[0.31, 0.05, 0.31]} color="#e4e8df" />
+      <Box at={[0, 0.14, -0.1]} size={[0.12, 0.25, 0.1]} color="#dce5de" />
+      <Rod
+        from={[0, 0.2, -0.08]}
+        to={[0, 0.42, -0.035]}
+        radius={0.04}
+        color="#b9c9c2"
+      />
+      <Rod
+        from={[0, 0.42, -0.035]}
+        to={[0, 0.44, 0.11]}
+        radius={0.035}
+        color="#e2e7df"
+      />
+      <Rod
+        from={[0, 0.44, 0.08]}
+        to={[0, 0.55, 0.025]}
+        radius={0.021}
+        color="#283a3b"
+      />
+      <Box at={[0, 0.235, 0.06]} size={[0.22, 0.018, 0.18]} color="#304346" />
+      <Box at={[0, 0.249, 0.066]} size={[0.11, 0.003, 0.035]} color="#bed6d3" />
+      <mesh position={[0, 0.34, 0.095]} rotation={[0, 0, 0.12]}>
+        <cylinderGeometry args={[0.018, 0.018, 0.092, 24]} />
+        <meshStandardMaterial {...metal} />
+      </mesh>
+      <mesh position={[-0.04, 0.34, 0.065]} rotation={[0, 0, 0.38]}>
+        <cylinderGeometry args={[0.013, 0.013, 0.075, 24]} />
+        <meshStandardMaterial {...metal} />
+      </mesh>
+      <Knob at={[0.086, 0.2, -0.09]} radius={0.032} />
+      <mesh position={[0, 0.07, 0.07]}>
+        <cylinderGeometry args={[0.032, 0.042, 0.018, 24]} />
+        <meshStandardMaterial color="#bccac3" />
+      </mesh>
+    </group>
+  );
+}
+function Hotplate() {
+  return (
+    <group>
+      <Box at={[0, 0.065, 0]} size={[0.33, 0.13, 0.32]} color="#c9d9d2" />
+      <Box
+        at={[0, 0.14, 0]}
+        size={[0.32, 0.018, 0.31]}
+        color="#f5f2e4"
+        roughness={0.25}
+      />
+      <Knob at={[-0.095, 0.065, 0.168]} />
+      <Knob at={[0.095, 0.065, 0.168]} />
+      <Box at={[0, 0.07, 0.167]} size={[0.086, 0.034, 0.002]} color="#1f3336" />
+      <Text position={[0, 0.071, 0.17]} fontSize={0.017} color="#a5ccb5">
+        OFF
+      </Text>
+      <Text position={[0, 0.023, 0.168]} fontSize={0.009} color="#48675b">
+        MAGNETIC STIRRER
+      </Text>
+      <group position={[0, 0.15, 0]}>
+        <ResearchGlassware
+          type="erlenmeyer"
+          scale={0.9}
+          fillLevel={0.28}
+          liquidColor="#b5cbb9"
+        />
+      </group>
+    </group>
+  );
+}
+function Balance() {
+  return (
+    <group>
+      <Box at={[0, 0.045, 0]} size={[0.29, 0.09, 0.26]} color="#e5e9e1" />
+      <mesh position={[0, 0.099, -0.025]}>
+        <cylinderGeometry args={[0.1, 0.1, 0.018, 48]} />
+        <meshStandardMaterial {...metal} roughness={0.2} />
+      </mesh>
+      <Box at={[0, 0.05, 0.134]} size={[0.14, 0.035, 0.004]} color="#24383a" />
+      <Text position={[0, 0.052, 0.138]} fontSize={0.021} color="#a9ceb0">
+        0.00 g
+      </Text>
+      {[-0.11, 0.11].map((x) => (
+        <Box
+          key={x}
+          at={[x, 0.045, 0.137]}
+          size={[0.022, 0.018, 0.008]}
+          color="#799287"
+        />
+      ))}
+      <Text position={[0, 0.018, 0.138]} fontSize={0.007} color="#526a60">
+        PRECISION BALANCE
+      </Text>
+    </group>
+  );
+}
+function Burette() {
+  return (
+    <group>
+      <Box at={[0, 0.012, 0]} size={[0.24, 0.024, 0.22]} color="#46645c" />
+      <Rod
+        from={[-0.07, 0.02, -0.04]}
+        to={[-0.07, 0.74, -0.04]}
+        radius={0.009}
+      />
+      <Rod
+        from={[-0.07, 0.59, -0.04]}
+        to={[0.075, 0.59, 0.015]}
+        radius={0.006}
+      />
+      <Rod
+        from={[-0.07, 0.38, -0.04]}
+        to={[0.075, 0.38, 0.015]}
+        radius={0.006}
+      />
+      <mesh position={[0.075, 0.49, 0.015]}>
+        <cylinderGeometry args={[0.012, 0.012, 0.54, 24, 1, true]} />
+        <meshPhysicalMaterial {...glass} opacity={0.48} />
+      </mesh>
+      <mesh position={[0.075, 0.35, 0.015]}>
+        <cylinderGeometry args={[0.009, 0.009, 0.26, 24]} />
+        <meshPhysicalMaterial
+          color="#a6bdc3"
+          transparent
+          opacity={0.4}
+          roughness={0.08}
+        />
+      </mesh>
+      <Rod
+        from={[0.075, 0.22, 0.015]}
+        to={[0.075, 0.16, 0.015]}
+        radius={0.003}
+      />
+      <Rod
+        from={[0.05, 0.235, 0.015]}
+        to={[0.1, 0.235, 0.015]}
+        radius={0.006}
+        color="#dfe9e4"
+      />
+      {Array.from({ length: 20 }, (_, i) => (
+        <Box
+          key={i}
+          at={[0.085, 0.26 + i * 0.022, 0.024]}
+          size={[i % 5 === 0 ? 0.013 : 0.007, 0.0008, 0.0008]}
+          color="#4d6d67"
+          radius={0}
+        />
+      ))}
+      <ResearchGlassware type="erlenmeyer" scale={0.55} fillLevel={0} />
+    </group>
+  );
+}
+function TestTubeRack() {
+  return (
+    <group>
+      {[0.01, 0.12].map((y) => (
+        <Box
+          key={y}
+          at={[0, y, 0]}
+          size={[0.34, 0.012, 0.12]}
+          color="#c8a775"
+        />
+      ))}
+      {[-0.16, 0.16].map((x) => (
+        <Box
+          key={x}
+          at={[x, 0.067, 0]}
+          size={[0.012, 0.12, 0.12]}
+          color="#ba9566"
+        />
+      ))}
+      {[-0.12, -0.04, 0.04, 0.12].map((x, i) => (
+        <group key={x} position={[x, 0.012, 0]}>
+          <ResearchGlassware
+            type="test-tube"
+            scale={0.8}
+            fillLevel={i === 3 ? 0 : 0.24}
+            liquidColor={["#87b4bf", "#d1b67e", "#bdcfb9"][i % 3]}
+          />
+        </group>
+      ))}
+    </group>
+  );
+}
+function Pipettes() {
+  return (
+    <group>
+      <Box at={[0, 0.012, 0]} size={[0.22, 0.025, 0.17]} color="#cad9d0" />
+      <Rod from={[0, 0.02, -0.03]} to={[0, 0.3, -0.03]} radius={0.008} />
+      <Box at={[0, 0.29, 0]} size={[0.23, 0.015, 0.1]} color="#66887e" />
+      {[-0.07, 0, 0.07].map((x, i) => (
+        <group key={x} position={[x, 0.16, 0.036]}>
+          <mesh>
+            <cylinderGeometry args={[0.013, 0.009, 0.17, 20]} />
+            <meshStandardMaterial color="#f0f2e9" roughness={0.38} />
+          </mesh>
+          <mesh position={[0, -0.11, 0]}>
+            <coneGeometry args={[0.008, 0.05, 16]} />
+            <meshPhysicalMaterial {...glass} opacity={0.5} />
+          </mesh>
+          <mesh position={[0, 0.1, 0]}>
+            <cylinderGeometry args={[0.018, 0.018, 0.022, 20]} />
+            <meshStandardMaterial
+              color={["#cfad51", "#7da28c", "#839db3"][i]}
+            />
+          </mesh>
+          <Box
+            at={[0, 0.014, 0.013]}
+            size={[0.016, 0.03, 0.003]}
+            color="#304847"
+          />
+        </group>
+      ))}
+    </group>
+  );
+}
+function Sink() {
+  const curve = useMemo(
+    () =>
+      new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0, 0.02, -0.17),
+        new THREE.Vector3(0, 0.3, -0.17),
+        new THREE.Vector3(0, 0.33, -0.05),
+        new THREE.Vector3(0, 0.24, 0.015),
+      ]),
+    [],
+  );
+  const geometry = useMemo(
+    () => new THREE.TubeGeometry(curve, 32, 0.012, 12, false),
+    [curve],
+  );
+  useEffect(() => () => geometry.dispose(), [geometry]);
+  return (
+    <group>
+      <Box
+        at={[0, -0.02, 0]}
+        size={[0.68, 0.02, 0.48]}
+        color="#97a9a4"
+        metalness={0.8}
+      />
+      <Box
+        at={[0, -0.06, 0]}
+        size={[0.53, 0.015, 0.34]}
+        color="#536c69"
+        metalness={0.5}
+      />
+      {[
+        [-0.28, 0, 0],
+        [0.28, 0, 0],
+      ].map((p, i) => (
+        <Box
+          key={i}
+          at={p as V}
+          size={[0.02, 0.05, 0.37]}
+          color="#afbfba"
+          metalness={0.8}
+        />
+      ))}
+      {[0.18, -0.18].map((z) => (
+        <Box
+          key={z}
+          at={[0, 0, z]}
+          size={[0.55, 0.05, 0.02]}
+          color="#afbfba"
+          metalness={0.8}
+        />
+      ))}
+      <mesh geometry={geometry}>
+        <meshStandardMaterial {...metal} />
+      </mesh>
+      <Knob at={[0.13, 0.035, -0.17]} radius={0.022} />
+      <mesh position={[0, -0.049, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <circleGeometry args={[0.025, 24]} />
+        <meshStandardMaterial color="#243b3c" metalness={0.7} />
+      </mesh>
+    </group>
+  );
+}
+function FumeHood() {
+  return (
+    <group>
+      <Box at={[0, 0.73, -0.34]} size={[1.28, 1.4, 0.05]} color="#d6e1dc" />
+      {[-0.65, 0.65].map((x) => (
+        <Box
+          key={x}
+          at={[x, 0.72, 0]}
+          size={[0.065, 1.45, 0.75]}
+          color="#d8e4df"
+        />
+      ))}
+      <Box at={[0, 1.46, 0]} size={[1.36, 0.18, 0.8]} color="#587c73" />
+      <Box at={[0, 0.04, 0]} size={[1.29, 0.045, 0.78]} color="#3b5552" />
+      <Box at={[0, 0.12, -0.3]} size={[1.16, 0.025, 0.015]} color="#63796f" />
+      <Box at={[0, 1.31, -0.3]} size={[1.1, 0.012, 0.025]} color="#f1f1da" />
+      <mesh position={[0, 1.01, 0.36]}>
+        <boxGeometry args={[1.21, 0.69, 0.008]} />
+        <meshPhysicalMaterial {...glass} opacity={0.1} />
+      </mesh>
+      <Rod from={[-0.57, 0.66, 0.38]} to={[0.57, 0.66, 0.38]} radius={0.015} />
+      <Text position={[-0.23, 1.465, 0.411]} fontSize={0.042} color="#edf5ea">
+        TỦ HÚT · FUME HOOD
+      </Text>
+      <Box
+        at={[0.48, 1.46, 0.41]}
+        size={[0.14, 0.065, 0.008]}
+        color="#273e3d"
+      />
+      <Text position={[0.48, 1.465, 0.419]} fontSize={0.02} color="#a7d2bb">
+        READY
+      </Text>
+      <mesh position={[0, 1.8, -0.13]}>
+        <cylinderGeometry args={[0.16, 0.16, 0.58, 32]} />
+        <meshStandardMaterial {...metal} />
+      </mesh>
+      <group position={[-0.26, 0.065, 0.02]}>
+        <ResearchGlassware
+          type="erlenmeyer"
+          scale={1}
+          fillLevel={0.22}
+          liquidColor="#b0c9bc"
+        />
+      </group>
+      <Bottle at={[0.23, 0.065, -0.08]} label="H₂O" color="#87a6a0" />
+    </group>
+  );
+}
+function Stool({ at }: { at: V }) {
+  return (
+    <group position={at}>
+      <mesh position={[0, 0.58, 0]} castShadow>
+        <cylinderGeometry args={[0.19, 0.185, 0.055, 40]} />
+        <meshStandardMaterial color="#456e66" roughness={0.68} />
+      </mesh>
+      <mesh position={[0, 0.24, 0]}>
+        <cylinderGeometry args={[0.14, 0.14, 0.016, 32, 1, true]} />
+        <meshStandardMaterial {...metal} />
+      </mesh>
+      {[0, 1, 2, 3].map((i) => {
+        const a = (i * Math.PI) / 2 + Math.PI / 4;
+        return (
+          <Rod
+            key={i}
+            from={[Math.sin(a) * 0.13, 0.55, Math.cos(a) * 0.13]}
+            to={[Math.sin(a) * 0.2, 0.015, Math.cos(a) * 0.2]}
+            radius={0.014}
+          />
+        );
+      })}
+    </group>
+  );
+}
+function SafetyStation() {
+  return (
+    <group position={[-3.66, 0, -2.62]} rotation={[0, Math.PI / 2, 0]}>
+      <Box at={[0, 0.85, 0]} size={[0.4, 0.36, 0.12]} color="#f1f4eb" />
+      <Box at={[0, 0.85, 0.066]} size={[0.21, 0.055, 0.004]} color="#487d60" />
+      <Box at={[0, 0.85, 0.068]} size={[0.055, 0.21, 0.004]} color="#487d60" />
+      <Text position={[0, 1.1, 0.01]} fontSize={0.035} color="#426757">
+        SƠ CỨU
+      </Text>
+      <group position={[0, -0.35, 0.11]}>
+        <mesh castShadow>
+          <cylinderGeometry args={[0.09, 0.09, 0.42, 32]} />
+          <meshStandardMaterial
+            color="#ab4438"
+            metalness={0.2}
+            roughness={0.4}
+          />
+        </mesh>
+        <Box at={[0, 0, 0.09]} size={[0.11, 0.2, 0.004]} color="#e9e4d3" />
+        <Rod
+          from={[0, 0.21, 0]}
+          to={[0.07, 0.24, 0]}
+          radius={0.018}
+          color="#303c3a"
+        />
+        <Rod
+          from={[0.08, 0.18, 0]}
+          to={[0.13, -0.15, 0.03]}
+          radius={0.012}
+          color="#303c3a"
+        />
+      </group>
+    </group>
+  );
+}
+function Floor() {
+  const map = useMemo(() => {
+    const c = document.createElement("canvas");
+    c.width = 512;
+    c.height = 512;
+    const x = c.getContext("2d")!;
+    x.fillStyle = "#d5ddd8";
+    x.fillRect(0, 0, 512, 512);
+    x.strokeStyle = "#acbcb5";
+    x.lineWidth = 3;
+    x.strokeRect(1, 1, 510, 510);
+    for (let i = 0; i < 2600; i++) {
+      const n = (i * 7919) % 512,
+        m = (i * 3571) % 512;
+      x.fillStyle = i % 2 ? "#cbd5ce" : "#dce3dd";
+      x.fillRect(n, m, 1.3, 1.3);
+    }
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(10, 10);
+    t.anisotropy = 4;
+    return t;
+  }, []);
+  useEffect(() => () => map.dispose(), [map]);
+  return (
+    <mesh
+      rotation={[-Math.PI / 2, 0, 0]}
+      position={[0, -1.055, 0]}
+      receiveShadow
+    >
+      <planeGeometry args={[7.7, 6.4]} />
+      <meshStandardMaterial map={map} roughness={0.77} />
+    </mesh>
+  );
+}
+function WindowWall() {
+  return (
+    <group position={[-3.8, 0.6, -0.4]} rotation={[0, Math.PI / 2, 0]}>
+      <Box at={[0, 1.35, 0]} size={[4.4, 0.9, 0.15]} color="#f0f2ec" />
+      <Box at={[0, -1.2, 0]} size={[4.4, 0.9, 0.15]} color="#e5ece5" />
+      {[-2.08, 0, 2.08].map((x) => (
+        <Box
+          key={x}
+          at={[x, 0.05, 0]}
+          size={[0.055, 1.9, 0.12]}
+          color="#f7f7ef"
+        />
+      ))}
+      {[-0.89, 1].map((y) => (
+        <Box key={y} at={[0, y, 0]} size={[4.2, 0.045, 0.15]} color="#f7f7ef" />
+      ))}
+      <mesh position={[0, 0.05, -0.04]}>
+        <planeGeometry args={[4.1, 1.85]} />
+        <meshBasicMaterial color="#c5deda" />
+      </mesh>
+      {[-1.3, -0.6, 0.8, 1.6].map((x, i) => (
+        <Box
+          key={x}
+          at={[x, -0.38 - i * 0.03, -0.02]}
+          size={[0.3, 0.65 + i * 0.12, 0.005]}
+          color={i % 2 ? "#a6c5b5" : "#b3cdc0"}
+        />
+      ))}
+      <Box at={[0, -0.93, 0.12]} size={[4.3, 0.04, 0.25]} color="#f0f1e8" />
+      {Array.from({ length: 8 }, (_, i) => (
+        <Box
+          key={i}
+          at={[0, 0.93 - i * 0.035, 0.09]}
+          size={[4.14, 0.018, 0.05]}
+          color="#dce4d8"
+        />
+      ))}
+    </group>
+  );
 }
 
+/** Enclosed daylight teaching laboratory; front worktop matches manipulation coordinates. */
+function Lab3DRoom({
+  onInspect,
+  onOpenCabinet,
+  cabinetOpen = false,
+  overview = false,
+}: {
+  onInspect?: (item: RoomEquipment) => void;
+  onOpenCabinet?: () => void;
+  cabinetOpen?: boolean;
+  overview?: boolean;
+}) {
+  return (
+    <group>
+      <StudioEnvironment />
+      <ambientLight intensity={0.35} />
+      <hemisphereLight args={["#e7f1ec", "#668078", 0.65]} />
+      <directionalLight
+        position={[-3, 4, 2]}
+        intensity={2.3}
+        castShadow
+        shadow-mapSize={[2048, 2048]}
+        shadow-camera-left={-4}
+        shadow-camera-right={4}
+        shadow-camera-top={4}
+        shadow-camera-bottom={-4}
+        shadow-normalBias={0.002}
+        shadow-bias={-0.0001}
+        shadow-radius={3}
+      />
+      <directionalLight
+        position={[3, 2.5, -2]}
+        intensity={1.1}
+        color="#f3eddd"
+      />
+      <Floor />
+      <WindowWall />
+      <Box at={[-3.8, 0.7, -2.9]} size={[0.15, 3.5, 0.6]} color="#edf1e9" />
+      <Box at={[-3.8, 0.7, 2.5]} size={[0.15, 3.5, 1.4]} color="#edf1e9" />
+      <Box at={[0, 0.7, -3.2]} size={[7.7, 3.5, 0.13]} color="#edf1e9" />
+      {!overview && (
+        <>
+          <Box at={[3.85, 0.7, 0]} size={[0.12, 3.5, 6.4]} color="#e5ece6" />
+          <Box at={[0, 2.48, -0.6]} size={[7.7, 0.08, 5.4]} color="#edf1e9" />
+        </>
+      )}
+      <Box at={[0, -0.94, -3.1]} size={[7.6, 0.15, 0.05]} color="#6e8980" />
+      <Box at={[3.76, -0.94, 0]} size={[0.04, 0.15, 6.3]} color="#6e8980" />
+      {!overview &&
+        [-1.9, 1.7].map((x) => (
+          <group key={x} position={[x, 2.39, -0.3]}>
+            <Box at={[0, 0, 0]} size={[0.75, 0.045, 1.65]} color="#c4d1c7" />
+            <mesh position={[0, -0.026, 0]} rotation={[Math.PI / 2, 0, 0]}>
+              <planeGeometry args={[0.65, 1.55]} />
+              <meshBasicMaterial color="#f5f3dc" side={THREE.DoubleSide} />
+            </mesh>
+          </group>
+        ))}
+      {/* Wet and analytical zones run continuously along the back wall. */}
+      {[-2.8, -1.8, -0.8, 0.2, 1.2, 2.2, 3.2].map((x, i) => (
+        <Cabinet
+          key={x}
+          at={[x, -0.06, -2.63]}
+          width={0.99}
+          drawers={i === 2 || i === 4}
+        />
+      ))}
+      <ShelfCabinet
+        at={[-0.8, 1.14, -2.79]}
+        onOpen={onOpenCabinet}
+        open={cabinetOpen}
+      />
+      <Equipment id="sink" at={[-2.64, -0.035, -2.58]} onInspect={onInspect}>
+        <Sink />
+      </Equipment>
+      <Equipment id="hood" at={[2.56, -0.04, -2.59]} onInspect={onInspect}>
+        <FumeHood />
+      </Equipment>
+      <Equipment
+        id="microscope"
+        at={[0.55, -0.035, -2.45]}
+        onInspect={onInspect}
+      >
+        <Microscope />
+      </Equipment>
+      <Equipment
+        id="centrifuge"
+        at={[1.15, -0.035, -2.51]}
+        onInspect={onInspect}
+      >
+        <Box
+          at={[0, 0.13, 0]}
+          size={[0.42, 0.26, 0.4]}
+          color="#e3e9e0"
+          radius={0.04}
+        />
+        <mesh position={[0, 0.27, 0]}>
+          <cylinderGeometry args={[0.17, 0.18, 0.025, 48]} />
+          <meshStandardMaterial color="#8aa69a" roughness={0.22} />
+        </mesh>
+        <Box at={[0, 0.1, 0.204]} size={[0.22, 0.05, 0.008]} color="#243b3a" />
+        <Text position={[0, 0.105, 0.21]} fontSize={0.026} color="#b6d1b5">
+          0000 rpm
+        </Text>
+      </Equipment>
+      {/* Drying rack and wash bottles by the sink. */}
+      <group position={[-3.18, -0.02, -2.62]}>
+        <Box at={[0, 0.12, 0]} size={[0.21, 0.24, 0.018]} color="#8caba0" />
+        {[-0.06, 0, 0.06].map((x) => (
+          <Rod
+            key={x}
+            from={[x, 0.16, 0]}
+            to={[x, 0.21, 0.08]}
+            radius={0.004}
+          />
+        ))}
+        <Bottle at={[0.24, 0, 0]} color="#d1ded4" label="H₂O" scale={0.8} />
+      </group>
+      <SafetyStation />
+      {/* Right wall: glazed storage with spare flasks and measuring cylinders. */}
+      <group position={[3.62, 0.07, -0.8]} rotation={[0, -Math.PI / 2, 0]}>
+        <Box at={[0, 0.4, -0.18]} size={[1.75, 1.35, 0.035]} color="#d2dfd6" />
+        {[-0.27, 0.21, 0.69, 1.1].map((y) => (
+          <Box
+            key={y}
+            at={[0, y, 0]}
+            size={[1.8, 0.026, 0.42]}
+            color="#5c7d71"
+          />
+        ))}
+        {[-0.86, 0.86].map((x) => (
+          <Box
+            key={x}
+            at={[x, 0.4, 0]}
+            size={[0.035, 1.4, 0.42]}
+            color="#6b8b7d"
+          />
+        ))}
+        {[-0.64, -0.3, 0.08, 0.49].map((x, i) => (
+          <group key={x} position={[x, 0.23, 0]}>
+            <ResearchGlassware
+              type={i % 2 ? "erlenmeyer" : "beaker"}
+              fillLevel={0}
+              scale={1.15}
+            />
+          </group>
+        ))}
+        {[-0.6, -0.3, 0, 0.3, 0.6].map((x) => (
+          <Bottle
+            key={x}
+            at={[x, 0.71, 0]}
+            label="H₂O"
+            color="#c4d4c9"
+            scale={0.9}
+          />
+        ))}
+        <Text position={[0, 1.18, 0.02]} fontSize={0.05} color="#3e6151">
+          DỤNG CỤ THỦY TINH
+        </Text>
+      </group>
+      {/* The central station remains clear for two-hand manipulation. */}
+      <Box
+        at={[0, -0.081, 0.06]}
+        size={[2.55, 0.05, 1.27]}
+        color="#566f6b"
+        metalness={0.12}
+        roughness={0.31}
+        radius={0.012}
+      />
+      <Box
+        at={[0, -0.119, 0.06]}
+        size={[2.57, 0.018, 1.28]}
+        color="#95aaa0"
+        metalness={0.5}
+      />
+      <Cabinet at={[-0.7, -0.14, 0.06]} width={1.05} drawers />
+      <Cabinet at={[0.7, -0.14, 0.06]} width={1.05} />
+      <Box at={[0, -0.11, 0.06]} size={[2.45, 0.055, 1.2]} color="#556e67" />
+      {/* Porcelain tray holds the two active vessels. */}
+      <Box
+        at={[0, -0.058, 0.36]}
+        size={[1.08, 0.008, 0.5]}
+        color="#e7eade"
+        roughness={0.56}
+        radius={0.003}
+      />
+      {[-0.544, 0.544].map((x) => (
+        <Box
+          key={x}
+          at={[x, -0.052, 0.36]}
+          size={[0.006, 0.014, 0.5]}
+          color="#d2dbd0"
+          radius={0.002}
+        />
+      ))}
+      {[0.108, 0.612].map((z) => (
+        <Box
+          key={z}
+          at={[0, -0.052, z]}
+          size={[1.09, 0.014, 0.006]}
+          color="#d2dbd0"
+          radius={0.002}
+        />
+      ))}
+      <Text
+        position={[0, -0.043, 0.59]}
+        rotation={[-Math.PI / 2, 0, 0]}
+        fontSize={0.012}
+        color="#6a8070"
+      >
+        SIMLAB / REACTION STATION 01
+      </Text>
+      <Equipment
+        id="balance"
+        at={[-0.88, -0.05, 0.31]}
+        rotate={0.15}
+        onInspect={onInspect}
+      >
+        <Balance />
+      </Equipment>
+      <Equipment
+        id="hotplate"
+        at={[0.91, -0.05, 0.25]}
+        rotate={-0.08}
+        onInspect={onInspect}
+      >
+        <Hotplate />
+      </Equipment>
+      <Equipment
+        id="burette"
+        at={[-0.82, -0.05, -0.27]}
+        rotate={0.2}
+        onInspect={onInspect}
+      >
+        <Burette />
+      </Equipment>
+      <group position={[0.31, -0.05, -0.26]}>
+        <TestTubeRack />
+      </group>
+      <Equipment id="pipettes" at={[0.87, -0.05, -0.28]} onInspect={onInspect}>
+        <Pipettes />
+      </Equipment>
+      <group position={[-0.25, -0.05, -0.29]}>
+        <Bottle at={[-0.1, 0, 0]} label="H₂O" color="#aec8c1" scale={0.76} />
+        <Bottle at={[0.08, 0, 0]} label="NaCl" color="#b0a17c" scale={0.76} />
+      </group>
+      {/* Removed cap, glass stirring rod and watch glass. */}
+      <mesh position={[-0.47, -0.036, 0.04]}>
+        <cylinderGeometry args={[0.033, 0.033, 0.026, 40]} />
+        <meshStandardMaterial color="#d5d9cc" roughness={0.5} />
+      </mesh>
+      <Rod
+        from={[-0.2, -0.045, 0.04]}
+        to={[0.18, -0.045, -0.01]}
+        radius={0.003}
+        color="#b9d3cb"
+      />
+      <mesh position={[0.62, -0.045, 0.06]} rotation={[-Math.PI / 2, 0, 0]}>
+        <circleGeometry args={[0.068, 48]} />
+        <meshPhysicalMaterial {...glass} opacity={0.4} />
+      </mesh>
+      <Stool at={[-1.62, -1.03, 0.92]} />
+      <Stool at={[1.67, -1.03, 0.85]} />
+      <Text position={[0.78, 2.02, -3.12]} fontSize={0.1} color="#31594d">
+        PHÒNG THỰC HÀNH HÓA HỌC
+      </Text>
+      <Text position={[0.78, 1.84, -3.12]} fontSize={0.045} color="#779082">
+        SIMLAB · OBSERVE / EXPERIMENT / UNDERSTAND
+      </Text>
+    </group>
+  );
+}
+
+export default React.memo(Lab3DRoom);

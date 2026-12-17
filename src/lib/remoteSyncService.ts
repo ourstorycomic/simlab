@@ -1,22 +1,45 @@
 "use client";
 
 import { supabase } from "@/lib/supabase";
+import type { PhoneMotion } from "./phoneControl";
 
-export interface RemoteMotionPayload {
-  pitch: number;
-  roll: number;
-  yaw?: number;
-  isPourTilted: boolean;
-  pourIntensity: number;
-  isShaking: boolean;
+export interface RemoteMotionPayload extends PhoneMotion {
+  isPourTilted?: boolean;
+  pourIntensity?: number;
   chemicalName?: string;
   chemicalFormula?: string;
   liquidColor?: string;
 }
 
 export interface RemoteActionPayload {
-  type: "pour" | "shake" | "switch_item" | "clean";
+  cameraTracked?: boolean;
+  type:
+    | "pour"
+    | "shake"
+    | "switch_item"
+    | "clean"
+    | "refill"
+    | "select_chemical"
+    | "state";
   timestamp: number;
+  origin?: "phone" | "laptop";
+  id?: string;
+  chemicalId?: string;
+  chemicalName?: string;
+  chemicalFormula?: string;
+  liquidColor?: string;
+  bottleFill?: number;
+  beakerFill?: number;
+  controlHint?: string;
+}
+
+export function localRemoteTransport() {
+  return (
+    typeof window !== "undefined" &&
+    /^(localhost|127\.|192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(
+      window.location.hostname,
+    )
+  );
 }
 
 class RemoteSyncService {
@@ -34,7 +57,7 @@ class RemoteSyncService {
       onPhoneConnected?: (deviceName: string) => void;
       onMotion?: (motion: RemoteMotionPayload) => void;
       onAction?: (action: RemoteActionPayload) => void;
-    }
+    },
   ) {
     if (this.activeLaptopChannel && this.currentRoomId === roomId) {
       return () => {}; // Đã đang lắng nghe phòng này rồi
@@ -49,6 +72,8 @@ class RemoteSyncService {
     }
 
     this.currentRoomId = roomId;
+
+    if (localRemoteTransport()) return () => {};
 
     const channelName = `simlab-remote-${roomId}`;
     const channel = supabase.channel(channelName, {
@@ -71,7 +96,10 @@ class RemoteSyncService {
         }
       })
       .subscribe((status: string) => {
-        console.log(`[Laptop] Supabase Realtime Channel ${channelName} status:`, status);
+        console.log(
+          `[Laptop] Supabase Realtime Channel ${channelName} status:`,
+          status,
+        );
       });
 
     this.activeLaptopChannel = channel;
@@ -90,7 +118,7 @@ class RemoteSyncService {
     callbacks?: {
       onSubscribed?: () => void;
       onLaptopAction?: (action: any) => void;
-    }
+    },
   ) {
     if (this.activePhoneChannel) {
       try {
@@ -111,7 +139,10 @@ class RemoteSyncService {
         }
       })
       .subscribe((status: string) => {
-        console.log(`[Phone] Supabase Realtime Channel ${channelName} status:`, status);
+        console.log(
+          `[Phone] Supabase Realtime Channel ${channelName} status:`,
+          status,
+        );
         if (status === "SUBSCRIBED") {
           callbacks?.onSubscribed?.();
           // Thông báo cho Laptop biết điện thoại đã kết nối
@@ -142,7 +173,7 @@ class RemoteSyncService {
           channel.send({
             type: "broadcast",
             event: "action",
-            payload: action,
+            payload: { ...action, origin: "phone" },
           });
         } catch (e) {
           // ignore
@@ -161,10 +192,17 @@ class RemoteSyncService {
     return this.currentRoomId;
   }
 
+  public disconnectLaptop() {
+    this.activeLaptopChannel?.unsubscribe();
+    this.activeLaptopChannel = null;
+    this.currentRoomId = null;
+  }
+
   /**
    * Laptop: Gửi lệnh điều khiển / làm sạch / đổi chất sang Điện thoại
    */
   public sendActionToPhone(action: any) {
+    action = { ...action, origin: "laptop" };
     if (this.activeLaptopChannel) {
       try {
         this.activeLaptopChannel.send({
@@ -191,4 +229,3 @@ class RemoteSyncService {
 }
 
 export const remoteSyncService = new RemoteSyncService();
-

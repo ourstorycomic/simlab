@@ -67,32 +67,47 @@ export async function callGroqChat({
   const apiKey = getGroqApiKey();
 
   // 2. Nếu chưa cấu hình GROQ_API_KEY, kích hoạt chế độ Fallback Giả lập Thông minh
-  if (!apiKey || apiKey.trim() === "" || apiKey === "gsk_your_groq_api_key_here") {
+  if (
+    !apiKey ||
+    apiKey.trim() === "" ||
+    apiKey === "gsk_your_groq_api_key_here"
+  ) {
     return generateSmartFallback(messages);
   }
 
   // 3. Thử model chính, nếu model không tồn tại thì tự động thử các model khả dụng khác
   const modelsToTry = [model, ...CANDIDATE_MODELS.filter((m) => m !== model)];
+  // Keep all retries within the dashboard's 30-second request limit.
+  const deadline = Date.now() + 24000;
 
   for (const currentModel of modelsToTry) {
+    const remaining = deadline - Date.now();
+    if (remaining <= 0) break;
     try {
-      const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${apiKey.trim()}`,
+      const res = await fetch(
+        "https://api.groq.com/openai/v1/chat/completions",
+        {
+          signal: AbortSignal.timeout(Math.min(8000, remaining)),
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${apiKey.trim()}`,
+          },
+          body: JSON.stringify({
+            model: currentModel,
+            messages,
+            temperature,
+            max_tokens,
+          }),
         },
-        body: JSON.stringify({
-          model: currentModel,
-          messages,
-          temperature,
-          max_tokens,
-        }),
-      });
+      );
 
       if (!res.ok) {
         const errJson = await res.json().catch(() => ({}));
-        console.warn(`Groq model ${currentModel} error:`, errJson?.error?.message || errJson);
+        console.warn(
+          `Groq model ${currentModel} error:`,
+          errJson?.error?.message || errJson,
+        );
         continue; // Thử model tiếp theo
       }
 
@@ -122,10 +137,15 @@ export async function callGroqChat({
  * Fallback thông minh dựa trên quy tắc chuyên môn phòng thí nghiệm
  */
 function generateSmartFallback(messages: ChatMessage[]): string {
-  const lastUserMsg = messages[messages.length - 1]?.content.toLowerCase() || "";
+  const lastUserMsg =
+    messages[messages.length - 1]?.content.toLowerCase() || "";
 
   // 1. Toán học
-  if (lastUserMsg.includes("pythagor") || lastUserMsg.includes("pitago") || lastUserMsg.includes("tam giác vuông")) {
+  if (
+    lastUserMsg.includes("pythagor") ||
+    lastUserMsg.includes("pitago") ||
+    lastUserMsg.includes("tam giác vuông")
+  ) {
     return `### ĐỊNH LÝ PYTHAGORAS (TOÁN 8 - GDPT 2018):
 Trong một tam giác vuông, bình phương của cạnh huyền bằng tổng bình phương hai cạnh góc vuông:
 $$a^2 + b^2 = c^2$$
@@ -147,7 +167,11 @@ $$a^2 + b^2 = c^2$$
   }
 
   // 2. Vật lý
-  if (lastUserMsg.includes("newton") || lastUserMsg.includes("định luật 2") || lastUserMsg.includes("f=ma")) {
+  if (
+    lastUserMsg.includes("newton") ||
+    lastUserMsg.includes("định luật 2") ||
+    lastUserMsg.includes("f=ma")
+  ) {
     return `### ĐỊNH LUẬT II NEWTON (VẬT LÝ 10):
 - **Nội dung định luật:** Gia tốc của một vật cùng hướng với lực tác dụng. Độ lớn gia tốc tỉ lệ thuận với lực tác dụng và tỉ lệ nghịch với khối lượng của vật:
   $$\\vec{a} = \\frac{\\vec{F}}{m} \\iff \\vec{F} = m \\cdot \\vec{a}$$
@@ -155,7 +179,11 @@ $$a^2 + b^2 = c^2$$
   }
 
   // 3. Sinh học
-  if (lastUserMsg.includes("quang hợp") || lastUserMsg.includes("pha sáng") || lastUserMsg.includes("pha tối")) {
+  if (
+    lastUserMsg.includes("quang hợp") ||
+    lastUserMsg.includes("pha sáng") ||
+    lastUserMsg.includes("pha tối")
+  ) {
     return `### BẢN CHẤT QUÁ TRÌNH QUANG HỢP (SINH HỌC 10):
 Quang hợp diễn ra tại **lục lạp** ở lá cây với phương trình tổng quát:
 $$6CO_2 + 12H_2O + \\text{Ánh sáng} \\rightarrow C_6H_{12}O_6 + 6O_2 + 6H_2O$$
@@ -182,7 +210,10 @@ Tuyệt đối không rót nước vào axit sunfuric đặc ($H_2SO_4$)!
 - **Quy tắc thao tác chuẩn:** Luôn rót **từ từ axit vào nước** dọc theo đũa thủy tinh và khuấy nhẹ.`;
   }
 
-  if (lastUserMsg.includes("cu") && (lastUserMsg.includes("hno3") || lastUserMsg.includes("axit nitric"))) {
+  if (
+    lastUserMsg.includes("cu") &&
+    (lastUserMsg.includes("hno3") || lastUserMsg.includes("axit nitric"))
+  ) {
     return `### HIỆN TƯỢNG PHẢN ỨNG (HÓA HỌC 11):
 Phản ứng giữa đồng kim loại (Cu) và axit nitric đặc ($HNO_3$):
 - **Hiện tượng quan sát:** Mảnh đồng tan dần, sủi bọt khí màu **nâu đỏ** ($NO_2$), dung dịch chuyển sang **màu xanh lam** của ion $Cu^{2+}$.

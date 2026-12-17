@@ -12,8 +12,9 @@
 
 import React, { useMemo, useEffect, useRef } from "react";
 import * as THREE from "three";
-import { useFrame } from "@react-three/fiber";
+import { useFrame, useLoader } from "@react-three/fiber";
 import { useFBX, useTexture } from "@react-three/drei";
+import { FBXLoader } from "three/examples/jsm/loaders/FBXLoader.js";
 
 // ─── Sound Effects Utility ───
 let bubbleAudio: HTMLAudioElement | null = null;
@@ -701,7 +702,15 @@ export function RealisticLabChair({
     rotation?: [number, number, number];
     scale?: [number, number, number];
 }) {
-    const chairFbx = useFBX("/models/chemistry/chair.fbx");
+    const chairFbx = useLoader(FBXLoader, "/models/chemistry/chair.fbx", (loader) => {
+        // The source FBX still references its original Unity texture filename.
+        // Resolve it locally without changing the shared Three.js loading manager.
+        loader.manager = new THREE.LoadingManager().setURLModifier((url) =>
+            url.endsWith("furniture_AlbedoTransparency.png")
+                ? "/models/chemistry/chair_Albedo.png"
+                : url
+        );
+    });
     const texture = useTexture("/models/chemistry/chair_Albedo.png");
 
     useEffect(() => {
