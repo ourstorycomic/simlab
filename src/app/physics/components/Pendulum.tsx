@@ -1,7 +1,8 @@
 "use client";
-import React, { useEffect, useRef, useState } from "react";
-import { pendulumEnergy, stepPendulum } from "@/lib/physics";
-import { canvasCoordinates } from "@/lib/canvasCoordinates";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { pendulumEnergy } from "@/lib/physics";
+import { advancePendulum, PhysicsReadoutClock, type PendulumMotion } from "@/lib/pendulumPresentation";
+import PendulumViewport, { type PendulumViewportHandle } from "./PendulumViewport";
 import {physicsPlaybackDelta} from "@/lib/physics2dPlayback";
 import ExperimentWorkspace, {
   ParameterControl,
@@ -16,43 +17,33 @@ export default function Pendulum() {
     [showVectors, setShowVectors] = useState(true),
     [showEnergy, setShowEnergy] = useState(true);
   const [motion, setMotion] = useState({ angle: Math.PI / 4, velocity: 0 });
-  const motionRef = useRef(motion),
-    dragRef = useRef(false),
-    svgRef = useRef<SVGSVGElement>(null);
-  const trace = useRef<string[]>([]);
+  const initialMotion = useRef(motion), motionRef = useRef(motion);
+  const viewport = useRef<PendulumViewportHandle>(null), readoutClock = useRef(new PhysicsReadoutClock());
+  const parameters = useRef({ length, mass, gravity, friction });
+  parameters.current = { length, mass, gravity, friction };
+  const pause = useCallback(() => { setPlaying(false); setMotion(motionRef.current); }, []);
+  const release = useCallback(() => { setMotion(motionRef.current); setPlaying(true); }, []);
   useEffect(() => {
-    motionRef.current = motion;
-  }, [motion]);
-  useEffect(() => {
-    const pause = () => { if (document.hidden) setPlaying(false); };
-    document.addEventListener("visibilitychange", pause);
-    return () => document.removeEventListener("visibilitychange", pause);
-  }, []);
+    const hidden = () => { if (document.hidden) pause(); };
+    document.addEventListener("visibilitychange", hidden);
+    return () => document.removeEventListener("visibilitychange", hidden);
+  }, [pause]);
   useEffect(() => {
     if (!playing) return;
-    let frame = 0,
-      previous = 0;
+    let frame = 0, previous: number | null = null;
     const tick = (time: number) => {
-      if (previous && !dragRef.current) {
-        let next=motionRef.current,left=Math.min(1,physicsPlaybackDelta(previous,time));
-        while(left>1e-9){
-          const dt=Math.min(.05,left);
-          next=stepPendulum(next.angle,next.velocity,length,gravity,friction,dt);
-          left-=dt;
-        }
+      if (previous !== null) {
+        const next = advancePendulum(motionRef.current, parameters.current, physicsPlaybackDelta(previous, time));
         motionRef.current = next;
-        setMotion(next);
-        trace.current = [
-          ...trace.current.slice(-79),
-          `${300 + length * 58 * Math.sin(next.angle)},${70 + length * 58 * Math.cos(next.angle)}`,
-        ];
+        viewport.current?.publish(next, time);
+        if (readoutClock.current.due(time)) setMotion(next);
       }
       previous = time;
       frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [playing, length, gravity, friction]);
+  }, [playing]);
   const energy = pendulumEnergy(
     motion.angle,
     motion.velocity,
@@ -60,40 +51,26 @@ export default function Pendulum() {
     mass,
     gravity,
   );
-  const x = 300 + length * 58 * Math.sin(motion.angle),
-    y = 70 + length * 58 * Math.cos(motion.angle),
-    radius = 13 + Math.sqrt(mass) * 4;
-  const tension = Math.max(
-    0,
-    mass * (gravity * Math.cos(motion.angle) + length * motion.velocity ** 2),
-  );
-  const setAngle = (degrees: number) => {
+  const setAngle = useCallback((degrees: number) => {
     setPlaying(false);
-    trace.current = [];
-    const next = { angle: (degrees * Math.PI) / 180, velocity: 0 };
+    const next = { angle: degrees * Math.PI / 180, velocity: 0 };
     motionRef.current = next;
+    viewport.current?.clearTrace();
+    viewport.current?.publish(next);
     setMotion(next);
-  };
-  const move = (e: React.PointerEvent<SVGSVGElement>) => {
-    if (!dragRef.current) return;
-    const point = canvasCoordinates(
-      e.clientX,
-      e.clientY,
-      e.currentTarget.getBoundingClientRect(),
-      600,
-      500,
-    );
-    if (point)
-      setAngle(
-        Math.min(
-          90,
-          Math.max(
-            -90,
-            (Math.atan2(point.x - 300, point.y - 70) * 180) / Math.PI,
-          ),
-        ),
-      );
-  };
+  }, []);
+  const dragAngle = useCallback((degrees: number) => {
+    const next = { angle: degrees * Math.PI / 180, velocity: 0 };
+    motionRef.current = next;
+    viewport.current?.publish(next);
+    if (readoutClock.current.due(performance.now())) setMotion(next);
+  }, []);
+  const readingsFor = (value: PendulumMotion) => [
+    { label: "Góc lệch α", value: (value.angle * 180 / Math.PI).toFixed(1), unit: "°" },
+    { label: "Chu kỳ góc nhỏ T₀", value: (2 * Math.PI * Math.sqrt(length / gravity)).toFixed(2), unit: "s" },
+    { label: "Tốc độ quả nặng", value: Math.abs(value.velocity * length).toFixed(2), unit: "m/s" },
+    { label: "Cơ năng W", value: pendulumEnergy(value.angle, value.velocity, length, mass, gravity).total.toFixed(2), unit: "J" },
+  ];
   return (
     <ExperimentWorkspace
       code="VL · 01"
@@ -105,7 +82,14 @@ export default function Pendulum() {
         { label: "Trọng trường g", value: String(gravity), unit: "m/s²" },
         { label: "Lực cản", value: String(friction), unit: "s⁻¹" },
       ]}
-      playback={{running:playing,onToggle:()=>setPlaying(!playing),startLabel:"Chạy mô phỏng"}}
+      playback={{running:playing,onToggle:()=>playing?pause():setPlaying(true),startLabel:"Chạy mô phỏng"}}
+      getLiveSnapshot={() => [
+        { label: "Chiều dài l", value: String(length), unit: "m" },
+        { label: "Khối lượng m", value: String(mass), unit: "kg" },
+        { label: "Trọng trường g", value: String(gravity), unit: "m/s²" },
+        { label: "Lực cản", value: String(friction), unit: "s⁻¹" },
+        ...readingsFor(motionRef.current),
+      ]}
       onReset={() => {
         setLength(2);
         setMass(2);
@@ -113,24 +97,7 @@ export default function Pendulum() {
         setFriction(0);
         setAngle(45);
       }}
-      readings={[
-        {
-          label: "Góc lệch α",
-          value: ((motion.angle * 180) / Math.PI).toFixed(1),
-          unit: "°",
-        },
-        {
-          label: "Chu kỳ góc nhỏ T₀",
-          value: (2 * Math.PI * Math.sqrt(length / gravity)).toFixed(2),
-          unit: "s",
-        },
-        {
-          label: "Tốc độ quả nặng",
-          value: Math.abs(motion.velocity * length).toFixed(2),
-          unit: "m/s",
-        },
-        { label: "Cơ năng W", value: energy.total.toFixed(2), unit: "J" },
-      ]}
+      readings={readingsFor(motion)}
       controls={
         <>
           <ParameterControl
@@ -175,7 +142,7 @@ export default function Pendulum() {
             value={friction}
             onChange={setFriction}
           />
-          <ParameterControl
+          <div onFocusCapture={pause}><ParameterControl
             label="Đặt góc lệch"
             symbol="α · thay đổi sẽ tạm dừng"
             unit="°"
@@ -183,7 +150,7 @@ export default function Pendulum() {
             max={90}
             value={Number(((motion.angle * 180) / Math.PI).toFixed(1))}
             onChange={setAngle}
-          />
+          /></div>
           <label className="experiment-check">
             Hiện vectơ lực
             <input
@@ -243,125 +210,8 @@ export default function Pendulum() {
         </>
       }
     >
-      <svg
-        ref={svgRef}
-        viewBox="0 0 600 500"
-        role="img"
-        aria-label="Con lắc đơn; kéo quả nặng hoặc nhập góc trong bảng thông số"
-        onPointerMove={move}
-        onPointerUp={() => {
-          if (dragRef.current) {
-            dragRef.current = false;
-            setPlaying(true);
-          }
-        }}
-        onPointerCancel={() => {
-          dragRef.current = false;
-          setPlaying(false);
-        }}
-      >
-        <defs>
-          <marker
-            id="force-arrow"
-            markerWidth="7"
-            markerHeight="7"
-            refX="6"
-            refY="3"
-            orient="auto"
-          >
-            <path d="M0 0L6 3L0 6" fill="none" stroke="context-stroke" />
-          </marker>
-        </defs>
-        <path d="M300 70V424" stroke="#cbd5ce" strokeDasharray="4 5" />
-        <path d="M120 70A180 180 0 0 0 480 70" fill="none" stroke="#e1e7e2" />
-        {[-90, -60, -30, 0, 30, 60, 90].map((a) => (
-          <g key={a}>
-            <line
-              x1={300 + 174 * Math.sin((a * Math.PI) / 180)}
-              y1={70 + 174 * Math.cos((a * Math.PI) / 180)}
-              x2={300 + 183 * Math.sin((a * Math.PI) / 180)}
-              y2={70 + 183 * Math.cos((a * Math.PI) / 180)}
-              stroke="#c7d2c9"
-            />
-            <text
-              x={300 + 202 * Math.sin((a * Math.PI) / 180)}
-              y={74 + 202 * Math.cos((a * Math.PI) / 180)}
-              textAnchor="middle"
-              fontSize="9"
-              fill="#8b978e"
-            >
-              {a}°
-            </text>
-          </g>
-        ))}
-        <polyline
-          points={trace.current.join(" ")}
-          fill="none"
-          stroke="#7d9c87"
-          strokeWidth="1.5"
-          opacity=".4"
-        />
-        <rect
-          x="262"
-          y="51"
-          width="76"
-          height="13"
-          rx="2"
-          fill="#d9e1da"
-          stroke="#aab9ad"
-        />
-        <circle cx="300" cy="70" r="5" fill="#5a7362" />
-        <path d={`M300 70L${x} ${y}`} stroke="#526b5a" strokeWidth="2" />
-        <g
-          style={{ cursor: "grab" }}
-          onPointerDown={(e) => {
-            dragRef.current = true;
-            setPlaying(false);
-            svgRef.current?.setPointerCapture(e.pointerId);
-          }}
-        >
-          <circle cx={x} cy={y} r={radius + 20} fill="transparent" />
-          <circle
-            cx={x}
-            cy={y}
-            r={radius}
-            fill="#d9e7da"
-            stroke="#5c8265"
-            strokeWidth="2"
-          />
-          <circle
-            cx={x - radius * 0.25}
-            cy={y - radius * 0.25}
-            r={radius * 0.3}
-            fill="#f2f6ee"
-            opacity=".7"
-          />
-        </g>
-        {showVectors && (
-          <g strokeWidth="1.5" fontSize="10">
-            <path
-              d={`M${x} ${y}v${Math.min(65, mass * gravity * 2)}`}
-              stroke="#b27655"
-              markerEnd="url(#force-arrow)"
-            />
-            <text x={x + 9} y={y + 45} fill="#9c694c">
-              P = {(mass * gravity).toFixed(1)} N
-            </text>
-            <path
-              d={`M${x} ${y}l${-Math.sin(motion.angle) * Math.min(75, tension * 2)} ${-Math.cos(motion.angle) * Math.min(75, tension * 2)}`}
-              stroke="#5b8594"
-              markerEnd="url(#force-arrow)"
-            />
-            <text x={x + 10} y={y - 40} fill="#527b89">
-              T = {tension.toFixed(1)} N
-            </text>
-          </g>
-        )}
-        <text x="22" y="468" fontSize="10" fill="#77877a">
-          {playing ? "Đang dao động" : "Đang tạm dừng"} · Kéo và thả quả nặng để
-          bắt đầu
-        </text>
-      </svg>
+      <PendulumViewport ref={viewport} initialMotion={initialMotion.current} length={length} mass={mass} gravity={gravity} friction={friction}
+        playing={playing} showVectors={showVectors} onDrag={dragAngle} onDragStart={pause} onDragEnd={release}/>
     </ExperimentWorkspace>
   );
 }

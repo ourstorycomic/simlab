@@ -18,7 +18,7 @@ import {
 
 export type Reading = { label: string; value: string; unit?: string };
 
-export function ParameterControl({
+export const ParameterControl = React.memo(function ParameterControl({
   label,
   symbol,
   unit,
@@ -96,7 +96,7 @@ export function ParameterControl({
       </span>
     </label>
   );
-}
+});
 
 export default function ExperimentWorkspace({
   title,

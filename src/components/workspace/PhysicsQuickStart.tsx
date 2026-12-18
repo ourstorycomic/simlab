@@ -7,7 +7,7 @@ import {
   type Physics2DLesson,
 } from "@/lib/physics2dCatalog";
 
-export default function PhysicsQuickStart({
+function PhysicsQuickStart({
   lesson,
 }: {
   lesson: Physics2DLesson;
@@ -131,3 +131,4 @@ export default function PhysicsQuickStart({
     </div>
   );
 }
+export default React.memo(PhysicsQuickStart);

@@ -126,7 +126,8 @@ function Investigation({ lesson }: { lesson: Physics2DLesson }) {
     </div>
   );
 }
-export default function PhysicsLessonSupport() {
+function PhysicsLessonSupport() {
   const lesson = useContext(PhysicsLessonContext);
   return lesson ? <Investigation key={lesson.id} lesson={lesson} /> : null;
 }
+export default React.memo(PhysicsLessonSupport);

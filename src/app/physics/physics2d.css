@@ -167,6 +167,11 @@
   height: 100%;
   min-height: 0;
 }
+.experiment-stage > .pendulum-viewport {
+  position: absolute;
+  inset: 0;
+  max-height: none;
+}
 .physics-model-status {
   padding: 10px 17px;
   font-size: 11px;
