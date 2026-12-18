@@ -14,6 +14,8 @@ import { Canvas } from "@react-three/fiber";
 import { HandState } from "@/lib/handTracking";
 import Lab3DFullHandModel, { IndexTipInfo } from "./Lab3DFullHandModel";
 import { Vector3 } from "three";
+import { deviceSensors } from "@/lib/deviceSensors";
+import { phoneMotionFresh } from "@/lib/phoneControl";
 
 interface Global3DHandOverlayProps {
   handStateRef: MutableRefObject<HandState>;
@@ -32,7 +34,9 @@ function ChemistryHandPointer({
     let frame = 0;
     const update = () => {
       const hs = handStateRef.current;
-      const hand = [hs.rightHand, hs.leftHand].find(
+      const phone = deviceSensors.getData();
+      const positioning = phone.trackingMode === "hand" && phoneMotionFresh(phone.lastUpdated, Date.now());
+      const hand = positioning ? undefined : [hs.rightHand, hs.leftHand].find(
         (h) => h?.detected && h.isIndexExtended && !h.isMiddleExtended,
       );
       const tip = hand?.landmarks[8];

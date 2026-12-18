@@ -34,6 +34,8 @@ import {
 import { PHYSICS_LESSONS, type PhysicsId } from "@/lib/physicsStudio";
 import { createHandState, type HandState } from "@/lib/handTracking";
 import { HandDwell } from "@/lib/handDwell";
+import { deviceSensors } from "@/lib/deviceSensors";
+import { phoneMotionFresh } from "@/lib/phoneControl";
 import { labChemicals } from "@/lib/chemicals";
 import type { IndexTipInfo } from "@/components/lab3d/Lab3DFullHandModel";
 import "@/app/home-fonts.css";
@@ -381,7 +383,8 @@ function Studio() {
   }, []);
   const indexTip = useCallback(
     (tip: IndexTipInfo | null) => {
-      if (!tip) {
+      const phone = deviceSensors.getData();
+      if (!tip || (phone.trackingMode === "hand" && phoneMotionFresh(phone.lastUpdated, Date.now()))) {
         dwell.current.reset();
         setPointingFeedback(previous=>previous ? null : previous);
         return;
@@ -727,7 +730,7 @@ function Studio() {
             <X size={17} />
           </button>
         </header>
-        <p>Camera không cần bật khi dùng điện thoại.</p>
+        <p>Webcam theo dõi tay cầm điện thoại; cảm biến điện thoại điều khiển góc nghiêng.</p>
         <DeviceControls subject={subject} className="studio-device-inline" />
       </div>
       {handActive && (

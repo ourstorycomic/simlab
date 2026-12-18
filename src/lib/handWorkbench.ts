@@ -4,6 +4,17 @@ import type { HandLandmark } from "./handTracking";
 export const WORKBENCH_SURFACE_Y = -0.052;
 export const HAND_GEOMETRY_RADIUS = 0.045;
 
+/** Keep the rendered palm on the paired phone's vessel grip, using the actual finger pose. */
+export function vesselGripHandPose(landmarks: HandLandmark[], anchor: [number, number, number]) {
+  if (landmarks.length !== 21 || landmarks.some(p => !Number.isFinite(p.x) || !Number.isFinite(p.y) || !Number.isFinite(p.z))) return null;
+  const center = [0,5,9,13,17].reduce((sum,i) => sum.add(new Vector3(landmarks[i].x,landmarks[i].y,landmarks[i].z)),new Vector3()).multiplyScalar(.2);
+  const span = Math.max(.04,Math.hypot(landmarks[9].x-landmarks[0].x,landmarks[9].y-landmarks[0].y));
+  const scale = Math.min(1.5,.095/span);
+  const points = landmarks.map(p => new Vector3(anchor[0]-(p.x-center.x)*scale,anchor[1]-(p.y-center.y)*scale,anchor[2]+(p.z-center.z)*scale));
+  keepHandAboveTable(points);
+  return points;
+}
+
 /** Translate the complete hand instead of independently flattening its fingers. */
 export function keepHandAboveTable(points: Vector3[], tableY = WORKBENCH_SURFACE_Y) {
   if (!points.length) return 0;

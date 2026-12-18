@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, type MutableRefObject } from "react";
 import { useFrame, useLoader } from "@react-three/fiber";
 import * as THREE from "three";
 import type { HandState, SingleHandData } from "@/lib/handTracking";
-import { keepHandAboveTable, workbenchHandPose, WORKBENCH_SURFACE_Y } from "@/lib/handWorkbench";
+import { keepHandAboveTable, workbenchHandPose, vesselGripHandPose, WORKBENCH_SURFACE_Y } from "@/lib/handWorkbench";
 import { HAND_FINGERS, HAND_SURFACE_URL, HandSurfaceDeformer } from "@/lib/handSurface";
 
 export interface IndexTipInfo {
@@ -23,6 +23,7 @@ export interface Lab3DFullHandModelProps {
   onIndexTipUpdate?: (info: IndexTipInfo | null) => void;
   workbench?: boolean;
   fallbackPose?: () => THREE.Vector3[] | null;
+  gripAnchor?: () => { side: string; position: [number,number,number] } | null;
 }
 
 function nailGeometry() {
@@ -35,12 +36,13 @@ function nailGeometry() {
   return new THREE.ExtrudeGeometry(shape, { depth: .00035, bevelEnabled: true, bevelSegments: 2, steps: 1, bevelSize: .00045, bevelThickness: .00035, curveSegments: 8 });
 }
 
-function SingleHandMesh({ handStateRef, isLeft, onIndexTipUpdate, workbench, fallbackPose }: {
+function SingleHandMesh({ handStateRef, isLeft, onIndexTipUpdate, workbench, fallbackPose, gripAnchor }: {
   handStateRef: MutableRefObject<HandState>;
   isLeft: boolean;
   onIndexTipUpdate?: (info: IndexTipInfo | null) => void;
   workbench: boolean;
   fallbackPose?: () => THREE.Vector3[] | null;
+  gripAnchor?: Lab3DFullHandModelProps["gripAnchor"];
 }) {
   const source = useLoader(THREE.BufferGeometryLoader, HAND_SURFACE_URL);
   const geometry = useMemo(() => {
@@ -79,9 +81,11 @@ function SingleHandMesh({ handStateRef, isLeft, onIndexTipUpdate, workbench, fal
       targets = fallback;
       if (ownsCursor) onIndexTipUpdate?.(null);
     } else if (workbench) {
-      const pose = workbenchHandPose(data.landmarks, state.camera, rect, { width: window.innerWidth, height: window.innerHeight });
-      if (!pose) { groupRef.current.visible = false; initialised.current = false; return; }
-      targets = pose.points;
+      const grip = gripAnchor?.();
+      const gripPoints = grip?.side === data.handedness ? vesselGripHandPose(data.landmarks,grip.position) : null;
+      const pose = gripPoints ? null : workbenchHandPose(data.landmarks, state.camera, rect, { width: window.innerWidth, height: window.innerHeight });
+      if (!gripPoints && !pose) { groupRef.current.visible = false; initialised.current = false; return; }
+      targets = gripPoints || pose!.points;
     } else {
       const wrist = data.landmarks[0];
       const span = Math.max(.04, Math.hypot(data.landmarks[9].x - wrist.x, data.landmarks[9].y - wrist.y));
@@ -143,9 +147,9 @@ function SingleHandMesh({ handStateRef, isLeft, onIndexTipUpdate, workbench, fal
   </group>;
 }
 
-export default function Lab3DFullHandModel({ handStateRef, positionOffset = [0, 0, 0], scaleFactor = 1, onIndexTipUpdate, workbench = false, fallbackPose }: Lab3DFullHandModelProps) {
+export default function Lab3DFullHandModel({ handStateRef, positionOffset = [0, 0, 0], scaleFactor = 1, onIndexTipUpdate, workbench = false, fallbackPose, gripAnchor }: Lab3DFullHandModelProps) {
   return <group position={positionOffset} scale={scaleFactor}>
-    <SingleHandMesh handStateRef={handStateRef} isLeft={false} workbench={workbench} onIndexTipUpdate={onIndexTipUpdate} fallbackPose={fallbackPose} />
-    <SingleHandMesh handStateRef={handStateRef} isLeft workbench={workbench} onIndexTipUpdate={onIndexTipUpdate} />
+    <SingleHandMesh handStateRef={handStateRef} isLeft={false} workbench={workbench} onIndexTipUpdate={onIndexTipUpdate} fallbackPose={fallbackPose} gripAnchor={gripAnchor} />
+    <SingleHandMesh handStateRef={handStateRef} isLeft workbench={workbench} onIndexTipUpdate={onIndexTipUpdate} gripAnchor={gripAnchor} />
   </group>;
 }

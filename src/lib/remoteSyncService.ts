@@ -24,6 +24,7 @@ export interface RemoteActionPayload {
     | "refill"
     | "select_chemical"
     | "take_control"
+    | "start_hand_tracking"
     | "state";
   timestamp: number;
   origin?: "phone" | "laptop";

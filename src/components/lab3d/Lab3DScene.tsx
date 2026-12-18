@@ -16,7 +16,7 @@ import { apparatusDragMode, constrainDesktopPose, desktopLabCommand, stepDesktop
 import DesktopVesselControls, { type VesselDragMode } from "./DesktopVesselControls";
 import DesktopCameraControls from "./DesktopCameraControls";
 import { OrbitControls } from "@react-three/drei";
-import { phoneMarkerTracker } from "@/lib/phoneTracking";
+import { phoneMarkerTracker, phoneHandTracker } from "@/lib/phoneTracking";
 import * as THREE from "three";
 
 import { HandState, createHandState, SingleHandData } from "@/lib/handTracking";
@@ -831,8 +831,12 @@ function SceneContent({
 
     // 1. KIỂM TRA ĐIỆN THOẠI DI ĐỘNG CẢM BIẾN CON QUAY HỒI CHUYỂN
     const sensorData = deviceSensors.getData();
+    const handPositionMode = sensorData.trackingMode === "hand";
+    if (handPositionMode && !sensorData.pourArmed) phoneHandTracker.reset();
     const opticalPose =
-      sensorData.trackingMode === "camera"
+      handPositionMode && sensorData.pourArmed
+        ? phoneHandTracker.pose(currentList.find(it => it.id === "bottle-reagent")?.position || [0, 0, .36], sensorData.trackingEpoch || "default")
+        : sensorData.trackingMode === "camera"
         ? phoneMarkerTracker.pose(
             currentList.find((it) => it.id === "bottle-reagent")
               ?.defaultPosition || [0, 0, 0.36],
@@ -945,6 +949,9 @@ function SceneContent({
       desktopMode ? "Bàn thực hành đang dùng chuột & bàn phím · bấm Điều khiển bằng điện thoại trên điện thoại để nhận quyền"
       : !phoneMotionFresh(sensorData.lastUpdated, Date.now()) ? "Chưa có tín hiệu chuyển động mới · kiểm tra điện thoại đang mở bộ điều khiển"
       : !sensorData.calibrated ? "Đã ghép nối · chọn cách điều khiển và bật cảm biến trên điện thoại"
+      : handPositionMode ? !phoneHandTracker.fresh() ? "Đưa tay cầm điện thoại vào khung webcam · để lộ cổ tay và khớp ngón"
+        : !sensorData.pourArmed ? "Giữ hình bình trên điện thoại để nhấc · di chuyển tay rồi nghiêng về phía cốc"
+        : !opticalPose ? "Mất dấu tay · thả hình bình rồi giữ lại để tiếp tục" : "Bình đang đi theo tay cầm điện thoại"
       : sensorData.trackingMode === "camera" && !opticalPose
         ? "Chưa thấy dấu trên điện thoại · bật webcam và hướng màn hình về camera"
         : "Chạm và kéo để đưa lọ lên phía trên cốc";
@@ -952,7 +959,7 @@ function SceneContent({
     if (bottle && beaker) {
       if (
         isPhoneActive &&
-        (sensorData.trackingMode !== "camera" || opticalPose)
+        ((sensorData.trackingMode !== "camera" && !handPositionMode) || opticalPose)
       ) {
         bottle.heldBy = "phone";
         const pose = opticalPose
@@ -1009,7 +1016,7 @@ function SceneContent({
         );
         bottle.tiltAngle = 0;
         bottle.pitchAngle = 0;
-        controlHint = "Mất tín hiệu · đã đặt lọ xuống và dừng rót";
+        if (!handPositionMode) controlHint = "Mất tín hiệu · đã đặt lọ xuống và dừng rót";
         stateChanged = true;
       }
       if(desktopMode&&desktopDragging&&bottle.heldBy==="user") {
@@ -1031,7 +1038,7 @@ function SceneContent({
           chemicalName: bottle.chemical?.name || "Lọ rỗng",
           liquidColor: bottle.liquidColor,
           controlHint,
-          cameraTracked: Boolean(opticalPose),
+          cameraTracked: handPositionMode ? (sensorData.pourArmed ? Boolean(opticalPose) : phoneHandTracker.fresh()) : Boolean(opticalPose),
           inputMode: desktopMode ? "desktop" : "phone",
           pourStage,
         });
@@ -1040,10 +1047,10 @@ function SceneContent({
 
     // 2. CAMERA HAND AI:
     // Chuyên trách cử chỉ điều khiển phòng Lab:
-    // - Dơ 3 ngón tay: Bật mic nói chuyện với Cô giáo Mai AI
+    // Phone hand-position tracking does not invoke hand-sign commands.
     // - Dơ ngón út: Đóng / mở Tủ hóa chất
     // - Chỉ ngón trỏ: Chiếu tia laser trỏ chọn hóa chất
-    const pinkyOnly = handsToCheck.some(
+    const pinkyOnly = !(isPhoneActive && handPositionMode) && handsToCheck.some(
       ({ data }) =>
         data.isPinkyExtended &&
         !data.isMiddleExtended &&
@@ -1228,7 +1235,12 @@ function TrackedWorkbenchHands({
   const fallbackPose = useCallback(() =>
     items.current.some(item => item.heldBy === "phone" || item.heldBy === "user") ? null : pointerPose.current || idlePose,
   [items, idlePose]);
-  return <Lab3DFullHandModel handStateRef={hand} workbench fallbackPose={fallbackPose} />;
+  const gripAnchor = useCallback(() => {
+    const bottle = items.current.find(item => item.heldBy === "phone");
+    if (!bottle || deviceSensors.getData().trackingMode !== "hand") return null;
+    return { side: phoneHandTracker.currentHand(), position: [bottle.position[0] - .045, bottle.position[1] + .13, bottle.position[2] + .055] as [number,number,number] };
+  },[items]);
+  return <Lab3DFullHandModel handStateRef={hand} workbench fallbackPose={fallbackPose} gripAnchor={gripAnchor} />;
 }
 
 // ─── Bảng cử chỉ tay (hiển thị trong hướng dẫn) ───

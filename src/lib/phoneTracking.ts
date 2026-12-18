@@ -96,6 +96,65 @@ export class PhoneMarkerTracker {
 }
 export const phoneMarkerTracker = new PhoneMarkerTracker();
 
+type CameraHand = { landmarks: { x: number; y: number; z: number }[]; handedness: string; detected: boolean };
+interface PalmSample { x: number; y: number; at: number; side: string; size: number }
+
+/** Camera-relative palm translation. Phone orientation, not finger gestures, controls tilt.
+ * Lock a hand until reset: another hand must never take over a held chemical bottle.
+ * Each press establishes a new anchor, so releasing/regripping works like a clutch.
+ */
+export class PhoneHandTracker {
+  private sample: PalmSample | null = null;
+  private baseline: PalmSample | null = null;
+  private anchor: Position3 = [0, 0, 0];
+  private side = "";
+  private epoch = "";
+  private interrupted = false;
+  observe(hands: CameraHand[], at: number) {
+    const candidates = hands.flatMap(hand => {
+      const p = hand.landmarks;
+      if (!hand.detected || p.length !== 21 || p.some(v => !Number.isFinite(v.x) || !Number.isFinite(v.y))) return [];
+      // Wrist and knuckles remain more stable than fingertips around a phone.
+      const center = [0, 5, 9, 13, 17].reduce((s, i) => ({ x: s.x + p[i].x / 5, y: s.y + p[i].y / 5 }), { x: 0, y: 0 });
+      const size = Math.hypot(p[0].x - p[9].x, p[0].y - p[9].y);
+      return size < .025 || size > .7 ? [] : [{ x: 1 - center.x, y: center.y, at, side: hand.handedness, size }];
+    });
+    const next = this.side ? candidates.find(p => p.side === this.side) : candidates.sort((a,b) => b.size - a.size)[0];
+    if (!next) return;
+    const previous = this.sample;
+    if (previous && this.fresh(at)) {
+      const dt = (at - previous.at) / 1000;
+      if (dt <= 0 || Math.hypot(next.x - previous.x, next.y - previous.y) > .10 + dt * 2) return;
+      const blend = 1 - Math.exp(-dt / .045);
+      next.x = previous.x + (next.x - previous.x) * blend;
+      next.y = previous.y + (next.y - previous.y) * blend;
+    }
+    this.side = next.side;
+    this.sample = next;
+  }
+  fresh(now = performance.now()) {
+    return !!this.sample && now >= this.sample.at && now - this.sample.at < 450;
+  }
+  currentHand() { return this.side; }
+  reset() { this.baseline = null; this.side = ""; this.interrupted = false; }
+  clear() { this.reset(); this.sample = null; this.epoch = ""; }
+  pose(rest: Position3, epoch: string, now = performance.now()) {
+    if (!this.fresh(now)) { if (this.baseline) this.interrupted = true; return null; }
+    if (this.interrupted) return null;
+    if (this.epoch !== epoch) { this.epoch = epoch; this.baseline = null; }
+    if (!this.baseline) { this.baseline = { ...this.sample! }; this.anchor = [...rest]; }
+    return {
+      position: [
+        clamp(this.anchor[0] + (this.sample!.x - this.baseline.x) * 2, -.78, .78),
+        clamp(this.anchor[1] + .035 + (this.baseline.y - this.sample!.y) * 1.65, -.03, .78),
+        this.anchor[2], // monocular hand size does not reliably measure depth
+      ] as Position3,
+      tilt: 0, pitch: 0,
+    };
+  }
+}
+export const phoneHandTracker = new PhoneHandTracker();
+
 /** Short relative IMU estimate with stationary velocity reset. It is not absolute position tracking. */
 export class ShortMotionEstimate {
   private velocity = new Vector3();

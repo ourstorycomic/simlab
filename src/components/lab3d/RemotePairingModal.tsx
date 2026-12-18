@@ -212,6 +212,10 @@ export default function RemotePairingModal({
     if (actionIds.current.size > 100)
       actionIds.current.delete(actionIds.current.values().next().value!);
     if (action.type === "shake") deviceSensors.simulateShake();
+    else if (action.type === "start_hand_tracking") {
+      window.dispatchEvent(new CustomEvent("lab-input-mode", { detail: { mode: "phone" } }));
+      window.dispatchEvent(new CustomEvent("open-phone-tracking-camera"));
+    }
     else if (action.type === "take_control")
       window.dispatchEvent(new CustomEvent("lab-input-mode", { detail: { mode: "phone" } }));
     else if (action.type === "clean")
@@ -482,7 +486,7 @@ export default function RemotePairingModal({
               </strong>
               <small>
                 {lanUrl.startsWith("https:")
-                  ? "Liên kết HTTPS thử nghiệm riêng, có thời hạn 30 phút."
+                  ? "Dùng Chrome trên Android hoặc Safari trên iPhone."
                   : "Giữ phòng lab này mở trên máy tính."}
               </small>
             </span>
@@ -501,13 +505,13 @@ export default function RemotePairingModal({
             <span>
               <strong>
                 {lanUrl.startsWith("https:")
-                  ? "Bật cảm biến và đặt hướng cầm"
-                  : "Chọn “Theo dõi điện thoại bằng webcam”"}
+                  ? "Chọn Bắt đầu điều khiển"
+                  : "Dùng chạm hoặc mở bản HTTPS để dùng cảm biến"}
               </strong>
               <small>
                 {lanUrl.startsWith("https:")
-                  ? "Cho phép truy cập chuyển động khi trình duyệt hỏi."
-                  : "Bật webcam máy tính rồi hướng màn hình điện thoại về camera. Chế độ này dùng được trong Wi‑Fi qua HTTP."}
+                  ? "Cho phép chuyển động. Giữ hình bình và đưa tay cầm điện thoại vào webcam máy tính."
+                  : "Chế độ dấu nhận diện trong Cài đặt nâng cao vẫn dùng được qua HTTP."}
               </small>
             </span>
           </li>
@@ -523,8 +527,8 @@ export default function RemotePairingModal({
           </p>
         </details>
         <p className="pairing-control-note">
-          Webcam theo dõi dấu trên màn hình điện thoại để nâng và di chuyển
-          bình. Giữ nút cho phép rồi nghiêng về phía cốc; thả nút để dừng.
+          Giữ hình bình trên điện thoại để cầm. Nâng và dịch tay trước webcam,
+          rồi nghiêng điện thoại về phía cốc để rót. Thả hình bình để đặt xuống.
         </p>
         </>}
         {/* Nút đóng / hoàn tất */}

@@ -3,7 +3,7 @@ import { Euler, MathUtils, Quaternion, Vector3 } from "three";
 export type Position3 = [number, number, number];
 export const PHONE_SIGNAL_TIMEOUT = 650;
 export interface PhoneMotion {
-  trackingMode?: "touch" | "camera" | "inertial";
+  trackingMode?: "touch" | "camera" | "inertial" | "hand";
   trackingEpoch?: string;
   orientationTracked?: boolean;
   positionX?: number;

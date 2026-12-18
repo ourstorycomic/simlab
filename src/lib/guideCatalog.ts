@@ -277,21 +277,21 @@ export const guides = {
   ]),
   remoteControl: define("remote-control", [
     [
-      ".remote-pose",
+      ".phone-bottom-actions",
       "Hiệu chỉnh hướng cầm",
-      "Giữ điện thoại ở tư thế trung tính rồi hiệu chỉnh. Thử nghiêng trái và phải để kiểm tra lọ đi đúng hướng trước khi rót.",
+      "Giữ điện thoại ở tư thế thoải mái rồi bấm Cân bằng. Bình nghiêng theo góc điện thoại; cảm biến cần HTTPS.",
       "phone",
     ],
     [
-      ".remote-position",
+      ".bottle-grip",
       "Nâng và di chuyển lọ",
-      "Dùng bảng chạm để nâng hạ, di chuyển. Muốn theo dõi vị trí thật, bật theo dõi dấu nhận diện và hướng màn hình điện thoại về webcam máy tính.",
+      "Giữ hình bình trên điện thoại. Đưa tay cầm điện thoại vào webcam máy tính, nâng và dịch tay để di chuyển bình. Để lộ cổ tay và các khớp ngón; không cần hướng màn hình về camera. Nếu chọn Chỉ dùng chạm, giữ và kéo hình bình.",
       "observe",
     ],
     [
-      ".remote-pour",
+      ".bottle-status",
       "Cho phép rót có chủ đích",
-      "Giữ nút cho phép rồi nghiêng theo hướng rót. Thả nút để dừng; nghiêng hoặc lắc điện thoại riêng sẽ không tự làm đổ lọ.",
+      "Khi đang giữ hình bình, đưa miệng lọ lên trên cốc rồi nghiêng điện thoại về phía cốc. Dòng trạng thái cho biết cần nâng, dịch hay nghiêng thêm. Thả bình hoặc mất dấu tay sẽ dừng rót.",
       "record",
     ],
   ]),

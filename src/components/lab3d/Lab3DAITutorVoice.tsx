@@ -43,6 +43,8 @@ function GripIcon({ className }: { className?: string }) {
 import { Chemical } from "@/lib/chemicals";
 import { ReactionResult } from "@/lib/reactions";
 import { HandState } from "@/lib/handTracking";
+import { deviceSensors } from "@/lib/deviceSensors";
+import { phoneMotionFresh } from "@/lib/phoneControl";
 
 function MicIcon({ className }: { className?: string }) {
   return (
@@ -112,6 +114,7 @@ export default function Lab3DAITutorVoice({
   const [transcript, setTranscript] = useState("");
   const [isThinking, setIsThinking] = useState(false);
   const [voiceEnabled, setVoiceEnabled] = useState(true);
+  const [gestureVoice, setGestureVoice] = useState(false);
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
   const [teacherResponse, setTeacherResponse] = useState<string>(
     "Em muốn giải thích hiện tượng hay kiểm tra một dự đoán? Hãy mô tả điều em vừa quan sát, cô sẽ cùng em tìm hiểu.",
@@ -578,10 +581,22 @@ export default function Lab3DAITutorVoice({
 
   // ─── 6. Cử chỉ Giơ 3 Ngón Tay Push-To-Talk (🤟 / 3 Fingers: Trỏ + Giữa + Áp út hoặc Cái + Trỏ + Giữa) ───
   useEffect(() => {
+    // Microphone permission is never requested merely by turning on the webcam.
+    if (!gestureVoice) return;
     let animId: number;
 
     const checkHandGesture = () => {
       const now = performance.now();
+      const phone = deviceSensors.getData();
+      if (phone.source === "remote" && phoneMotionFresh(phone.lastUpdated, Date.now())) {
+        gestureHoldTimerRef.current = now;
+        if (isGestureListeningRef.current) {
+          isGestureListeningRef.current = false;
+          stopVoiceRecognitionAndSend();
+        }
+        animId = requestAnimationFrame(checkHandGesture);
+        return;
+      }
       if (now - lastGestureCheckRef.current > 80) {
         lastGestureCheckRef.current = now;
 
@@ -636,8 +651,8 @@ export default function Lab3DAITutorVoice({
 
           if (isThreeFingersGesture) {
             if (!isGestureListeningRef.current) {
-              // Giữ cử chỉ 3 ngón tay khoảng 120ms để bắt đầu thu âm
-              if (now - gestureHoldTimerRef.current > 120) {
+              // Require a deliberate, sustained sign after explicit opt-in.
+              if (now - gestureHoldTimerRef.current > 700) {
                 isGestureListeningRef.current = true;
                 setIsOpen(true);
                 startVoiceRecognition();
@@ -658,8 +673,14 @@ export default function Lab3DAITutorVoice({
     };
 
     animId = requestAnimationFrame(checkHandGesture);
-    return () => cancelAnimationFrame(animId);
-  }, [handStateRef, startVoiceRecognition, stopVoiceRecognitionAndSend]);
+    return () => {
+      cancelAnimationFrame(animId);
+      if (isGestureListeningRef.current) {
+        isGestureListeningRef.current = false;
+        stopVoiceRecognitionAndSend();
+      }
+    };
+  }, [gestureVoice, handStateRef, startVoiceRecognition, stopVoiceRecognitionAndSend]);
 
   return (
     <div
@@ -784,7 +805,7 @@ export default function Lab3DAITutorVoice({
             </form>
           </div>
           <footer className="lab-tutor-footer">
-            <span>Có thể dùng 3 ngón tay để hỏi khi bật camera.</span>
+            <label><input type="checkbox" checked={gestureVoice} onChange={event => setGestureVoice(event.target.checked)} /> Bật hỏi bằng ký hiệu 3 ngón</label>
             {onToggle3DTeacher && onTeacherMessageChange && (
               <button onClick={onToggle3DTeacher}>
                 {show3DTeacher ? "Ẩn nhân vật" : "Hiện nhân vật"}

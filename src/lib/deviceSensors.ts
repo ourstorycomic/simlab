@@ -296,7 +296,7 @@ export class DeviceSensorManager {
     )
       return false;
     this.data.source = "remote";
-    this.data.trackingMode = ["camera", "inertial", "touch"].includes(
+    this.data.trackingMode = ["camera", "inertial", "touch", "hand"].includes(
       remote.trackingMode || "",
     )
       ? remote.trackingMode

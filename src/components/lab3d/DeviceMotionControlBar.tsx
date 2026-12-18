@@ -41,7 +41,7 @@ export default function DeviceMotionControlBar({
           window.dispatchEvent(new CustomEvent("open-phone-tracking-camera"))
         }
       >
-        Bật webcam theo dõi điện thoại
+        Bật webcam theo dõi tay cầm điện thoại
       </button>
       {device && (
         <p className="device-connected">
@@ -51,16 +51,16 @@ export default function DeviceMotionControlBar({
       <ol className="device-steps">
         <li>Quét QR hoặc nhập mã 6 số trên điện thoại.</li>
         <li>
-          Trên điện thoại, chọn cảm biến góc + bảng vị trí (HTTPS), hoặc bảng chạm nếu đang dùng HTTP.
+          Trên điện thoại, chọn Bắt đầu điều khiển và cho phép cảm biến.
         </li>
         <li>
           {subject === "chemistry"
-            ? "Bấm Đưa lọ tới vị trí rót, nghiêng điện thoại về cốc rồi giữ Cho phép rót. Muốn nâng bình theo vị trí điện thoại, chọn chế độ webcam và hướng màn hình có dấu về camera."
+            ? "Giữ hình bình trên điện thoại. Đưa tay cầm điện thoại vào webcam, nâng và dịch tay để di chuyển bình; nghiêng điện thoại về phía cốc để rót. Thả hình bình để đặt xuống."
             : "Chuyển động nghiêng được gửi đến bàn đang mở. Bật quyền điều khiển trong bảng thiết lập của bài nếu có."}
         </li>
       </ol>
       <p className="device-note">
-        Đã ghép nối chưa có nghĩa cảm biến đã bật. Kiểm tra góc hiển thị trên điện thoại trước khi rót. Tắt camera nhận diện tay vẫn dùng được chuột, bàn phím và cảm biến góc điện thoại.
+        Webcam theo dõi vị trí tay, điện thoại gửi góc nghiêng. Để lộ cổ tay và khớp ngón, không cần hướng màn hình về webcam. Có thể chọn điều khiển chạm khi không dùng webcam.
       </p>
       <RemotePairingModal
         isOpen={pairing}

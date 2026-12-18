@@ -29,7 +29,9 @@ import {
   PHONE_MARKER_ID,
   markerSample,
   phoneMarkerTracker,
+  phoneHandTracker,
 } from "@/lib/phoneTracking";
+import { deviceSensors } from "@/lib/deviceSensors";
 
 interface Lab3DHandTrackerProps {
   handStateRef: MutableRefObject<HandState>;
@@ -117,6 +119,7 @@ export default function Lab3DHandTracker({
     generationRef.current++;
     startingRef.current = false;
     phoneMarkerTracker.clear();
+    phoneHandTracker.clear();
     cancelAnimationFrame(frameRef.current);
     streamRef.current?.getTracks().forEach((track) => {
       track.onended = null;
@@ -255,17 +258,22 @@ export default function Lab3DHandTracker({
           "/hand-tracking/wasm",
         );
         if (!valid()) return;
-        const model = await HandLandmarker.createFromOptions(files, {
+        const options = {
           baseOptions: {
             modelAssetPath: "/hand-tracking/hand_landmarker.task",
-            delegate: "CPU",
           },
-          runningMode: "VIDEO",
+          runningMode: "VIDEO" as const,
           numHands: 2,
-          minHandDetectionConfidence: 0.65,
-          minHandPresenceConfidence: 0.65,
-          minTrackingConfidence: 0.65,
-        });
+          minHandDetectionConfidence: 0.55,
+          minHandPresenceConfidence: 0.55,
+          minTrackingConfidence: 0.55,
+        };
+        let model: HandLandmarker;
+        try {
+          model = await HandLandmarker.createFromOptions(files, { ...options, baseOptions: { ...options.baseOptions, delegate: "GPU" } });
+        } catch {
+          model = await HandLandmarker.createFromOptions(files, { ...options, baseOptions: { ...options.baseOptions, delegate: "CPU" } });
+        }
         if (!valid()) {
           model.close();
           return;
@@ -294,6 +302,7 @@ export default function Lab3DHandTracker({
         const now = performance.now();
         if (document.hidden) {
           Object.assign(handStateRef.current, createHandState());
+          phoneHandTracker.clear();
           frameRef.current = requestAnimationFrame(detect);
           return;
         }
@@ -305,7 +314,7 @@ export default function Lab3DHandTracker({
             const markerContext = surface?.getContext("2d", {
               willReadFrequently: true,
             });
-            if (surface && markerContext && markerDetector.current) {
+            if (deviceSensors.getData().trackingMode === "camera" && surface && markerContext && markerDetector.current) {
               const height = Math.round(
                 (320 * video.videoHeight) / video.videoWidth,
               );
@@ -331,12 +340,16 @@ export default function Lab3DHandTracker({
             const result = modelRef.current?.detectForVideo(video, now) || null;
             failures = 0;
             updateMultiHandState(handStateRef.current, result, now);
+            const tracked = handStateRef.current;
+            phoneHandTracker.observe([tracked.rightHand, tracked.leftHand], now);
             if (result) draw(result);
             frameCount++;
             if (now - lastLabelTime > 250) {
               const hs = handStateRef.current;
               setLabel(
-                hs.activeHandsCount
+                deviceSensors.getData().trackingMode === "hand"
+                  ? phoneHandTracker.fresh(now) ? "Đã thấy tay cầm điện thoại · giữ hình bình để nhấc" : "Đưa tay cầm điện thoại vào khung · để lộ cổ tay và khớp ngón"
+                  : hs.activeHandsCount
                   ? `${hs.activeHandsCount} tay · ${hs.isPinkyExtended && !hs.isIndexExtended && !hs.isMiddleExtended && !hs.isRingExtended ? "Ngón út · mở tủ" : hs.isIndexExtended && !hs.isMiddleExtended ? "Ngón trỏ · chọn mục" : hs.isIndexExtended && hs.isMiddleExtended && !hs.isRingExtended && !hs.isPinkyExtended ? "Hai ngón · lệnh / cuộn" : "Sẵn sàng nhận ký hiệu"}`
                   : phoneMarkerTracker.fresh(now)
                     ? "Đã thấy điện thoại · đang theo dõi vị trí"

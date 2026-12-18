@@ -14,7 +14,7 @@ export default function DesktopVesselControls({selectedId,onSelect,onCommand,dis
         <button aria-pressed={!phoneMode} disabled={disabled} onClick={onDesktop}>Chuột & bàn phím</button>
         <button aria-pressed={phoneMode} disabled={disabled} onClick={onPhone}>Điện thoại</button>
       </div>
-      <span className="desktop-direct-hint">Giữ thân bình và kéo để nhấc, di chuyển · Cuộn khi giữ để nghiêng · Buông để đặt xuống</span>
+      <span className="desktop-direct-hint">{phoneMode ? "Giữ hình bình trên điện thoại · di chuyển tay trước webcam để nâng và dịch bình · nghiêng điện thoại để rót" : "Giữ thân bình và kéo để nhấc, di chuyển · Cuộn khi giữ để nghiêng · Buông để đặt xuống"}</span>
       <output aria-label="Vị trí dụng cụ">Cao {(Math.max(0,position[1]-WORKBENCH_SURFACE_Y)*100).toFixed(0)} cm · Nghiêng {(tilt*180/Math.PI).toFixed(0)}°</output>
       <details className="desktop-auxiliary-controls" onKeyDown={event=>{if(event.key==="Escape"){event.preventDefault();event.currentTarget.open=false;}}}>
         <summary>Điều khiển phụ & phím</summary>
