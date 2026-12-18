@@ -20,6 +20,7 @@ export default function Circuit() {
       code="VL · 02"
       title="Mạch điện một chiều"
       instruction="Chọn công tắc K trên sơ đồ để đóng mạch. Thay đổi U và R, rồi ghi lại các lần đo để so sánh."
+      playback={{running:isClosed,onToggle:toggle,startLabel:"Đóng mạch",pauseLabel:"Ngắt mạch"}}
       parameters={[
         { label: "Nguồn điện U", value: String(voltage), unit: "V" },
         { label: "Điện trở R", value: String(resistor), unit: "Ω" },

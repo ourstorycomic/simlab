@@ -161,7 +161,7 @@ export default function HandGestureGuide({
             sign: "point",
             title: "Ngón trỏ · trỏ và chọn",
             detail:
-              "Chỉ giơ ngón trỏ. Đưa con trỏ lên mục cần chọn và giữ yên 1 giây; vòng tiến trình cho biết lúc xác nhận.",
+              "Chỉ giơ ngón trỏ. Giữ trên mục 1,2 giây; thanh xác nhận hiện tên mục và thời gian còn lại. Rời mục để hủy.",
           },
           {
             sign: "victory",

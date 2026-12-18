@@ -1,6 +1,6 @@
 "use client";
-import React, { useEffect, useRef, useState } from "react";
-import { Play, Pause, LineChart } from "lucide-react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { LineChart } from "lucide-react";
 import ExperimentWorkspace, {
   ParameterControl,
 } from "@/components/workspace/ExperimentWorkspace";
@@ -16,8 +16,8 @@ import {
   stepPhysics2D,
 } from "@/lib/physics2d";
 import { initialSimulation, formatReading } from "@/lib/physicsStudio";
-import Physics2DDiagram from "./Physics2DDiagram";
-import Physics2DPlot from "./Physics2DPlot";
+import Physics2DViewport, {type Physics2DViewportHandle} from "./Physics2DViewport";
+import { PHYSICS_SWEEP_SECONDS,physicsPlaybackDelta,physicsSweepVariable,physicsSweepValue } from "@/lib/physics2dPlayback";
 
 export default function Physics2DWorkbench({
   lesson,
@@ -29,58 +29,55 @@ export default function Physics2DWorkbench({
   const [running, setRunning] = useState(false),
     [rate, setRate] = useState(1),
     [graph, setGraph] = useState(false);
-  const live = useRef(state),
-    dynamic = PHYSICS_2D_DYNAMIC.has(lesson.id),
-    end = physics2DDuration(lesson.id, p);
-  const reset = () => {
+  const live = useRef(state), parametersRef=useRef(p);
+  const initial=useRef({state,p});
+  const viewport=useRef<Physics2DViewportHandle>(null);
+  const dynamic=PHYSICS_2D_DYNAMIC.has(lesson.id), sweep=physicsSweepVariable(lesson.id);
+  const end=dynamic?physics2DDuration(lesson.id,p):PHYSICS_SWEEP_SECONDS;
+  const publish=useCallback(()=>{
+    setState(live.current);setP(parametersRef.current);
+    viewport.current?.publish(live.current,parametersRef.current);
+  },[]);
+  const reset=useCallback(()=>{setRunning(false);live.current=initialSimulation(parametersRef.current);publish();},[publish]);
+  const set=useCallback((key:string,value:number)=>{
     setRunning(false);
-    const s = initialSimulation(p);
-    live.current = s;
-    setState(s);
+    parametersRef.current=normalizePhysics2DParameters(lesson.id,{...parametersRef.current,[key]:value});
+    live.current=initialSimulation(parametersRef.current);publish();
+  },[lesson.id,publish]);
+  const toggle=()=>{
+    if(running){setRunning(false);publish();return;}
+    if(live.current.time>=end-1e-9||(!dynamic&&live.current.time===0)){
+      live.current=initialSimulation(parametersRef.current);
+      const start=physicsSweepValue(lesson.id,0);
+      if(!dynamic&&start)parametersRef.current={...parametersRef.current,[start.key]:start.value};
+      publish();
+    }
+    setRunning(true);
   };
-  const set = (key: string, value: number) => {
-    setRunning(false);
-    const next = normalizePhysics2DParameters(lesson.id, {
-      ...p,
-      [key]: value,
-    });
-    setP(next);
-    const s = initialSimulation(next);
-    live.current = s;
-    setState(s);
-  };
-  useEffect(() => {
-    if (!running) return;
-    let frame = 0,
-      last = 0;
-    const tick = (now: number) => {
-      if (last) {
-        const next = stepPhysics2D(
-          lesson.id,
-          p,
-          live.current,
-          Math.min(0.05, Math.max(0, (now - last) / 1000)) * rate,
-        );
-        live.current = next;
-        setState(next);
-        if (next.time >= end - 1e-9) {
-          setRunning(false);
-          return;
-        }
+  useEffect(()=>{
+    if(!running)return;
+    let frame=0,last=0,lastRead=0;
+    const tick=(now:number)=>{
+      if(last){
+        const dt=physicsPlaybackDelta(last,now,rate);
+        const next=dynamic?stepPhysics2D(lesson.id,parametersRef.current,live.current,dt):{...live.current,time:Math.min(end,live.current.time+dt)};
+        live.current=next;
+        const sample=!dynamic?physicsSweepValue(lesson.id,next.time):null;
+        if(sample)parametersRef.current={...parametersRef.current,[sample.key]:sample.value};
+        viewport.current?.publish(next,parametersRef.current);
+        if(now-lastRead>=100||next.time>=end-1e-9){setState(next);if(!dynamic)setP(parametersRef.current);lastRead=now;}
+        if(next.time>=end-1e-9){setRunning(false);return;}
       }
-      last = now;
-      frame = requestAnimationFrame(tick);
+      last=now;frame=requestAnimationFrame(tick);
     };
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
-  }, [running, lesson.id, p, rate, end]);
-  useEffect(() => {
-    const pause = () => {
-      if (document.hidden) setRunning(false);
-    };
-    document.addEventListener("visibilitychange", pause);
-    return () => document.removeEventListener("visibilitychange", pause);
-  }, []);
+    frame=requestAnimationFrame(tick);
+    return()=>cancelAnimationFrame(frame);
+  },[running,lesson.id,rate,end,dynamic]);
+  useEffect(()=>{
+    const pause=()=>{if(document.hidden){setRunning(false);publish();}};
+    document.addEventListener("visibilitychange",pause);
+    return()=>document.removeEventListener("visibilitychange",pause);
+  },[publish]);
   const result = evaluatePhysics2D(lesson.id, p, state);
   return (
     <ExperimentWorkspace
@@ -90,8 +87,8 @@ export default function Physics2DWorkbench({
         dynamic
           ? "Đặt thông số, chọn Chạy. Có thể tạm dừng hoặc kéo thời gian để đo; đổi thông số sẽ bắt đầu lại."
           : lesson.id === "gas"
-            ? "Kéo piston hoặc nhập thể tích. Mở Đồ thị để khảo sát P–V khi giữ nhiệt độ và lượng khí."
-            : "Thay đổi thông số, so sánh sơ đồ với Đồ thị rồi ghi số liệu để đối chiếu."
+            ? "Chạy khảo sát để nén/giãn khí, hoặc kéo piston. Mở Đồ thị để khảo sát P–V khi giữ nhiệt độ và lượng khí."
+            : `Chạy khảo sát để tự thay đổi ${sweep?.label.toLowerCase()||"thông số"}, hoặc chỉnh thủ công. So sánh sơ đồ, đồ thị rồi ghi số liệu.`
       }
       parameters={[
         ...lesson.variables.map((v) => ({
@@ -119,24 +116,6 @@ export default function Physics2DWorkbench({
       }))}
       actions={
         <>
-          {dynamic && (
-            <button
-              className="ui-button"
-              onClick={() => {
-                if (!running && state.time >= end - 1e-9) reset();
-                setRunning((previous) => !previous);
-              }}
-            >
-              {running ? <Pause size={15} /> : <Play size={15} />}
-              <span className="physics-action-label">
-                {running
-                  ? "Tạm dừng"
-                  : state.time >= end - 1e-9
-                    ? "Chạy lại"
-                    : "Chạy"}
-              </span>
-            </button>
-          )}
           <button
             className="ui-button"
             aria-pressed={graph}
@@ -149,14 +128,12 @@ export default function Physics2DWorkbench({
           </button>
         </>
       }
-      onReset={() => {
-        const next = physics2DDefaults(lesson.id);
-        setRunning(false);
-        setP(next);
-        const s = initialSimulation(next);
-        live.current = s;
-        setState(s);
+      playback={{running,onToggle:toggle,startLabel:dynamic?(state.time>=end-1e-9?"Chạy lại":"Chạy mô phỏng"):`Chạy khảo sát${sweep?" · "+sweep.label:""}`,pauseLabel:dynamic?"Tạm dừng":"Tạm dừng khảo sát",time:state.time,duration:end,rate,onRate:setRate}}
+      getLiveSnapshot={()=>{
+        const values=parametersRef.current,latest=evaluatePhysics2D(lesson.id,values,live.current);
+        return [...lesson.variables.map(v=>({label:v.label,value:String(values[v.key]),unit:v.unit})),...(dynamic?[{label:lesson.id==="waves"?"Thời gian hiển thị (chậm 20×)":"Thời gian mô phỏng",value:formatReading(live.current.time,6),unit:"s"}]:[]),...latest.readings.map(r=>({label:r.label,value:formatReading(r.value,r.digits??2),unit:r.unit}))];
       }}
+      onReset={()=>{parametersRef.current=physics2DDefaults(lesson.id);reset();}}
       controls={
         <>
           {lesson.variables.map((v) =>
@@ -203,23 +180,9 @@ export default function Physics2DWorkbench({
                     setRunning(false);
                     const s = { ...live.current, time: Number(e.target.value) };
                     live.current = s;
-                    setState(s);
+                    publish();
                   }}
                 />
-              </label>
-              <label>
-                Tốc độ phát
-                <select
-                  aria-label="Tốc độ phát mô phỏng"
-                  value={rate}
-                  onChange={(e) => setRate(Number(e.target.value))}
-                >
-                  {[0.5, 1, 2, 5].map((n) => (
-                    <option key={n} value={n}>
-                      {n}×
-                    </option>
-                  ))}
-                </select>
               </label>
             </div>
           )}
@@ -233,22 +196,7 @@ export default function Physics2DWorkbench({
         </>
       }
     >
-      <div className="physics-research-stage">
-        <div className="physics-model-status" role="status">
-          {result.status}
-        </div>
-        {graph ? (
-          <Physics2DPlot id={lesson.id} p={p} state={state} />
-        ) : (
-          <Physics2DDiagram
-            id={lesson.id}
-            p={p}
-            result={result}
-            time={state.time}
-            onSet={set}
-          />
-        )}
-      </div>
+      <Physics2DViewport ref={viewport} id={lesson.id} initialState={initial.current.state} initialParameters={initial.current.p} graph={graph} onSet={set}/>
     </ExperimentWorkspace>
   );
 }

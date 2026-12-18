@@ -8,6 +8,7 @@ import { experimentVideos } from "../src/lib/experimentVideos";
 import { videoPoster } from "../src/lib/videoPosters";
 import { getReaction } from "../src/lib/reactions";
 import { getChemicalById } from "../src/lib/chemicals";
+import { createHandState } from "../src/lib/handTracking";
 const dwell=new HandDwell<string>();
 assert.equal(dwell.update("hcl",0).confirmed,false);
 for(let at=20;at<HAND_DWELL_MS;at+=20){const step=dwell.update("hcl",at);assert.equal(step.confirmed,false);assert.ok(step.progress>0&&step.progress<1);}
@@ -33,6 +34,13 @@ console.log(`PASS 86 real-frame JPEG posters including both copper clips; timest
 async function main(){
   const require=createRequire(import.meta.url);require.extensions[".css"]=()=>{};
   const {ReactionVideoResources}=await import("../src/components/ExperimentMedia");
+  const {default:Tracker}=await import("../src/components/lab3d/Lab3DHandTracker");
+  const dock=renderToStaticMarkup(<Tracker handStateRef={{current:createHandState()}} compact showGestureGuide/>);
+  assert.ok(dock.includes("hand-controller-compact")&&dock.includes("<video"));
+  assert.ok(!dock.includes('hidden=""'),"the compact preview must stay visible even when the full panel is minimized");
+  assert.ok(!dock.includes('aria-label="Bảng ký hiệu tay"'));
+  assert.ok(dock.includes("Mở bảng điều khiển camera"));
+  console.log("PASS compact camera: visible video element and explicit open/stop controls; the large gesture guide is omitted from the dock");
   const reaction=getReaction(getChemicalById("cu")!,getChemicalById("hno3")!,{concentrated:true})!;
   const markup=renderToStaticMarkup(<ReactionVideoResources reaction={reaction}/>);
   assert.ok(markup.includes("/experiment-posters/"));

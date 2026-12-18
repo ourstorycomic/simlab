@@ -1806,3 +1806,23 @@
 .studio-view-controls { position: absolute; right: 16px; top: 16px; display: flex; gap: 4px; align-items: center; padding: 4px; background: #fff; border: 1px solid #ccd9cf; border-radius: 5px; }
 .studio-view-controls button { display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-width: 34px; min-height: 34px; padding: 6px 8px; color: #345f49; font-size: 13px; border-radius: 3px; }
 .studio-view-controls button:hover { background: #edf3ee; }
+.lab-studio .studio-camera-dock { position: fixed; right: 16px; bottom: 16px; z-index: 95; width: 202px; }
+.lab-studio .studio-camera-dock .hand-controller { position: static; inset: auto; width: 100%; max-width: none; margin: 0; background: #fff; border: 1px solid #c6d6cb; border-radius: 6px; overflow: hidden; box-shadow: 0 5px 22px #1d392423; }
+.lab-studio .hand-controller-compact > header { padding: 7px 9px; min-height: 32px; }
+.lab-studio .hand-controller-compact > header strong { font-size: 11px; }
+.lab-studio .hand-controller-compact .hand-preview { display: block; height: 112px; border-radius: 0; }
+.lab-studio .hand-controller-compact .hand-preview-label { font-size: 9px; padding: 3px 5px; }
+.lab-studio .hand-controller-compact .hand-preview-placeholder { gap: 2px; padding: 5px; }
+.lab-studio .hand-controller-compact .hand-preview-placeholder p { font-size: 11px; }
+.lab-studio .hand-controller-compact .hand-preview-placeholder small { font-size: 9px; }
+.lab-studio .hand-controller-compact .hand-controller-actions { padding: 6px 8px; margin: 0; }
+.lab-studio .hand-controller-compact .hand-controller-actions button { min-height: 28px; padding: 4px 8px; font-size: 11px; }
+.hand-compact-hint { margin: 0; padding: 0 8px 7px; font-size: 10px; color: #5b7164; }
+.pairing-error { padding: 11px 13px; margin-top: 12px; color: #88442d; background: #fcf3ed; border: 1px solid #ebd4c6; font-size: 12px; line-height: 1.7; }
+@media(max-width:600px){.lab-studio .studio-camera-dock { width: 166px; right: 8px; bottom: 8px; }.lab-studio .hand-controller-compact .hand-preview { height: 93px; }}
+.lab-studio .desktop-vessel-controls { position: relative; }
+.desktop-direct-hint { font-size: 11px; color: #506d5d; flex: 1; min-width: 210px; line-height: 1.7; }
+.desktop-auxiliary-controls { font-size: 11px; margin-left: auto; }
+.desktop-auxiliary-controls > summary { cursor: pointer; color: #386a50; padding: 6px; }
+.desktop-keyboard-help .desktop-position-buttons,.desktop-keyboard-help .desktop-drag-mode { display: flex; gap: 5px; flex-wrap: wrap; margin: 10px 0; }
+.desktop-keyboard-help .desktop-vessel-picker { margin: 10px 0; border: 0; padding: 0; }

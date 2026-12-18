@@ -1,8 +1,8 @@
 "use client";
 import React, { useEffect, useRef, useState } from "react";
-import { Play, Pause } from "lucide-react";
 import { pendulumEnergy, stepPendulum } from "@/lib/physics";
 import { canvasCoordinates } from "@/lib/canvasCoordinates";
+import {physicsPlaybackDelta} from "@/lib/physics2dPlayback";
 import ExperimentWorkspace, {
   ParameterControl,
 } from "@/components/workspace/ExperimentWorkspace";
@@ -24,19 +24,22 @@ export default function Pendulum() {
     motionRef.current = motion;
   }, [motion]);
   useEffect(() => {
+    const pause = () => { if (document.hidden) setPlaying(false); };
+    document.addEventListener("visibilitychange", pause);
+    return () => document.removeEventListener("visibilitychange", pause);
+  }, []);
+  useEffect(() => {
     if (!playing) return;
     let frame = 0,
       previous = 0;
     const tick = (time: number) => {
       if (previous && !dragRef.current) {
-        const next = stepPendulum(
-          motionRef.current.angle,
-          motionRef.current.velocity,
-          length,
-          gravity,
-          friction,
-          Math.min((time - previous) / 1000, 0.05),
-        );
+        let next=motionRef.current,left=Math.min(1,physicsPlaybackDelta(previous,time));
+        while(left>1e-9){
+          const dt=Math.min(.05,left);
+          next=stepPendulum(next.angle,next.velocity,length,gravity,friction,dt);
+          left-=dt;
+        }
         motionRef.current = next;
         setMotion(next);
         trace.current = [
@@ -102,12 +105,7 @@ export default function Pendulum() {
         { label: "Trọng trường g", value: String(gravity), unit: "m/s²" },
         { label: "Lực cản", value: String(friction), unit: "s⁻¹" },
       ]}
-      actions={
-        <button className="ui-button" onClick={() => setPlaying(!playing)}>
-          {playing ? <Pause size={15} /> : <Play size={15} />}
-          {playing ? "Tạm dừng" : "Chạy"}
-        </button>
-      }
+      playback={{running:playing,onToggle:()=>setPlaying(!playing),startLabel:"Chạy mô phỏng"}}
       onReset={() => {
         setLength(2);
         setMass(2);

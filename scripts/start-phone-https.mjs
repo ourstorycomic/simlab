@@ -8,18 +8,26 @@ import { createPhoneGateway } from "./phone-test-gateway.mjs";
 const binary = path.resolve("scratch/tools/cloudflared.exe");
 const ssh = process.argv.includes("--ssh");
 const sessionFile = "scratch/phone-test-session.json";
+let target=process.env.SIMLAB_TEST_URL||"http://127.0.0.1:3000";
+if(!process.env.SIMLAB_TEST_URL){
+  try{
+    const local=JSON.parse(readFileSync("scratch/local-server-process.json","utf8").replace(/^\uFEFF/,""));
+    if(path.resolve(local.projectRoot)===process.cwd()&&Number.isInteger(local.port)&&local.port>0&&local.port<65536)target=`http://127.0.0.1:${local.port}`;
+  }catch{ /* Use the default local port when no server metadata exists. */ }
+}
 if (!ssh && !existsSync(binary)) throw new Error("Verified portable cloudflared must be prepared in scratch/tools first. See docs/PHONE_TESTING.md.");
 if (ssh && !existsSync("scratch/phone-ssh-known-hosts")) throw new Error("Verify the localhost.run ED25519 host key against its official documentation before using SSH. See docs/PHONE_TESTING.md.");
-const response = await fetch("http://127.0.0.1:3000/api/remote/room", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "create" }) });
-if (!response.ok) throw new Error("Start the local production server on port 3000 first.");
+const response = await fetch(target+"/api/remote/room", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "create" }) });
+if (!response.ok) throw new Error(`Start the Simlab production server at ${target} first.`);
 const { room } = await response.json();
-const gateway = createPhoneGateway({ room: room.roomId });
-await new Promise((resolve, reject) => { gateway.server.once("error", reject); gateway.server.listen(3001, "127.0.0.1", resolve); });
+const gateway = createPhoneGateway({ target,room: room.roomId });
+await new Promise((resolve, reject) => { gateway.server.once("error", reject); gateway.server.listen(0, "127.0.0.1", resolve); });
+const gatewayPort=gateway.server.address().port;
 try { unlinkSync(sessionFile); } catch { /* Clear metadata from an interrupted previous test. */ }
 mkdirSync("scratch", { recursive: true });
 writeFileSync("scratch/phone-tunnel.yml", "{}\n");
 const command = ssh ? "C:\\Windows\\System32\\OpenSSH\\ssh.exe" : binary;
-const args = ssh ? ["-T", "-F", "none", "-o", "IdentityFile=none", "-o", "IdentitiesOnly=yes", "-o", "PubkeyAuthentication=no", "-o", "PreferredAuthentications=none", "-o", `UserKnownHostsFile=${path.resolve("scratch/phone-ssh-known-hosts")}`, "-o", "GlobalKnownHostsFile=NUL", "-o", "StrictHostKeyChecking=yes", "-o", "ExitOnForwardFailure=yes", "-o", "ConnectTimeout=15", "-o", "ServerAliveInterval=15", "-o", "ServerAliveCountMax=3", "-R", "80:127.0.0.1:3001", "nokey@localhost.run"] : ["tunnel", "--config", path.resolve("scratch/phone-tunnel.yml"), "--url", "http://127.0.0.1:3001", "--protocol", "http2", "--no-autoupdate"];
+const args = ssh ? ["-T", "-F", "none", "-o", "IdentityFile=none", "-o", "IdentitiesOnly=yes", "-o", "PubkeyAuthentication=no", "-o", "PreferredAuthentications=none", "-o", `UserKnownHostsFile=${path.resolve("scratch/phone-ssh-known-hosts")}`, "-o", "GlobalKnownHostsFile=NUL", "-o", "StrictHostKeyChecking=yes", "-o", "ExitOnForwardFailure=yes", "-o", "ConnectTimeout=15", "-o", "ServerAliveInterval=15", "-o", "ServerAliveCountMax=3", "-R", `80:127.0.0.1:${gatewayPort}`, "nokey@localhost.run"] : ["tunnel", "--config", path.resolve("scratch/phone-tunnel.yml"), "--url", `http://127.0.0.1:${gatewayPort}`, "--protocol", "http2", "--no-autoupdate"];
 const child = spawn(command, args, { windowsHide: true, stdio: ["ignore", "pipe", "pipe"] });
 let origin = "", registered = false, announced = false, stopping = false;
 let heartbeat;
@@ -59,7 +67,7 @@ async function announce() {
   await QRCode.toFile("scratch/phone-test-qr.png", url, { width: 480, margin: 3, errorCorrectionLevel: "M" });
   const publish = () => writeFileSync(sessionFile, JSON.stringify({ roomId: room.roomId, url, expires: gateway.expires, lastSeen: Date.now() }));
   publish(); heartbeat = setInterval(publish, 3000);
-  console.log(JSON.stringify({ ready: true, roomId: room.roomId, url, expires: new Date(gateway.expires).toISOString(), qr: "scratch/phone-test-qr.png", laptop: "http://127.0.0.1:3000/lab/3d?subject=chemistry&experiment=chemistry-free" }));
+  console.log(JSON.stringify({ ready: true, roomId: room.roomId, url, expires: new Date(gateway.expires).toISOString(), qr: "scratch/phone-test-qr.png", laptop: target+"/lab/3d?subject=chemistry&experiment=chemistry-free" }));
   console.log("On the laptop, refresh the lab and open Phone > Pair phone. Its QR automatically uses this private HTTPS controller. Stop this process after testing.");
 }
 function log(chunk) {

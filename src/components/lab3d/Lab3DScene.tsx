@@ -12,8 +12,8 @@ import React, {
   useLayoutEffect,
 } from "react";
 import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
-import { constrainDesktopPose, desktopLabCommand, stepDesktopPose, type DesktopPose, type DesktopVesselCommand } from "@/lib/desktopLabControls";
-import DesktopVesselControls from "./DesktopVesselControls";
+import { apparatusDragMode, constrainDesktopPose, desktopLabCommand, stepDesktopPose, type DesktopPose, type DesktopVesselCommand } from "@/lib/desktopLabControls";
+import DesktopVesselControls, { type VesselDragMode } from "./DesktopVesselControls";
 import DesktopCameraControls from "./DesktopCameraControls";
 import { OrbitControls } from "@react-three/drei";
 import { phoneMarkerTracker } from "@/lib/phoneTracking";
@@ -329,7 +329,7 @@ function InteractiveVessel({
   isHovered,
   isCabinetModalOpen = false,
   isPhoneActive = false,
-  dragMode = "move",
+  dragMode = "auto",
   onSelect,
   onDesktopStart,
   onDesktopPose,
@@ -341,24 +341,33 @@ function InteractiveVessel({
   isHovered: boolean;
   isCabinetModalOpen?: boolean;
   isPhoneActive?: boolean;
-  dragMode?: "move" | "lift" | "tilt";
+  dragMode?: VesselDragMode;
   onSelect: () => void;
   onDesktopStart: (id: string) => boolean;
   onDesktopPose: (id: string, pose: DesktopPose) => void;
   onDesktopEnd: () => void;
 }) {
   const { camera, size, gl } = useThree();
-  const drag = useRef<{id:number;x:number;y:number;pose:DesktopPose;plane:THREE.Plane;offset:THREE.Vector3;mode:"move"|"lift"|"tilt";scale:number}|null>(null);
+  const drag = useRef<{id:number;x:number;y:number;pose:DesktopPose;latest:DesktopPose;plane:THREE.Plane;offset:THREE.Vector3;mode:"move"|"lift"|"tilt"|"free";scale:number}|null>(null);
   const finishDrag = () => { drag.current=null; gl.domElement.style.cursor="grab"; onDesktopEnd(); };
   useEffect(() => () => onDesktopEnd(), [onDesktopEnd]);
   useEffect(() => {
     const cancel = () => { if (drag.current) { drag.current=null; gl.domElement.style.cursor="default"; onDesktopEnd(); } };
     const canvas=gl.domElement;
+    const wheel=(event:WheelEvent)=>{
+      const active=drag.current;if(!active)return;
+      event.preventDefault();event.stopImmediatePropagation();
+      const change=THREE.MathUtils.clamp(event.deltaY*(event.deltaMode===1?16:1)*.003,-.16,.16);
+      active.pose.tilt=THREE.MathUtils.clamp(active.pose.tilt-change,-Math.PI*.47,Math.PI*.47);
+      active.latest={...active.latest,tilt:active.pose.tilt};
+      onDesktopPose(item.id,active.latest);
+    };
+    canvas.addEventListener("wheel",wheel,{capture:true,passive:false});
     canvas.addEventListener("lostpointercapture",cancel);
     canvas.addEventListener("pointercancel",cancel);
     window.addEventListener("blur",cancel);
-    return () => { canvas.removeEventListener("lostpointercapture",cancel); canvas.removeEventListener("pointercancel",cancel); window.removeEventListener("blur",cancel); };
-  },[gl,onDesktopEnd]);
+    return () => { canvas.removeEventListener("wheel",wheel,true); canvas.removeEventListener("lostpointercapture",cancel); canvas.removeEventListener("pointercancel",cancel); window.removeEventListener("blur",cancel); };
+  },[gl,onDesktopEnd,onDesktopPose,item.id]);
   const groupRef = useRef<THREE.Group>(null);
   const shadowRef = useRef<THREE.Mesh>(null);
   const contactTexture = useMemo(() => {
@@ -435,10 +444,13 @@ function InteractiveVessel({
           if (event.button !== 0 || isCabinetModalOpen || !onDesktopStart(item.id)) return;
           event.stopPropagation(); onSelect();
           gl.domElement.style.cursor="grabbing";
-          const plane = new THREE.Plane(new THREE.Vector3(0,1,0),-item.position[1]);
+          const local=groupRef.current?.worldToLocal(event.point.clone());
+          const mode=apparatusDragMode({mode:dragMode,localHeight:(local?.y||0)+.1,height:mouthH,shiftKey:event.shiftKey,altKey:event.altKey});
+          const plane = mode==="free"?new THREE.Plane(new THREE.Vector3(0,0,1),-item.position[2]):new THREE.Plane(new THREE.Vector3(0,1,0),-item.position[1]);
           const point = event.ray.intersectPlane(plane,new THREE.Vector3()) || new THREE.Vector3(...item.position);
           const distance = camera.position.distanceTo(event.point);
-          drag.current={id:event.pointerId,x:event.clientX,y:event.clientY,pose:{position:[...item.position],tilt:item.tiltAngle,pitch:item.pitchAngle||0},plane,offset:new THREE.Vector3(...item.position).sub(point),mode:event.shiftKey?"lift":event.altKey?"tilt":dragMode,scale:2*distance*Math.tan(48*Math.PI/360)/Math.max(1,size.height)};
+          const pose:DesktopPose={position:[...item.position],tilt:item.tiltAngle,pitch:item.pitchAngle||0};
+          drag.current={id:event.pointerId,x:event.clientX,y:event.clientY,pose,latest:pose,plane,offset:new THREE.Vector3(...item.position).sub(point),mode,scale:2*distance*Math.tan(48*Math.PI/360)/Math.max(1,size.height)};
           (event.target as Element & {setPointerCapture:(id:number)=>void}).setPointerCapture(event.pointerId);
         }}
         onPointerMove={(event: ThreeEvent<PointerEvent>) => {
@@ -446,13 +458,14 @@ function InteractiveVessel({
           if(!active||active.id!==event.pointerId)return;
           event.stopPropagation();
           const pose:DesktopPose={position:[...active.pose.position],tilt:active.pose.tilt,pitch:active.pose.pitch};
-          if(active.mode==="move"){
+          if(active.mode==="move"||active.mode==="free"){
             const point=event.ray.intersectPlane(active.plane,new THREE.Vector3());
             if(!point)return;
-            point.add(active.offset);pose.position[0]=point.x;pose.position[2]=point.z;
+            point.add(active.offset);pose.position[0]=point.x;
+            if(active.mode==="free")pose.position[1]=point.y;else pose.position[2]=point.z;
           } else if(active.mode==="lift") pose.position[1]-=(event.clientY-active.y)*active.scale;
           else pose.tilt-=(event.clientX-active.x)*.009;
-          onDesktopPose(item.id,pose);
+          active.latest=pose;onDesktopPose(item.id,pose);
         }}
         onPointerUp={(event: ThreeEvent<PointerEvent>) => {
           if(!drag.current)return;
@@ -582,7 +595,7 @@ function InteractiveVessel({
 
 // ─── 2. Main 3D Canvas Content Orchestrator ───
 interface SceneContentProps {
-  dragMode: "move" | "lift" | "tilt";
+  dragMode: VesselDragMode;
   desktopMode: boolean;
   desktopDragging: boolean;
   onDesktopStart: (id: string) => boolean;
@@ -999,6 +1012,11 @@ function SceneContent({
         controlHint = "Mất tín hiệu · đã đặt lọ xuống và dừng rót";
         stateChanged = true;
       }
+      if(desktopMode&&desktopDragging&&bottle.heldBy==="user") {
+        const gate=controlledPourGate({armed:true,calibrated:true,fresh:true,shaking:false,position:bottle.position,tilt:bottle.tiltAngle,pitch:bottle.pitchAngle||0,receiver:beaker.position,sourceFill:bottle.fillLevel,targetFill:beaker.fillLevel,sourceHeight:getVesselMouthHeight(bottle.type),targetHeight:getVesselMouthHeight(beaker.type)});
+        controlHint=gate.hint.replace("điện thoại","lọ");pourStage=gate.stage;
+        if(gate.active)transferControlled(bottle,beaker,gate.intensity,gate.mouth);
+      }
       if (
         remoteSyncService.getActiveRoomId() &&
         performance.now() - phoneFeedbackRef.current > 250
@@ -1069,7 +1087,7 @@ function SceneContent({
       }
     });
 
-    const hint = isPhoneActive
+    const hint = desktopDragging ? (selectedItemId==="bottle-reagent"?controlHint:"Kéo để di chuyển cốc · cuộn khi giữ để nghiêng · buông để đặt xuống") : isPhoneActive
       ? controlHint
       : handsToCheck.length
         ? "Ngón út: mở tủ · Ngón trỏ: chọn mục · Dùng chuột/phím hoặc điện thoại để cầm bình"
@@ -1192,9 +1210,23 @@ function TrackedWorkbenchHands({
   hand: MutableRefObject<HandState>;
   items: MutableRefObject<InteractiveWorkbenchItem[]>;
 }) {
-  const idlePose = useMemo(simulatorRestHandPoints, []);
+  const {camera,gl} = useThree();
+  const idlePose = useMemo(()=>simulatorRestHandPoints(), []);
+  const pointerPose = useRef<THREE.Vector3[]|null>(null);
+  useEffect(()=>{
+    const ray=new THREE.Raycaster(), plane=new THREE.Plane(new THREE.Vector3(0,0,1),-.36), anchor=new THREE.Vector3();
+    const move=(event:PointerEvent)=>{
+      const rect=gl.domElement.getBoundingClientRect();if(!rect.width||!rect.height)return;
+      ray.setFromCamera(new THREE.Vector2((event.clientX-rect.left)/rect.width*2-1,1-(event.clientY-rect.top)/rect.height*2),camera);
+      if(!ray.ray.intersectPlane(plane,anchor))return;
+      anchor.x=THREE.MathUtils.clamp(anchor.x,-.75,.75);anchor.y=THREE.MathUtils.clamp(anchor.y,.015,.65);
+      pointerPose.current=simulatorRestHandPoints(anchor);
+    };
+    gl.domElement.addEventListener("pointermove",move);
+    return()=>gl.domElement.removeEventListener("pointermove",move);
+  },[camera,gl]);
   const fallbackPose = useCallback(() =>
-    items.current.some(item => item.heldBy === "phone" || item.heldBy === "user") ? null : idlePose,
+    items.current.some(item => item.heldBy === "phone" || item.heldBy === "user") ? null : pointerPose.current || idlePose,
   [items, idlePose]);
   return <Lab3DFullHandModel handStateRef={hand} workbench fallbackPose={fallbackPose} />;
 }
@@ -1280,7 +1312,7 @@ export default function Lab3DScene({
   const [show3DTeacher, setShow3DTeacher] = useState(false);
   const [isFixedCamera, setIsFixedCamera] = useState(false);
   const [desktopMode, setDesktopMode] = useState(true);
-  const [dragMode,setDragMode] = useState<"move"|"lift"|"tilt">("move");
+  const [dragMode,setDragMode] = useState<VesselDragMode>("auto");
   const [desktopDragging, setDesktopDragging] = useState(false);
   const viewportRef = useRef<HTMLDivElement>(null);
   const [inspectorOpen, setInspectorOpen] = useState(false);
@@ -1970,15 +2002,21 @@ export default function Lab3DScene({
   }, [itemsRef, reactionConditions]);
 
   const handleDesktopStart = useCallback((id: string) => {
-    if (pourActiveRef.current || isCabinetModalOpen || showReactionDetail) return false;
+    if (automaticPourRef.current || isCabinetModalOpen || showReactionDetail) return false;
     setDesktopMode(true); setSelectedItemId(id); setDesktopDragging(true);
     itemsRef.current = itemsRef.current.map((item) => item.id === id ? {...item, heldBy: "user" as const} : item);
     setItems([...itemsRef.current]);
     return true;
   }, [isCabinetModalOpen, showReactionDetail]);
-  const handleDesktopEnd = useCallback(() => setDesktopDragging(false), []);
+  const handleDesktopEnd = useCallback(() => {
+    setDesktopDragging(false);
+    if(automaticPourRef.current)return;
+    const current=itemsRef.current;
+    itemsRef.current=current.map(item=>item.heldBy==="user"?{...item,heldBy:null,tiltAngle:0,pitchAngle:0,position:constrainDesktopPose({position:[item.position[0],WORKBENCH_SURFACE_Y+.002,item.position[2]],tilt:0,pitch:0},getVesselMouthHeight(item.type),current.filter(other=>other.id!==item.id).map(other=>({position:other.position,height:getVesselMouthHeight(other.type)}))).position}:item);
+    setItems([...itemsRef.current]);setPourState(null);
+  }, []);
   const handleDesktopPose = useCallback((id: string, pose: DesktopPose) => {
-    if (pourActiveRef.current || isCabinetModalOpen || showReactionDetail) return;
+    if (automaticPourRef.current || isCabinetModalOpen || showReactionDetail) return;
     const current = itemsRef.current.find((item) => item.id === id);
     if (!current) return;
     const obstacles = itemsRef.current.filter((item) => item.id !== id).map((item) => ({position:item.position,height:getVesselMouthHeight(item.type)}));
@@ -1988,7 +2026,7 @@ export default function Lab3DScene({
     setItems([...itemsRef.current]);
   }, [isCabinetModalOpen, showReactionDetail]);
   const desktopStep = useCallback((action: DesktopVesselCommand, fine=false) => {
-    if (pourActiveRef.current || isCabinetModalOpen || showReactionDetail) return;
+    if (automaticPourRef.current || isCabinetModalOpen || showReactionDetail) return;
     const item = itemsRef.current.find((entry) => entry.id === selectedItemId);
     if (!item) return;
     const obstacles = itemsRef.current.filter((entry) => entry.id !== item.id).map((entry) => ({position:entry.position,height:getVesselMouthHeight(entry.type)}));
@@ -2025,7 +2063,7 @@ export default function Lab3DScene({
     if(target !== event.currentTarget && target.tagName !== "CANVAS")return;
     const command=desktopLabCommand(event,{modalOpen:Boolean(document.querySelector('dialog[open],[role="dialog"][aria-modal="true"]'))});
     if(!command||command.type==="camera")return;
-    if(pourActiveRef.current&&command.type!=="home")return;
+    if(automaticPourRef.current&&command.type!=="home")return;
     event.preventDefault();event.stopPropagation();
     if(command.type==="vessel")desktopStep(command.action,event.shiftKey);
     if(command.type==="select")setSelectedItemId(command.index===0?"bottle-reagent":"beaker-1");

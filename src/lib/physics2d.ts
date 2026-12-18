@@ -78,10 +78,10 @@ export function stepPhysics2D(
   s: SimulationState,
   dt: number,
 ): SimulationState {
-  const duration = Math.min(0.25, Math.max(0, Number.isFinite(dt) ? dt : 0));
+  const duration = Math.max(0, Number.isFinite(dt) ? dt : 0);
   if (id === "pendulum") {
     let next = s,
-      left = duration;
+      left = Math.min(0.25,duration);
     while (left > 1e-9) {
       const h = Math.min(0.05, left);
       next = advanceSimulation("pendulum", p, next, h);
@@ -464,7 +464,7 @@ export function physics2DPlot(
           ? 2 * Math.PI * Math.sqrt(p.mass / p.stiffness)
           : 20 / ((p.mode * Math.sqrt(p.tension / p.density)) / (2 * p.length));
       const span = Math.min(result.max, 4 * period),
-        min = Math.min(Math.max(0, s.time - 0.8 * span), result.max - span);
+        min = Math.min(Math.floor(Math.max(0,s.time)/span)*span, result.max - span);
       return { ...result, min, max: min + span };
     }
     default:

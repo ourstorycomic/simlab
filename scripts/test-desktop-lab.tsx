@@ -4,10 +4,19 @@ import { createRequire } from "node:module";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { Euler, Vector3 } from "three";
-import { desktopLabCommand, constrainDesktopPose, stepDesktopPose, listNavigationIndex, type DesktopPose, type DesktopVesselCommand } from "../src/lib/desktopLabControls";
+import { apparatusDragMode, desktopLabCommand, constrainDesktopPose, stepDesktopPose, listNavigationIndex, type DesktopPose, type DesktopVesselCommand } from "../src/lib/desktopLabControls";
 import { WORKBENCH_SURFACE_Y } from "../src/lib/handWorkbench";
 import { labChemicals } from "../src/lib/chemicals";
 import DesktopVesselControls from "../src/components/lab3d/DesktopVesselControls";
+import { simulatorRestHandPoints } from "../src/lib/simulatorHand";
+
+assert.equal(apparatusDragMode({mode:"auto",localHeight:.1,height:.28}),"free","body drag must lift/move directly without selecting a mode");
+assert.equal(apparatusDragMode({mode:"auto",localHeight:.25,height:.28}),"tilt","neck drag automatically controls tilt");
+assert.equal(apparatusDragMode({mode:"auto",localHeight:.1,height:.28,shiftKey:true}),"lift");
+assert.equal(apparatusDragMode({mode:"auto",localHeight:.1,height:.28,altKey:true}),"tilt");
+const firstHand=simulatorRestHandPoints(new Vector3(-.4,.25,.36)),secondHand=simulatorRestHandPoints(new Vector3(.4,.35,.36));
+for(let i=0;i<21;i++){assert.ok(Math.abs(secondHand[i].x-firstHand[i].x-.8)<1e-8);assert.ok(secondHand[i].y>=WORKBENCH_SURFACE_Y);}
+console.log("PASS direct input: body lift/move and neck tilt chosen from the hit point; camera-off avatar translates with the pointer");
 
 const keys=["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","PageUp","PageDown","q","e","r","0","p","c","1","2","w","a","s","d","+","-","Home"];
 for(const key of keys){
@@ -78,6 +87,8 @@ async function main(){
   const controls=renderToStaticMarkup(<DesktopVesselControls selectedId="bottle-reagent" onSelect={()=>{}} onCommand={()=>{}} disabled={false} phoneMode={false} onDesktop={()=>{}} onPhone={()=>{}} position={initial.position} tilt={0}/>);
   for(const text of ["Chuột &amp; bàn phím","Nhấc dụng cụ lên","Nghiêng dụng cụ sang trái","Đặt dụng cụ xuống bàn","PageUp"])assert.ok(controls.includes(text),text);
   assert.ok(!controls.includes("disabled="));
+  assert.ok(controls.includes("Điều khiển phụ &amp; phím"));
+  assert.ok(!controls.includes("<details open"),"step buttons should start collapsed, leaving direct manipulation as the main action");
   console.log(`PASS cabinet render: all ${labChemicals.length} native reagent buttons, focusable scroll region, isolated 2D/3D CSS and visible desktop controls`);
   console.log("Browser scrolling, pointer capture and WebGL still require an interactive browser check.");
 }

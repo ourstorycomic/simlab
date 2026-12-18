@@ -1,8 +1,9 @@
 "use client";
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { lensImage } from "@/lib/physics";
 import { opticsViewport } from "@/lib/physicsPresentation";
 import { canvasCoordinates } from "@/lib/canvasCoordinates";
+import {physicsPlaybackDelta} from "@/lib/physics2dPlayback";
 import ExperimentWorkspace, {
   ParameterControl,
 } from "@/components/workspace/ExperimentWorkspace";
@@ -11,23 +12,53 @@ export default function Optics() {
   const [f, setF] = useState(50),
     [d, setD] = useState(100),
     [h, setH] = useState(30);
+  const [running,setRunning]=useState(false),[scanTime,setScanTime]=useState(0);
+  const scan=useRef(0);
   const svg = useRef<SVGSVGElement>(null),
     drag = useRef<ReturnType<typeof opticsViewport> | null>(null);
   const [frozen, setFrozen] = useState<ReturnType<
     typeof opticsViewport
   > | null>(null);
   const layout = frozen || opticsViewport(f, d, h),
-    { lensX: cx, axisY: cy, scale: s, imageVisible } = layout;
+    { lensX: cx, axisY: cy, scale: s } = layout;
   const image = lensImage(f, d, h),
     atFocus = Math.abs(d - f) < 0.1;
   const ox = cx - d * s,
     oy = cy - h * s,
     ix = cx + image.distance * s,
     iy = cy - image.height * s;
+  const imageVisible=Number.isFinite(ix)&&Number.isFinite(iy)&&ix>=20&&ix<=880&&iy>=45&&iy<=445;
   const release = () => {
     drag.current = null;
     setFrozen(null);
   };
+  const stopScan=()=>{setRunning(false);setFrozen(null);};
+  const toggleScan=()=>{
+    if(running){stopScan();return;}
+    if(scan.current>=10||scan.current===0){scan.current=0;setScanTime(0);setD(10);}
+    setFrozen(opticsViewport(f,300,h));
+    setRunning(true);
+  };
+  useEffect(()=>{
+    if(!running)return;
+    let frame=0,last=0;
+    const tick=(now:number)=>{
+      if(last){
+        scan.current=Math.min(10,scan.current+physicsPlaybackDelta(last,now));
+        setScanTime(scan.current);
+        setD(Number((10+290*scan.current/10).toFixed(2)));
+        if(scan.current>=10){setRunning(false);return;}
+      }
+      last=now;frame=requestAnimationFrame(tick);
+    };
+    frame=requestAnimationFrame(tick);
+    return()=>cancelAnimationFrame(frame);
+  },[running]);
+  useEffect(()=>{
+    const pause=()=>{if(document.hidden)setRunning(false);};
+    document.addEventListener("visibilitychange",pause);
+    return()=>document.removeEventListener("visibilitychange",pause);
+  },[]);
   const arrow = (x: number, y: number, color: string, dashed = false) => (
     <g stroke={color} fill={color}>
       <path
@@ -46,13 +77,15 @@ export default function Optics() {
     <ExperimentWorkspace
       code="VL · 03"
       title="Tạo ảnh qua thấu kính hội tụ"
-      instruction="Kéo mũi tên AB để di chuyển vật. Đưa vật qua tiêu điểm F để so sánh ảnh thật và ảnh ảo."
+      instruction="Chọn Chạy khảo sát để di chuyển vật từ 10 đến 300 cm, hoặc kéo mũi tên AB. So sánh ảnh khi vật đi qua tiêu điểm F."
+      playback={{running,onToggle:toggleScan,startLabel:scanTime>=10?"Khảo sát lại":"Chạy khảo sát · khoảng cách vật",pauseLabel:"Tạm dừng khảo sát",time:scanTime,duration:10}}
       parameters={[
         { label: "Tiêu cự f", value: String(f), unit: "cm" },
         { label: "Khoảng cách vật d", value: String(d), unit: "cm" },
         { label: "Chiều cao vật h", value: String(h), unit: "cm" },
       ]}
       onReset={() => {
+        stopScan();scan.current=0;setScanTime(0);
         setF(50);
         setD(100);
         setH(30);
@@ -87,7 +120,7 @@ export default function Optics() {
             min={10}
             max={150}
             value={f}
-            onChange={setF}
+            onChange={value=>{stopScan();scan.current=0;setScanTime(0);setF(value);}}
           />
           <ParameterControl
             label="Khoảng cách vật"
@@ -96,7 +129,7 @@ export default function Optics() {
             min={10}
             max={300}
             value={d}
-            onChange={setD}
+            onChange={value=>{stopScan();scan.current=0;setScanTime(0);setD(value);}}
           />
           <ParameterControl
             label="Chiều cao vật"
@@ -105,7 +138,7 @@ export default function Optics() {
             min={10}
             max={100}
             value={h}
-            onChange={setH}
+            onChange={value=>{stopScan();scan.current=0;setScanTime(0);setH(value);}}
           />
           <p className="experiment-guide">
             Đường liền: tia sáng truyền thực.
@@ -238,6 +271,7 @@ export default function Optics() {
         <g
           style={{ cursor: "grab" }}
           onPointerDown={(e) => {
+            setRunning(false);scan.current=0;setScanTime(0);
             drag.current = layout;
             setFrozen(layout);
             svg.current?.setPointerCapture(e.pointerId);

@@ -4,7 +4,7 @@ import {
   PHYSICS_2D_DYNAMIC,
 } from "../src/lib/physics2dCatalog";
 
-const origin = "http://127.0.0.1:3000";
+const origin = process.env.SIMLAB_TEST_URL || "http://127.0.0.1:3000";
 const htmlEscape = (text: string) =>
   text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 const scripts = new Set<string>(),

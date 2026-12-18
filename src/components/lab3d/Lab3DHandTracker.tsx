@@ -38,6 +38,8 @@ interface Lab3DHandTrackerProps {
   onActiveChange?: (active: boolean) => void;
   subject?: "chemistry" | "physics" | "biology";
   showGestureGuide?: boolean;
+  compact?: boolean;
+  onExpand?: () => void;
 }
 const CONNECTIONS = [
   [0, 1],
@@ -83,6 +85,8 @@ export default function Lab3DHandTracker({
   onActiveChange,
   subject = "chemistry",
   showGestureGuide = false,
+  compact = false,
+  onExpand,
 }: Lab3DHandTrackerProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const markerDetector = useRef<InstanceType<
@@ -420,7 +424,7 @@ export default function Lab3DHandTracker({
   useEffect(() => { if(cameraSubject.current!==subject){cameraSubject.current=subject;stop();} },[subject,stop]);
   return (
     <section
-      className={`hand-controller ${minimized ? "hand-controller-minimized" : ""}`}
+      className={`hand-controller ${compact ? "hand-controller-compact" : minimized ? "hand-controller-minimized" : ""}`}
       aria-label="Điều khiển bằng cử chỉ tay"
     >
       <header>
@@ -432,15 +436,15 @@ export default function Lab3DHandTracker({
           {status === "active" && <span className="hand-fps">{fps} fps</span>}
           <button
             className="icon-button"
-            aria-label={minimized ? "Mở camera" : "Thu gọn camera"}
-            onClick={() => setMinimized(!minimized)}
+            aria-label={compact ? "Mở bảng điều khiển camera" : minimized ? "Mở camera" : "Thu gọn camera"}
+            onClick={() => compact ? onExpand?.() : setMinimized(!minimized)}
           >
             {minimized ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
           </button>
         </div>
       </header>
       {/* Keep the video mounted while minimized. Unmounting loses srcObject and stops inference. */}
-      <div className="hand-preview" hidden={minimized || !showPreview}>
+      <div className="hand-preview" hidden={(!compact && minimized) || !showPreview}>
         <video ref={videoRef} autoPlay muted playsInline />
         <canvas ref={canvasRef} width={640} height={480} />
         {status !== "active" && (
@@ -461,7 +465,7 @@ export default function Lab3DHandTracker({
           </div>
         )}
       </div>
-      {!minimized && (
+      {(!minimized || compact) && (
         <>
           {error && (
             <div className="hand-error" role="alert">
@@ -499,14 +503,15 @@ export default function Lab3DHandTracker({
           </button>
         )}
       </div>
-      {showGestureGuide && (
+      {showGestureGuide && !compact && (
         <HandGestureGuide
           hand={handStateRef}
           active={status === "active"}
           subject={subject}
         />
       )}
-      {!minimized && (
+      {compact && status === "off" && <p className="hand-compact-hint">Camera tắt · tay mô phỏng theo chuột</p>}
+      {!minimized && !compact && (
         <p className="hand-privacy">
           Nhận diện trên thiết bị. Hình ảnh camera không được gửi đi.
         </p>

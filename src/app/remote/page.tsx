@@ -136,8 +136,11 @@ function RemoteController() {
       setConnecting(true);
       setError("");
       const nextSession = sessionId();
+      const connection=new AbortController();
+      const connectionTimeout=setTimeout(()=>connection.abort(),8000);
       try {
         const response = await fetch("/api/remote/room", {
+          signal:connection.signal,
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -152,9 +155,9 @@ function RemoteController() {
           }),
         });
         if (!response.ok)
-          throw new Error(
-            "Mã phòng không tồn tại hoặc đã hết hạn. Mở lại mã trên máy tính.",
-          );
+          throw new Error(response.status===404
+            ? "Mã này không còn hiệu lực. Trên máy tính, mở Điện thoại → Ghép điện thoại rồi quét QR đang hiển thị."
+            : "Máy chủ chưa thể ghép nối. Thử kết nối lại; đây không phải lỗi mã PIN.");
         session.current = nextSession;
         sequence.current = 0;
         network.current = { latency: null, at: 0 };
@@ -185,9 +188,10 @@ function RemoteController() {
         setArmed(false);
       } catch (e) {
         setError(
-          e instanceof Error ? e.message : "Chưa kết nối được với máy tính.",
+          connection.signal.aborted ? "Máy tính chưa phản hồi. Giữ lab đang mở, kiểm tra kết nối Wi-Fi rồi bấm Kết nối lại." : e instanceof Error ? e.message : "Chưa kết nối được với máy tính.",
         );
       } finally {
+        clearTimeout(connectionTimeout);
         joining.current = false;
         setConnecting(false);
       }

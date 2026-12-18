@@ -1,12 +1,15 @@
 import { NextResponse } from "next/server";
 import { remoteRoomManager } from "@/lib/remoteRoomManager";
 import { phoneTestSession } from "@/lib/phoneTestSession";
+import { phoneControllerOrigin,phoneControllerUrl } from "@/lib/remotePairingUrl";
+export const dynamic = "force-dynamic";
 
 export async function GET(req: Request) {
   const url = new URL(req.url);
   const roomId = url.searchParams.get("roomId");
 
   const lanIp = remoteRoomManager.getLanIpAddress();
+  const controllerOrigin=new URL(phoneControllerOrigin(req.url,lanIp));
   const prepared = phoneTestSession();
   const phoneTest = prepared && remoteRoomManager.getRoom(prepared.roomId) ? prepared : null;
 
@@ -21,15 +24,15 @@ export async function GET(req: Request) {
     return NextResponse.json({
       room,
       lanIp,
-      lanUrl: `http://${lanIp}:3000/remote?room=${roomId}`,
+      lanUrl: phoneControllerUrl(req.url,lanIp,roomId),
       phoneTestUrl: phoneTest?.roomId === roomId ? phoneTest.url : undefined,
     });
   }
 
   return NextResponse.json({
     lanIp,
-    lanPort: 3000,
-    baseUrl: `http://${lanIp}:3000`,
+    lanPort: Number(controllerOrigin.port||(controllerOrigin.protocol==="https:"?443:80)),
+    baseUrl: controllerOrigin.origin,
     phoneTest,
   });
 }
@@ -65,7 +68,7 @@ export async function POST(req: Request) {
       success: true,
       room: newRoom,
       lanIp,
-      lanUrl: `http://${lanIp}:3000/remote?room=${newRoom.roomId}`,
+      lanUrl: phoneControllerUrl(req.url,lanIp,newRoom.roomId),
     });
   } catch (e: any) {
     return NextResponse.json({ error: e.message }, { status: 500 });

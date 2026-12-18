@@ -1,5 +1,8 @@
 import os from "os";
+import path from "node:path";
+import { randomInt } from "node:crypto";
 import { PhonePacketOrder, type PhoneMotion } from "./phoneControl";
+import { fileRoomRegistry, ROOM_IDLE_TTL, type RoomRegistry, type RoomRegistration } from "./remoteRoomRegistry";
 
 export interface RemoteRoomState {
   roomId: string;
@@ -33,7 +36,9 @@ export class RemoteRoomManager {
   private listeners: Map<string, Set<RoomListener>> = new Map();
   private packetOrders = new Map<string, PhonePacketOrder>();
 
-  constructor() {
+  private lastSaved = 0;
+  constructor(private registry?: RoomRegistry) {
+    this.restoreRegistrations();
     // Tự động dọn dẹp các phòng hết hạn sau mỗi 10 phút
     if (typeof setInterval !== "undefined") {
       const timer = setInterval(
@@ -44,6 +49,21 @@ export class RemoteRoomManager {
       );
       timer.unref?.();
     }
+  }
+
+  private emptyRoom(registration: RoomRegistration): RemoteRoomState {
+    return {...registration,phoneConnected:false,sensorData:{pitch:0,roll:0,yaw:0,isPourTilted:false,pourIntensity:0,isShaking:false,motionMagnitude:0,lastUpdated:0,pourArmed:false,calibrated:false},actions:[]};
+  }
+  private restoreRegistrations() {
+    for(const registration of this.registry?.read() || []) if(!this.rooms.has(registration.roomId)) {
+      this.rooms.set(registration.roomId,this.emptyRoom(registration));
+      this.packetOrders.set(registration.roomId,new PhonePacketOrder());
+    }
+  }
+  private saveRegistrations(force=false) {
+    if(!this.registry||(!force&&Date.now()-this.lastSaved<30000))return;
+    this.registry.write(Array.from(this.rooms.values()).map(({roomId,createdAt,lastActive})=>({roomId,createdAt,lastActive})));
+    this.lastSaved=Date.now();
   }
 
   public getLanIpAddress(): string {
@@ -96,10 +116,11 @@ export class RemoteRoomManager {
   }
 
   public createRoom(): RemoteRoomState {
+    this.restoreRegistrations();
     // Tạo mã PIN 6 chữ số ngẫu nhiên dễ nhớ (VD: 482195)
     let roomId = "";
     do {
-      roomId = Math.floor(100000 + Math.random() * 900000).toString();
+      roomId = randomInt(100000,1000000).toString();
     } while (this.rooms.has(roomId));
 
     const room: RemoteRoomState = {
@@ -122,12 +143,15 @@ export class RemoteRoomManager {
 
     this.rooms.set(roomId, room);
     this.packetOrders.set(roomId, new PhonePacketOrder());
+    this.saveRegistrations(true);
     return room;
   }
 
   public getRoom(roomId: string): RemoteRoomState | null {
+    if(!this.rooms.has(roomId))this.restoreRegistrations();
     const room = this.rooms.get(roomId);
     if (!room) return null;
+    if(Date.now()-room.lastActive>=ROOM_IDLE_TTL){this.rooms.delete(roomId);this.packetOrders.delete(roomId);return null;}
     return room;
   }
 
@@ -136,7 +160,7 @@ export class RemoteRoomManager {
     deviceName?: string,
     sessionId?: string,
   ): boolean {
-    const room = this.rooms.get(roomId);
+    const room = this.getRoom(roomId);
     if (!room) return false;
 
     room.phoneConnected = true;
@@ -153,6 +177,7 @@ export class RemoteRoomManager {
     room.phoneSessionId = sessionId;
     room.phoneDeviceName = deviceName || "Điện thoại thông minh";
     room.lastActive = Date.now();
+    this.saveRegistrations(true);
     this.notify(roomId);
     return true;
   }
@@ -162,7 +187,7 @@ export class RemoteRoomManager {
     data: Partial<RemoteRoomState["sensorData"]>,
     action?: RemoteRoomState["actions"][0],
   ): boolean {
-    const room = this.rooms.get(roomId);
+    const room = this.getRoom(roomId);
     if (!room) return false;
 
     if (data.sequence !== undefined) {
@@ -180,6 +205,7 @@ export class RemoteRoomManager {
       };
     }
     room.lastActive = Date.now();
+    this.saveRegistrations();
 
     if (action) {
       room.actions.push(action);
@@ -229,9 +255,8 @@ export class RemoteRoomManager {
 
   private cleanupExpiredRooms() {
     const now = Date.now();
-    const TWO_HOURS = 2 * 60 * 60 * 1000;
     this.rooms.forEach((room, roomId) => {
-      if (now - room.lastActive > TWO_HOURS) {
+      if (now - room.lastActive > ROOM_IDLE_TTL) {
         this.rooms.delete(roomId);
         this.packetOrders.delete(roomId);
         this.listeners.delete(roomId);
@@ -246,6 +271,6 @@ const globalForRemote = globalThis as unknown as {
 };
 
 export const remoteRoomManager =
-  globalForRemote.__remoteRoomManager || new RemoteRoomManager();
+  globalForRemote.__remoteRoomManager || new RemoteRoomManager(fileRoomRegistry(path.join(process.cwd(),"scratch","remote-rooms.json")));
 
 globalForRemote.__remoteRoomManager = remoteRoomManager;

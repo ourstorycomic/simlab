@@ -323,6 +323,8 @@ function Studio() {
   const [tools, setTools] = useState<"hand" | "phone" | null>(null),
     [handActive, setHandActive] = useState(false),
     [swipe, setSwipe] = useState(false);
+  const [cameraMounted,setCameraMounted] = useState(false);
+  const [cameraAutoStart,setCameraAutoStart] = useState(false);
   const hand = useRef<HandState>(createHandState()),
     dwell = useRef(new HandDwell<HTMLElement>()),
     swipeState = useRef({ x: 0, t: 0, ready: false, cooldown: 0 });
@@ -330,6 +332,7 @@ function Studio() {
   const lastPointingUpdate = useRef(0);
   useEffect(() => {
     setTools(null);setHandActive(false);setPointingFeedback(null);dwell.current.reset();
+    setCameraMounted(false);setCameraAutoStart(false);
     Object.assign(hand.current,createHandState());
   },[subject,selected?.id]);
   useEffect(() => {
@@ -363,7 +366,7 @@ function Studio() {
   );
   useEffect(() => {
     const openPhone = () => setTools("phone");
-    const openCamera = () => setTools("hand");
+    const openCamera = () => {setCameraMounted(true);setCameraAutoStart(true);setTools(null);};
     window.addEventListener("open-phone-tracking-camera", openCamera);
     window.addEventListener("open-remote-pairing", openPhone);
     return () => {
@@ -458,7 +461,6 @@ function Studio() {
           ),
     );
   const closeTools = () => {
-    if (tools === "hand") setHandActive(false);
     setTools(null);
   };
   return (
@@ -509,7 +511,7 @@ function Studio() {
               <button
                 className={tools === "hand" ? "is-active" : ""}
                 onClick={() =>
-                  tools === "hand" ? closeTools() : setTools("hand")
+                  tools === "hand" ? closeTools() : (setCameraMounted(true),setTools("hand"))
                 }
                 aria-pressed={tools === "hand"}
                 aria-label="Điều khiển bằng tay"
@@ -708,53 +710,12 @@ function Studio() {
           </footer>
         </div>
       )}
-      {tools === "hand" && (
-        <section
-          className="studio-tools-panel"
-          aria-label={
-            tools === "hand" ? "Thiết lập điều khiển tay" : "Kết nối điện thoại"
-          }
-        >
-          <header>
-            <strong>
-              {tools === "hand" ? "Điều khiển bằng tay" : "Kết nối điện thoại"}
-            </strong>
-            <button onClick={closeTools} aria-label="Đóng thiết lập">
-              <X size={17} />
-            </button>
-          </header>
-          {tools === "hand" ? (
-            <>
-              <p>
-                Đặt webcam trước mặt, giữ bàn tay trong khung hình. Bật camera
-                khi bạn sẵn sàng.
-              </p>
-              <HandTracker
-                handStateRef={hand}
-                autoStart={false}
-                onActiveChange={setHandActive}
-                subject={subject}
-                showGestureGuide
-              />
-              <label className="studio-check">
-                <input
-                  type="checkbox"
-                  checked={swipe}
-                  onChange={(e) => setSwipe(e.target.checked)}
-                />{" "}
-                Phất tay để đổi môn ở trang chọn bài
-              </label>
-              <small>
-                Bạn có thể dùng chuột bất cứ lúc nào. Camera chỉ bật sau khi bạn
-                bấm Bật camera.
-              </small>
-            </>
-          ) : (
-            <p>
-              Ghép điện thoại để dùng cảm biến nghiêng. Camera không cần bật khi
-              dùng điện thoại.
-            </p>
-          )}
+      {cameraMounted && (
+        <section key="camera-tools" className={tools === "hand" ? "studio-tools-panel" : "studio-camera-dock"} aria-label={tools === "hand" ? "Thiết lập điều khiển tay" : "Camera thao tác thu nhỏ"}>
+          {tools === "hand" && <header><strong>Điều khiển bằng tay</strong><button onClick={closeTools} aria-label="Thu gọn camera xuống góc"><X size={17}/></button></header>}
+          {tools === "hand" && <p>Đưa tay vào khung hình. Thu gọn bảng vẫn giữ nhận diện; bấm Tắt camera khi muốn ngừng.</p>}
+          <HandTracker key="hand-camera" handStateRef={hand} autoStart={cameraAutoStart} onActiveChange={setHandActive} subject={subject} showGestureGuide compact={tools !== "hand"} onExpand={()=>setTools("hand")}/>
+          {tools === "hand" && <label className="studio-check"><input type="checkbox" checked={swipe} onChange={event=>setSwipe(event.target.checked)}/> Phất tay để đổi môn ở trang chọn bài</label>}
         </section>
       )}
       <div

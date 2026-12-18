@@ -3,6 +3,7 @@ import React, { useMemo } from "react";
 import { physics2DPlot } from "@/lib/physics2d";
 import type { Physics2DId } from "@/lib/physics2dCatalog";
 import type { Parameters, SimulationState } from "@/lib/physicsStudio";
+import { physicsSweepVariable } from "@/lib/physics2dPlayback";
 
 const number = (n: number) =>
   Math.abs(n) >= 10000 || (Math.abs(n) > 0 && Math.abs(n) < 0.001)
@@ -17,8 +18,13 @@ export default function Physics2DPlot({
   p: Parameters;
   state: SimulationState;
 }) {
+  const d=physics2DPlot(id,p,state),minimum=d.min,maximum=d.max;
+  const sweep=physicsSweepVariable(id);
+  const curveKey=JSON.stringify(sweep?{...p,[sweep.key]:sweep.min}:p);
+  const curveParameters=useMemo(()=>JSON.parse(curveKey) as Parameters,[curveKey]);
+  const curveState=useMemo(()=>({time:0,angle:state.angle,angularVelocity:state.angularVelocity}),[state.angle,state.angularVelocity]);
   const graph = useMemo(() => {
-    const definition = physics2DPlot(id, p, state),
+    const definition = {...physics2DPlot(id, curveParameters, curveState),min:minimum,max:maximum},
       xs = Array.from(
         { length: 361 },
         (_, i) =>
@@ -54,7 +60,6 @@ export default function Physics2DPlot({
         })
         .join(" ");
     };
-    const marker = definition.sample(definition.marker);
     return {
       definition,
       low,
@@ -63,10 +68,9 @@ export default function Physics2DPlot({
       Y,
       firstPath: path(first),
       secondPath: path(second),
-      marker,
     };
-  }, [id, p, state]);
-  const d = graph.definition;
+  }, [id,curveParameters,curveState,minimum,maximum]);
+  const marker=d.sample(d.marker);
   return (
     <svg
       className="physics-research-plot"
@@ -123,7 +127,7 @@ export default function Physics2DPlot({
           strokeWidth="2.5"
         />
       )}
-      {Number.isFinite(graph.marker) &&
+      {Number.isFinite(marker) &&
         d.marker >= d.min &&
         d.marker <= d.max && (
           <>
@@ -137,7 +141,7 @@ export default function Physics2DPlot({
             />
             <circle
               cx={graph.X(d.marker)}
-              cy={graph.Y(graph.marker)}
+              cy={graph.Y(marker)}
               r="5"
               fill="#397956"
               stroke="white"

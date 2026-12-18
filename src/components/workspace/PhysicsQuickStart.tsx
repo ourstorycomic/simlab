@@ -88,7 +88,7 @@ export default function PhysicsQuickStart({
           <span>
             {moving
               ? "Bấm Chạy; dùng Tạm dừng để đọc kết quả."
-              : "Đổi thông số và quan sát mô hình cập nhật."}
+              : lesson.id==="circuit"?"Bấm Đóng mạch để cấp điện; Ngắt mạch để dừng.":"Bấm Chạy khảo sát để tự quét thông số, hoặc điều chỉnh thủ công."}
           </span>
         </figcaption>
       </figure>

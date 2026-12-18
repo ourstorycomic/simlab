@@ -24,6 +24,10 @@ import Physics2DWorkbench from "../src/app/physics/components/Physics2DWorkbench
 import { PhysicsLessonContext } from "../src/components/workspace/PhysicsLessonSupport";
 import PhysicsLessonIllustration from "../src/components/workspace/PhysicsLessonIllustration";
 import PhysicsQuickStart from "../src/components/workspace/PhysicsQuickStart";
+import Pendulum from "../src/app/physics/components/Pendulum";
+import Circuit from "../src/app/physics/components/Circuit";
+import Optics from "../src/app/physics/components/Optics";
+import { PHYSICS_SWEEP_SECONDS,physicsPlaybackDelta,physicsSweepVariable,physicsSweepValue } from "../src/lib/physics2dPlayback";
 
 let passed = 0;
 function test(name: string, run: () => void) {
@@ -40,6 +44,66 @@ function near(actual: number, expected: number, tolerance = 1e-8) {
 const result = (id: Physics2DId, p = physics2DDefaults(id), time = 0) =>
   evaluate(id, p, { ...initialSimulation(p), time });
 const original = new Set(["pendulum", "circuit", "optics"]);
+
+test("closed-form clocks preserve elapsed time at 4/10/30/60 FPS, five-times speed and after dropped frames",()=>{
+  near(physicsPlaybackDelta(1000,1250,5),1.25);
+  near(physicsPlaybackDelta(1250,1000),0);
+  near(physicsPlaybackDelta(NaN,1000),0);
+  for(const id of Array.from(PHYSICS_2D_DYNAMIC)){
+    const p=physics2DDefaults(id);
+    for(const fps of [4,10,30,60]){
+      let state=initialSimulation(p);
+      for(let frame=1;frame<=fps;frame++)state=stepPhysics2D(id,p,state,physicsPlaybackDelta((frame-1)*1000/fps,frame*1000/fps,5));
+      near(state.time,Math.min(5,physics2DDuration(id,p)));
+    }
+    const recovered=stepPhysics2D(id,p,initialSimulation(p),physicsPlaybackDelta(1000,2000));
+    near(recovered.time,Math.min(1,physics2DDuration(id,p)));
+    near(evaluate(id,p,recovered).plot,result(id,p,recovered.time).plot);
+  }
+});
+
+test("every lesson exposes a named play/pause action next to the model, with honest labels for static investigations",()=>{
+  for(const lesson of PHYSICS_2D_LESSONS){
+    const component=lesson.id==="pendulum"?<Pendulum/>:lesson.id==="circuit"?<Circuit/>:lesson.id==="optics"?<Optics/>:<Physics2DWorkbench lesson={lesson}/>;
+    const markup=renderToStaticMarkup(component);
+    assert.ok(markup.includes('aria-label="Điều khiển phát thí nghiệm"'),lesson.id);
+    assert.ok(markup.indexOf('class="experiment-stage"')<markup.indexOf('class="experiment-playback"'),lesson.id+" playback beside model");
+    assert.ok(markup.indexOf('class="experiment-playback"')<markup.indexOf('class="experiment-readings"'),lesson.id+" playback above measurements");
+    assert.ok(markup.includes(lesson.id==="circuit"?"Đóng mạch":PHYSICS_2D_DYNAMIC.has(lesson.id)||lesson.id==="pendulum"?"Chạy mô phỏng":"Chạy khảo sát"),lesson.id+" action");
+    assert.ok(markup.includes("Space để chạy / dừng"));
+  }
+});
+
+test("eight static investigations sweep a stated variable within bounds without changing other parameters",()=>{
+  const ids=PHYSICS_2D_LESSONS.filter(lesson=>!original.has(lesson.id)&&!PHYSICS_2D_DYNAMIC.has(lesson.id));
+  assert.equal(ids.length,8);
+  for(const lesson of ids){
+    const variable=physicsSweepVariable(lesson.id)!;
+    assert.ok(variable,lesson.id);
+    near(physicsSweepValue(lesson.id,-1)!.value,variable.min);
+    near(physicsSweepValue(lesson.id,PHYSICS_SWEEP_SECONDS+1)!.value,variable.max);
+    for(const time of [0,2.5,5,7.5,10]){
+      const sample=physicsSweepValue(lesson.id,time)!;
+      const p=physics2DDefaults(lesson.id),swept={...p,[sample.key]:sample.value};
+      assert.ok(sample.value>=variable.min&&sample.value<=variable.max);
+      for(const key of Object.keys(p))if(key!==sample.key)assert.equal(swept[key],p[key]);
+      assert.ok(!/NaN/.test(renderToStaticMarkup(<Physics2DPlot id={lesson.id} p={swept} state={initialSimulation(p)}/>)),lesson.id);
+    }
+  }
+  assert.equal(physicsSweepValue("spring",1),null);
+});
+
+test("oscilloscope curves hold a stable four-period window while their marker moves and keep the exact function",()=>{
+  for(const id of ["spring","waves"] as const){
+    const p=physics2DDefaults(id),state=initialSimulation(p),start=physics2DPlot(id,p,state),span=start.max-start.min;
+    for(const fraction of [0,.01,.3,.99,1,2.2,4.9]){
+      const time=Math.min(physics2DDuration(id,p),span*fraction),graph=physics2DPlot(id,p,{...state,time});
+      assert.ok(time>=graph.min-1e-8&&time<=graph.max+1e-8);
+      if(fraction<1){near(graph.min,start.min);near(graph.max,start.max);}
+      near(graph.sample(time),result(id,p,time).plot);
+    }
+  }
+});
 
 test("20 complete lessons in six groups, unique links, procedures, questions and scientific sources", () => {
   assert.equal(PHYSICS_2D_LESSONS.length, 20);

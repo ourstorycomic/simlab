@@ -12,6 +12,8 @@ import {
   RotateCcw,
   SlidersHorizontal,
   X,
+  Play,
+  Pause,
 } from "lucide-react";
 
 export type Reading = { label: string; value: string; unit?: string };
@@ -107,6 +109,8 @@ export default function ExperimentWorkspace({
   actions,
   onReset,
   guide,
+  playback,
+  getLiveSnapshot,
 }: {
   title: string;
   code: string;
@@ -118,6 +122,8 @@ export default function ExperimentWorkspace({
   actions?: React.ReactNode;
   onReset: () => void;
   guide: React.ReactNode;
+  playback?: {running:boolean;onToggle:()=>void;startLabel?:string;pauseLabel?:string;time?:number;duration?:number;rate?:number;onRate?:(rate:number)=>void};
+  getLiveSnapshot?:()=>Reading[];
 }) {
   const [focus, setFocus] = useState(false);
   const [settings, setSettings] = useState(true);
@@ -169,7 +175,7 @@ export default function ExperimentWorkspace({
       ...records.slice(-99),
       {
         time: new Date().toLocaleTimeString("vi-VN"),
-        values: allReadings.map((r) => r.value),
+        values: (getLiveSnapshot?.() || allReadings).map((r) => r.value),
       },
     ];
     setRecords(next);
@@ -203,6 +209,9 @@ export default function ExperimentWorkspace({
   };
   return (
     <section
+      tabIndex={0}
+      onPointerDownCapture={event=>{if((event.target as Element).closest("svg")&&!(event.target as Element).closest("button"))event.currentTarget.focus({preventScroll:true});}}
+      onKeyDown={event=>{if(playback&&event.code==="Space"&&!event.repeat&&!(event.target as Element).closest('input,select,textarea,button,[contenteditable="true"]')&&!document.querySelector('[role="dialog"][aria-modal="true"]')){event.preventDefault();playback.onToggle();}}}
       className={`experiment-workspace ${focus ? "experiment-focus" : ""} ${settings ? "" : "settings-collapsed"}`}
       aria-label={title}
     >
@@ -264,6 +273,7 @@ export default function ExperimentWorkspace({
             {instruction}
           </div>
           <div className="experiment-stage">{children}</div>
+          {playback&&<div className="experiment-playback" role="group" aria-label="Điều khiển phát thí nghiệm"><button className="ui-button ui-button-primary" aria-pressed={playback.running} onClick={playback.onToggle}>{playback.running?<Pause size={18}/>:<Play size={18}/>} {playback.running?(playback.pauseLabel||"Tạm dừng"):(playback.startLabel||"Chạy mô phỏng")}</button>{playback.time!==undefined&&<span className="experiment-playback-time">t = {playback.time.toLocaleString("vi-VN",{maximumFractionDigits:3})} s</span>}{playback.onRate&&<label>Tốc độ <select aria-label="Tốc độ phát mô phỏng" value={playback.rate} onChange={event=>playback.onRate?.(Number(event.target.value))}>{[.5,1,2,5].map(rate=><option key={rate} value={rate}>{rate}×</option>)}</select></label>}<small>Nhấp vùng mô hình · Space để chạy / dừng</small></div>}
           <dl className="experiment-readings">
             {readings.map((r) => (
               <div key={r.label}>

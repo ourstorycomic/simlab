@@ -2,10 +2,12 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import QRCode from "qrcode";
+import Image from "next/image";
 import "./DeviceMotionControlBar.css";
 import { deviceSensors } from "@/lib/deviceSensors";
 import { playLabSound } from "./ChemistryRealisticModels";
 import { remoteSyncService } from "@/lib/remoteSyncService";
+import { phoneControllerUrl, pairingUrlMatchesRoom } from "@/lib/remotePairingUrl";
 import {
   Smartphone,
   CheckCircle2,
@@ -22,6 +24,12 @@ interface RemotePairingModalProps {
   onClose: () => void;
   onPhoneConnected?: (deviceName: string) => void;
 }
+async function pairingRequest(url: string, init: RequestInit = {}) {
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),6000);
+  try { return await fetch(url,{...init,signal:controller.signal,cache:"no-store"}); }
+  finally { clearTimeout(timer); }
+}
 
 export default function RemotePairingModal({
   isOpen,
@@ -34,6 +42,9 @@ export default function RemotePairingModal({
   const [connectedDevice, setConnectedDevice] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [copyHint, setCopyHint] = useState("");
+  const [pairingError,setPairingError] = useState("");
+  const [pairingNotice,setPairingNotice] = useState("");
+  const [qrImage,setQrImage] = useState("");
   const linkInput = useRef<HTMLInputElement>(null);
 
   const eventSourceRef = useRef<EventSource | null>(null);
@@ -41,7 +52,8 @@ export default function RemotePairingModal({
   const autoCloseTimerRef = useRef<NodeJS.Timeout | null>(null);
   const phoneSessionRef = useRef<string | null>(null);
   const actionIds = useRef(new Set<string>());
-  const qrCanvas = useRef<HTMLCanvasElement>(null);
+  const currentRoom = useRef(roomId);
+  currentRoom.current = roomId;
   const createRoomRef = useRef<() => Promise<void>>(async () => {});
   const preparedAttempted = useRef(false);
   const creatingRoom = useRef(false);
@@ -55,12 +67,37 @@ export default function RemotePairingModal({
     };
   }, []);
 
-  // Tạo mã phòng khi modal mở ra (giữ phòng cũ nếu đã tạo)
+  // Revalidate before showing a QR, including a tab left open over a server restart.
   useEffect(() => {
-    if (isOpen && !roomId) {
-      void createRoomRef.current();
-    }
-  }, [isOpen, roomId]);
+    if(!isOpen)return;
+    let cancelled=false, checking=false;
+    const check = async (foreground=false) => {
+      if(checking)return;checking=true;
+      const id=currentRoom.current;
+      if(!id){await createRoomRef.current();checking=false;return;}
+      if(foreground)setLoading(true);
+      try {
+        const response=await pairingRequest(`/api/remote/room?roomId=${id}`);
+        if(cancelled||currentRoom.current!==id)return;
+        if(response.status===404){
+          setPairingNotice("Mã cũ không còn hiệu lực. Đã tạo mã ghép mới bên dưới.");
+          await createRoomRef.current();
+        }else if(!response.ok)throw new Error("Chưa kiểm tra được mã ghép. Thử lại khi máy chủ sẵn sàng.");
+        else {
+          const data=await response.json();
+          if(cancelled||currentRoom.current!==id)return;
+          if(data.room?.roomId!==id)throw new Error("Mã ghép trả về không khớp.");
+          setLanUrl(data.phoneTestUrl||phoneControllerUrl(window.location.origin,data.lanIp,id));
+          setPairingError("");
+        }
+      }catch{
+        if(!cancelled)setPairingError("Chưa kết nối được máy chủ để kiểm tra mã. Giữ trang này mở; mã QR sẽ hiện lại khi kết nối ổn định.");
+      }finally{checking=false;if(!cancelled)setLoading(false);}
+    };
+    void check(true);
+    const timer=setInterval(()=>void check(),10000);
+    return()=>{cancelled=true;clearInterval(timer);};
+  }, [isOpen]);
 
   const handlePhoneConnected = (name: string) => {
     setConnectedDevice(name);
@@ -84,7 +121,9 @@ export default function RemotePairingModal({
     if (creatingRoom.current) return;
     creatingRoom.current = true;
     setLoading(true);
+    setPairingError("");
     setConnectedDevice(null);
+    if(autoCloseTimerRef.current)clearTimeout(autoCloseTimerRef.current);
     phoneConnectedNotifiedRef.current = false;
 
     try {
@@ -93,7 +132,7 @@ export default function RemotePairingModal({
         preparedAttempted.current = true;
         try {
           const setup = await (
-            await fetch("/api/remote/room", { cache: "no-store" })
+            await pairingRequest("/api/remote/room")
           ).json();
           prepared = setup.phoneTest || null;
         } catch {
@@ -101,63 +140,41 @@ export default function RemotePairingModal({
         }
       }
       if (prepared) {
-        const res = await fetch(`/api/remote/room?roomId=${prepared.roomId}`, {
+        const res = await pairingRequest(`/api/remote/room?roomId=${prepared.roomId}`, {
           cache: "no-store",
         });
         if (res.ok) {
           phoneSessionRef.current = null;
           actionIds.current.clear();
           deviceSensors.resetRemoteSession();
-          setRoomId(prepared.roomId);
+          currentRoom.current=prepared.roomId;setRoomId(prepared.roomId);
           setLanUrl(prepared.url);
           startListeningToPhone(prepared.roomId);
           return;
         }
       }
-      const res = await fetch("/api/remote/room", {
+      const res = await pairingRequest("/api/remote/room", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "create" }),
       });
       const data = await res.json();
+      if(!res.ok||!data.success||!data.room)throw new Error("Không tạo được mã ghép. Kiểm tra máy chủ rồi bấm Đổi mã để thử lại.");
 
       if (data.success && data.room) {
         const id = data.room.roomId;
         phoneSessionRef.current = null;
         actionIds.current.clear();
         deviceSensors.resetRemoteSession();
-        setRoomId(id);
+        currentRoom.current=id;setRoomId(id);
 
-        let currentHost = "";
-        if (typeof window !== "undefined") {
-          const isLocalhost =
-            window.location.hostname === "localhost" ||
-            window.location.hostname === "127.0.0.1";
-          const isValidLan =
-            data.lanIp &&
-            (data.lanIp.startsWith("192.168.") ||
-              data.lanIp.startsWith("10.") ||
-              /^172\.(1[6-9]|2[0-9]|3[0-1])\./.test(data.lanIp));
-
-          // Chỉ dùng LAN IP khi đang chạy local và có IP hợp lệ để điện thoại cùng Wi-Fi vào được
-          if (isLocalhost && isValidLan) {
-            currentHost = `${window.location.protocol}//${data.lanIp}:${window.location.port || "3000"}`;
-          } else {
-            // Trên Vercel hoặc domain online, luôn dùng chính xác domain của web
-            currentHost = window.location.origin;
-          }
-        } else {
-          currentHost = data.baseUrl || "";
-        }
-
-        const targetUrl = `${currentHost}/remote?room=${id}`;
-        setLanUrl(targetUrl);
+        setLanUrl(phoneControllerUrl(window.location.origin,data.lanIp,id));
 
         // Mở kết nối thời gian thực: Ưu tiên Supabase Realtime Broadcast + fallback SSE
         startListeningToPhone(id);
       }
     } catch (e) {
-      console.error("Lỗi tạo phòng ghép nối:", e);
+      setPairingError(e instanceof Error?e.message:"Không tạo được mã ghép. Hãy thử lại.");
     } finally {
       creatingRoom.current = false;
       setLoading(false);
@@ -207,12 +224,14 @@ export default function RemotePairingModal({
       sse.onmessage = (event) => {
         try {
           const room = JSON.parse(event.data);
+          if(room.roomId!==currentRoom.current)return;
           if (
             room.phoneSessionId &&
             phoneSessionRef.current !== room.phoneSessionId
           ) {
             phoneSessionRef.current = room.phoneSessionId;
             deviceSensors.resetRemoteSession();
+            phoneConnectedNotifiedRef.current=false;
           }
           if (room.phoneConnected && !phoneConnectedNotifiedRef.current) {
             const name = room.phoneDeviceName || "Điện thoại";
@@ -255,13 +274,16 @@ export default function RemotePairingModal({
   };
 
   useEffect(() => {
-    if (isOpen && lanUrl && qrCanvas.current)
-      void QRCode.toCanvas(qrCanvas.current, lanUrl, {
+    setQrImage("");
+    if(!isOpen||!lanUrl||loading||pairingError||!pairingUrlMatchesRoom(lanUrl,roomId))return;
+    let current=true;
+    void QRCode.toDataURL(lanUrl, {
         width: 192,
         margin: 2,
         errorCorrectionLevel: "M",
-      }).catch(() => {});
-  }, [isOpen, lanUrl]);
+      }).then(value=>{if(current)setQrImage(value);}).catch(()=>{if(current)setCopyHint("Không tạo được ảnh QR. Có thể nhập mã PIN trên điện thoại.");});
+    return()=>{current=false;};
+  }, [isOpen, lanUrl, loading, pairingError, roomId]);
   if (!isOpen) return null;
 
   return (
@@ -300,6 +322,8 @@ export default function RemotePairingModal({
             </p>
           </div>
         </div>
+        {pairingNotice&&<p className="pairing-copy-hint" role="status">{pairingNotice}</p>}
+        {pairingError&&<p className="pairing-error" role="alert">{pairingError}</p>}
 
         <ol className="pairing-instructions">
           <li>
@@ -392,7 +416,7 @@ export default function RemotePairingModal({
               Mã PIN Ghép Nối
             </span>
             <div className="pairing-pin font-semibold font-mono text-emerald-700 bg-white px-3 py-2 rounded-xl border border-emerald-500/40 shadow-inner my-1">
-              {roomId ? `${roomId.slice(0, 3)} ${roomId.slice(3)}` : "------"}
+              {!loading&&!pairingError&&roomId ? `${roomId.slice(0, 3)} ${roomId.slice(3)}` : "------"}
             </div>
             <p className="text-[10px] text-slate-500 mt-1">
               Nhập mã này trên điện thoại tại trang <strong>/remote</strong>
@@ -404,18 +428,17 @@ export default function RemotePairingModal({
             <span className="text-[11px] text-slate-600 font-bold mb-2 uppercase tracking-wider">
               Hoặc Quét Mã QR
             </span>
-            {lanUrl ? (
+            {qrImage&&!loading&&!pairingError ? (
               <div className="pairing-qr p-2 bg-white rounded-xl border border-slate-200">
-                <canvas
-                  ref={qrCanvas}
-                  role="img"
-                  aria-label="Mã QR kết nối điện thoại được tạo trên thiết bị"
+                <Image
+                  unoptimized src={qrImage} width={192} height={192}
+                  alt="Mã QR kết nối điện thoại được tạo trên thiết bị"
                   className="w-36 h-36 sm:w-40 sm:h-40 object-contain rounded-md"
                 />
               </div>
             ) : (
               <div className="w-36 h-36 bg-white rounded-2xl flex items-center justify-center text-slate-500 text-xs">
-                Đang tạo QR...
+                {pairingError?"Chưa có QR hợp lệ":"Đang kiểm tra mã QR…"}
               </div>
             )}
             <span className="text-[10px] text-emerald-700 font-semibold mt-2">
@@ -431,11 +454,12 @@ export default function RemotePairingModal({
             aria-label="Địa chỉ mở trên điện thoại"
             type="text"
             readOnly
-            value={lanUrl}
+            value={!loading&&!pairingError?lanUrl:""}
             className="flex-1 bg-transparent px-2 text-slate-600 font-mono text-[11px] outline-none truncate"
           />
           <button
             onClick={handleCopyLink}
+            disabled={loading||!!pairingError||!pairingUrlMatchesRoom(lanUrl,roomId)}
             className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 hover:text-slate-900 rounded-lg font-bold text-[11px] transition-all flex items-center gap-1.5 shrink-0"
           >
             {copied ? (
@@ -463,7 +487,7 @@ export default function RemotePairingModal({
             Không nhập 127.0.0.1 hoặc localhost trên điện thoại: đó là địa chỉ
             riêng của chính điện thoại. Dùng đúng địa chỉ trong ô phía trên,
             cùng Wi‑Fi với máy tính. Nếu vẫn không vào được, kiểm tra Wi‑Fi
-            khách có chặn thiết bị hoặc Windows có chặn cổng 3000 không.
+            khách có chặn thiết bị hoặc Windows có chặn cổng của liên kết bên trên không.
           </p>
         </details>
         <p className="pairing-control-note">

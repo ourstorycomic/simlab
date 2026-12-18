@@ -5,6 +5,12 @@ export type DesktopCameraCommand = "orbit-left" | "orbit-right" | "orbit-up" | "
 export type DesktopLabCommand = { type: "vessel"; action: DesktopVesselCommand } | { type: "camera"; action: DesktopCameraCommand } | { type: "select"; index: 0 | 1 } | { type: "pour" | "cabinet" | "home" };
 export interface DesktopPose { position: [number, number, number]; tilt: number; pitch: number; }
 export interface DesktopObstacle { position: [number, number, number]; height: number; radius?: number; }
+export function apparatusDragMode(input: {mode:"auto"|"move"|"lift"|"tilt";localHeight:number;height:number;shiftKey?:boolean;altKey?:boolean}) {
+  if(input.shiftKey)return "lift";
+  if(input.altKey)return "tilt";
+  if(input.mode!=="auto")return input.mode;
+  return input.localHeight>input.height*.72?"tilt":"free";
+}
 
 export function desktopLabCommand(event: {key: string; ctrlKey?: boolean; metaKey?: boolean; altKey?: boolean}, context: {typing?: boolean; modalOpen?: boolean; inWorkspace?: boolean} = {}): DesktopLabCommand | null {
   if (context.typing || context.modalOpen || context.inWorkspace === false || event.ctrlKey || event.metaKey || event.altKey) return null;
