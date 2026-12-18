@@ -49,6 +49,8 @@ import {
   phoneMotionFresh,
   controlledPourGate,
   controlledTransferAmount,
+  controlledVesselMouth,
+  assistedPhonePourPose,
 } from "@/lib/phoneControl";
 import { useDeviceSensors } from "@/hooks/useDeviceSensors";
 
@@ -64,11 +66,10 @@ import {
   type PourMotion,
 } from "@/lib/vesselMotion";
 import Lab3DFullHandModel from "./Lab3DFullHandModel";
-import { simulatorRestHandPoints } from "@/lib/simulatorHand";
+import { simulatorRestHandPoints, simulatorHoldingHandPoints } from "@/lib/simulatorHand";
 import Lab3DAITeacher from "./Lab3DAITeacher";
 import Lab3DAITutorVoice from "./Lab3DAITutorVoice";
 import Lab3DReactionEffects from "./Lab3DReactionEffects";
-import Lab3DHoldingHand from "./Lab3DHoldingHand";
 import RealisticWaterStream from "./RealisticWaterStream";
 import WebGLErrorBoundary from "./WebGLErrorBoundary";
 import SceneLifecycle from "./SceneLifecycle";
@@ -325,7 +326,6 @@ function createBeakerLabelTexture(
 function InteractiveVessel({
   item,
   isSelected,
-  isTarget,
   isHovered,
   isCabinetModalOpen = false,
   isPhoneActive = false,
@@ -337,7 +337,6 @@ function InteractiveVessel({
 }: {
   item: InteractiveWorkbenchItem;
   isSelected: boolean;
-  isTarget: boolean;
   isHovered: boolean;
   isCabinetModalOpen?: boolean;
   isPhoneActive?: boolean;
@@ -510,22 +509,6 @@ function InteractiveVessel({
             }
           />
 
-          {/* 2. Vòng tròn chỉ thị khi là đích rót dung dịch vào */}
-          {isTarget && (
-            <mesh
-              position={[0, mouthH + 0.03, 0]}
-              rotation={[-Math.PI / 2, 0, 0]}
-            >
-              <ringGeometry args={[0.086, 0.09, 64]} />
-              <meshBasicMaterial
-                color="#718d60"
-                transparent
-                opacity={0.7}
-                side={THREE.DoubleSide}
-              />
-            </mesh>
-          )}
-
           {/* 3. Chỉ báo trực quan Hover Target: Tay đang đưa tới gần bình */}
           {isHovered && !item.heldBy && (
             <mesh
@@ -582,11 +565,6 @@ function InteractiveVessel({
             </mesh>
           )}
 
-          {(item.heldBy === "phone" || item.heldBy === "user") && (
-            <group position={[0, gripY, 0]}>
-              <Lab3DHoldingHand showSleeve={false} scale={1} />
-            </group>
-          )}
         </group>
       </group>
     </>
@@ -962,7 +940,7 @@ function SceneContent({
         ((sensorData.trackingMode !== "camera" && !handPositionMode) || opticalPose)
       ) {
         bottle.heldBy = "phone";
-        const pose = opticalPose
+        const rawPose = opticalPose
           ? {
               ...opticalPose,
               ...(sensorData.orientationTracked
@@ -975,6 +953,7 @@ function SceneContent({
                 : {}),
             }
           : phoneBottlePose(sensorData, bottle.defaultPosition);
+        const pose = assistedPhonePourPose(rawPose, beaker.position, sensorData.pourArmed, getVesselMouthHeight(bottle.type), getVesselMouthHeight(beaker.type));
         const blend = 1 - Math.exp(-18 * Math.max(0, delta));
         for (let axis = 0; axis < 3; axis++)
           bottle.position[axis] +=
@@ -1150,7 +1129,6 @@ function SceneContent({
           key={it.id}
           item={it}
           isSelected={selectedItemId === it.id}
-          isTarget={pourState?.targetId === it.id}
           isHovered={hoveredItemId === it.id}
           isCabinetModalOpen={isCabinetModalOpen}
           isPhoneActive={it.heldBy === "phone"}
@@ -1161,6 +1139,7 @@ function SceneContent({
           onDesktopEnd={onDesktopEnd}
         />
       ))}
+      <PourAimGuide items={itemsRef} />
 
       {/* Dòng nước chảy thực tế cong trọng lực từ miệng bình này sang bình khác */}
       {pourState && (
@@ -1210,6 +1189,46 @@ function SceneContent({
   );
 }
 
+function PourAimGuide({ items }: { items: MutableRefObject<InteractiveWorkbenchItem[]> }) {
+  const group = useRef<THREE.Group>(null), target = useRef<THREE.Mesh>(null), impact = useRef<THREE.Mesh>(null);
+  const line = useMemo(() => {
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute("position", new THREE.BufferAttribute(new Float32Array(6), 3));
+    geometry.setAttribute("lineDistance", new THREE.BufferAttribute(new Float32Array(2), 1));
+    const result = new THREE.Line(geometry, new THREE.LineDashedMaterial({ color: "#9d6e29", dashSize: .014, gapSize: .012, transparent: true, opacity: .9, depthTest: false, depthWrite: false, toneMapped: false }));
+    result.frustumCulled = false;
+    result.renderOrder = 1000;
+    return result;
+  }, []);
+  useEffect(() => () => { line.geometry.dispose(); line.material.dispose(); }, [line]);
+  useFrame(() => {
+    const bottle = items.current.find(item => item.id === "bottle-reagent");
+    const cup = items.current.find(item => item.id === "beaker-1");
+    const visible = !!bottle && !!cup && (bottle.heldBy === "phone" || bottle.heldBy === "user");
+    if (!group.current) return;
+    group.current.visible = visible;
+    if (!visible || !bottle || !cup) return;
+    const mouth = controlledVesselMouth(bottle.position,bottle.tiltAngle,bottle.pitchAngle || 0,getVesselMouthHeight(bottle.type));
+    const rim = cup.position[1] + getVesselMouthHeight(cup.type) + .008;
+    target.current?.position.set(cup.position[0],rim,cup.position[2]);
+    impact.current?.position.set(mouth[0],rim+.002,mouth[2]);
+    const aligned = Math.hypot(mouth[0]-cup.position[0],mouth[2]-cup.position[2]) < .075;
+    const color = aligned ? "#1e7454" : "#9d6e29";
+    if (impact.current) (impact.current.material as THREE.MeshBasicMaterial).color.set(color);
+    line.material.color.set(color);
+    line.visible = mouth[1] > rim;
+    const positions = line.geometry.getAttribute("position") as THREE.BufferAttribute;
+    positions.setXYZ(0,...mouth); positions.setXYZ(1,mouth[0],rim,mouth[2]); positions.needsUpdate = true;
+    const distances = line.geometry.getAttribute("lineDistance") as THREE.BufferAttribute;
+    distances.setX(1,Math.max(0,mouth[1]-rim)); distances.needsUpdate = true;
+  });
+  return <group ref={group} visible={false} name="pour-aim-guide">
+    <mesh ref={target} rotation={[-Math.PI/2,0,0]} renderOrder={1000}><ringGeometry args={[.075,.081,48]}/><meshBasicMaterial color="#1e7454" transparent opacity={.9} toneMapped={false} depthTest={false} depthWrite={false} side={THREE.DoubleSide}/></mesh>
+    <mesh ref={impact} rotation={[-Math.PI/2,0,0]} renderOrder={1001}><ringGeometry args={[.009,.015,24]}/><meshBasicMaterial color="#9d6e29" transparent opacity={.9} toneMapped={false} depthTest={false} depthWrite={false} side={THREE.DoubleSide}/></mesh>
+    <primitive object={line} />
+  </group>;
+}
+
 function TrackedWorkbenchHands({
   hand,
   items,
@@ -1232,9 +1251,10 @@ function TrackedWorkbenchHands({
     gl.domElement.addEventListener("pointermove",move);
     return()=>gl.domElement.removeEventListener("pointermove",move);
   },[camera,gl]);
-  const fallbackPose = useCallback(() =>
-    items.current.some(item => item.heldBy === "phone" || item.heldBy === "user") ? null : pointerPose.current || idlePose,
-  [items, idlePose]);
+  const fallbackPose = useCallback(() => {
+    const held = items.current.find(item => item.heldBy === "phone" || item.heldBy === "user");
+    return held ? simulatorHoldingHandPoints(held.position, held.tiltAngle, held.pitchAngle || 0) : pointerPose.current || idlePose;
+  }, [items, idlePose]);
   const gripAnchor = useCallback(() => {
     const bottle = items.current.find(item => item.heldBy === "phone");
     if (!bottle || deviceSensors.getData().trackingMode !== "hand") return null;

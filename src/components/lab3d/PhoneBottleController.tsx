@@ -84,7 +84,7 @@ export default function PhoneBottleController(props: PhoneBottleControllerProps)
       <div className="bottle-live-row"><span>{props.trackingMode === "camera" && !props.sensorMode ? "Webcam theo dõi dấu" : `${Math.round(props.roll)}°`}</span><span>Cốc nhận <b>{Math.round(props.receiverFill * 100)}%</b></span></div>
       {!props.sensorMode && props.trackingMode !== "camera" && <label className="bottle-angle">Nghiêng bình<input aria-label="Nghiêng trái phải" type="range" min="-70" max="70" value={props.roll} onChange={event => props.onRoll(Number(event.target.value))}/></label>}
       <p className="bottle-status" role="status" data-pouring={props.pouring}>{props.status}</p>
-      <p className="bottle-gesture-hint">{props.trackingMode === "hand" ? "Di chuyển tay trước webcam · nghiêng điện thoại để rót" : props.trackingMode === "camera" ? "Hướng dấu về webcam · di chuyển và nghiêng điện thoại" : "Giữ và kéo bình để di chuyển · nghiêng để rót"}</p>
+      <p className="bottle-gesture-hint">{props.trackingMode === "hand" ? "Nâng / dịch tay · dốc hoặc nghiêng điện thoại để rót" : props.trackingMode === "camera" ? "Hướng dấu về webcam · di chuyển và nghiêng điện thoại" : "Giữ và kéo bình để di chuyển · nghiêng để rót"}</p>
     </section>
   );
 }

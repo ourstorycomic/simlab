@@ -4,6 +4,8 @@ The default phone workflow now combines the computer webcam's palm position with
 
 The webcam processes frames locally. No camera frames are sent through the pairing channel. The channel carries orientation, explicit hold/release and existing lab actions. The webcam does not infer a phone's absolute position or depth; the palm moves the vessel horizontally/vertically in the workbench plane. Keep wrist and finger knuckles visible. Occlusion can prevent hand detection. Marker tracking, touch control and experimental acceleration estimates remain available under Settings.
 
+Forward tipping and sideways tilt both control the bottle's inclination in this guided workbench plane. There is no separate 28-degree pitch lock. While held, a smoothly fading alignment aid makes corrections of at most 10 cm when the mouth is already near and above the receiving cup; it never retrieves a distant bottle or authorizes a wrong-way/unheld pour. A dotted falling line and a ring over the cup show where to aim. The old blue holding glove has been removed from the chemistry workspace, so it cannot overlap the tracked skin hand; the same connected skin provides the camera-off holding pose.
+
 During this workflow hand signs cannot open the chemical cabinet, dwell-select a reagent or activate the tutor microphone. Gesture voice input requires a separate, unchecked-by-default opt-in and is suspended while a paired phone is sending motion. Manual hold-to-talk remains available.
 
 ## Guards

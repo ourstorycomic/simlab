@@ -21,7 +21,7 @@ import {
   remoteSyncService,
   type RemoteActionPayload,
 } from "@/lib/remoteSyncService";
-import { PHONE_SIGNAL_TIMEOUT, type PhoneMotion } from "@/lib/phoneControl";
+import { assistedPhonePourPose, PHONE_SIGNAL_TIMEOUT, type PhoneMotion } from "@/lib/phoneControl";
 import { phoneControllerPacket, phoneHttpDue, phoneNetworkReady, PHONE_SEND_INTERVAL, PHONE_UI_INTERVAL } from "@/lib/phoneController";
 import {
   Smartphone,
@@ -103,7 +103,8 @@ function RemoteController() {
   controls.current = { mode, trackingMode, trackingEpoch, touch, manualRoll, armed };
   const preview = phoneControllerPacket({ ...controls.current, sensor: sensors, networkReady, now });
   const ready = preview.calibrated;
-  const { roll } = preview;
+  const { roll, pitch } = preview;
+  const bottleAngle = -assistedPhonePourPose({position:[0,0,0],tilt:-roll*Math.PI/180,pitch:pitch*Math.PI/180},[1,0,0],false).tilt*180/Math.PI;
 
   const receive = useCallback((action: RemoteActionPayload) => {
     if (action.origin !== "laptop" || action.timestamp <= lastAction.current)
@@ -461,7 +462,7 @@ function RemoteController() {
               {feedbackFresh && feedback.inputMode === "desktop" && <button className="phone-reclaim" onClick={() => action({ type: "take_control" })}>Nhận điều khiển từ máy tính</button>}
               <PhoneBottleController
                 trackingMode={trackingMode} sensorMode={mode === "sensor"}
-                roll={roll} armed={armed} canHold={canHold}
+                roll={bottleAngle} armed={armed} canHold={canHold}
                 formula={feedback.chemicalFormula} name={feedback.chemicalName}
                 color={feedback.liquidColor} fill={feedback.bottleFill} receiverFill={feedback.beakerFill}
                 pouring={armed && feedback.pourStage === "pouring"} status={controllerStatus}
