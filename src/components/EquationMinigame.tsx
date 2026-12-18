@@ -45,6 +45,8 @@ import {
   logout,
 } from "@/lib/storage";
 import AuthModal from "@/components/AuthModal";
+import PracticeLeaderboard from "./PracticeLeaderboard";
+import { leaderboardRows } from "@/lib/leaderboardView";
 
 export type GameMode = "blitz" | "campaign" | "survival";
 export type LeaderboardTab = GameMode | "xp";
@@ -573,17 +575,6 @@ export default function EquationMinigame() {
     sound.setEnabled(soundEnabled);
   }, [soundEnabled]);
 
-  // Đóng bảng xếp hạng khi nhấn phím Escape
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && leaderboardOpen) {
-        setLeaderboardOpen(false);
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [leaderboardOpen]);
-
   // Cập nhật tọa độ cổng nối cho các tia laser SVG (chính xác từng pixel)
   const updatePortPositions = useCallback(() => {
     if (!arenaRef.current) return;
@@ -1052,18 +1043,7 @@ export default function EquationMinigame() {
     return list.sort((a, b) => b.xp - a.xp);
   }, [currentUser, userProgress]);
 
-  const filteredLeaderboard = useMemo(() => {
-    if (leaderboardTab === "xp") return [];
-    let list = leaderboard.filter(
-      (item) => (item.mode || "blitz") === leaderboardTab,
-    );
-    if (leaderboardGradeFilter > 0) {
-      list = list.filter(
-        (item) => item.grade === 0 || item.grade === leaderboardGradeFilter,
-      );
-    }
-    return list;
-  }, [leaderboard, leaderboardTab, leaderboardGradeFilter]);
+  const filteredLeaderboard = useMemo(() => leaderboardTab === "xp" ? [] : leaderboardRows(leaderboard, leaderboardTab, leaderboardGradeFilter), [leaderboard, leaderboardTab, leaderboardGradeFilter]);
 
   return (
     <div className="practice-workspace relative w-full min-h-screen flex flex-col bg-[#f4f6f5] text-slate-900 select-none overflow-x-hidden">
@@ -1145,17 +1125,15 @@ export default function EquationMinigame() {
           <div className="flex items-center gap-2">
             <button
               id="btn-leaderboard"
+              aria-label="Bảng xếp hạng"
+              aria-expanded={leaderboardOpen}
               onClick={() => {
                 if (!leaderboardOpen) {
                   setLeaderboardTab(mode);
                 }
                 setLeaderboardOpen(!leaderboardOpen);
               }}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all flex items-center gap-1.5 ${
-                leaderboardOpen
-                  ? "bg-amber-500/20 text-amber-700 border-amber-500/40 shadow-sm"
-                  : "bg-white text-slate-700 border-slate-200 hover:text-slate-900 hover:bg-white"
-              }`}
+              className="practice-ranking-trigger"
             >
               <IconTrophy className="w-3.5 h-3.5 text-amber-700" />
               <span className="hidden sm:inline">Bảng xếp hạng</span>
@@ -1317,7 +1295,7 @@ export default function EquationMinigame() {
                 <div className="flex items-center gap-2.5 w-full sm:w-auto shrink-0">
                   <button
                     onClick={() => setAuthModalOpen(true)}
-                    className="w-full sm:w-auto px-5 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-medium text-xs shadow-md transition-all flex items-center justify-center gap-1.5"
+                    className="practice-account-trigger w-full sm:w-auto"
                   >
                     <IconUser className="w-3.5 h-3.5" />
                     <span>Đăng nhập ngay</span>
@@ -1490,7 +1468,7 @@ export default function EquationMinigame() {
             ) : (
               <button
                 onClick={() => setAuthModalOpen(true)}
-                className="w-full sm:w-auto px-8 py-3.5 rounded-lg bg-slate-50     text-slate-900 font-semibold text-sm tracking-wide shadow-sm shadow-blue-600/30 transition-all flex items-center justify-center gap-2 group"
+                className="practice-account-trigger practice-account-trigger-large w-full sm:w-auto group"
               >
                 <IconUser className="w-4 h-4" />
                 <span>Đăng nhập để bắt đầu thi đấu</span>
@@ -1922,354 +1900,17 @@ export default function EquationMinigame() {
       {/* ─── FOOTER TOÀN DIỆN CỦA HỆ THỐNG SIMLAB EDU ─── */}
       <Footer className="border-t border-slate-200 bg-slate-50 text-slate-600 mt-auto" />
 
-      {/* ─── LEADERBOARD DRAWER / SLIDE-OVER ─── */}
-      {leaderboardOpen && (
-        <div
-          id="leaderboard-backdrop"
-          onClick={() => setLeaderboardOpen(false)}
-          className="fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-sm animate-fade-in cursor-pointer"
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md h-full bg-white border-l border-slate-200 p-5 sm:p-6 flex flex-col justify-between shadow-sm animate-slide-left cursor-default overflow-hidden"
-          >
-            <div>
-              <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-200">
-                <div className="flex items-center gap-2">
-                  <IconTrophy className="w-5 h-5 text-amber-700" />
-                  <h3 className="text-base font-bold text-slate-900">
-                    Bảng xếp hạng thành tích
-                  </h3>
-                </div>
-                <button
-                  id="btn-close-leaderboard"
-                  onClick={() => setLeaderboardOpen(false)}
-                  className="w-7 h-7 rounded-lg bg-white hover:bg-slate-100 text-slate-600 hover:text-slate-900 flex items-center justify-center text-xs"
-                >
-                  <IconX className="w-3.5 h-3.5" />
-                </button>
-              </div>
-
-              {/* Tab chuyển đổi 4 Bảng Xếp Hạng: 3 Chế Độ + Top XP */}
-              <div className="grid grid-cols-4 gap-1 bg-slate-50 p-1 rounded-lg border border-slate-200 mb-3">
-                <button
-                  id="tab-mode-blitz"
-                  onClick={() => setLeaderboardTab("blitz")}
-                  className={`py-1.5 px-0.5 text-center rounded-lg text-[11px] font-semibold transition-all flex flex-col items-center justify-center gap-0.5 ${
-                    leaderboardTab === "blitz"
-                      ? "bg-blue-600 text-white shadow-sm"
-                      : "text-slate-600 hover:text-slate-900 hover:bg-white"
-                  }`}
-                >
-                  <span className="flex items-center gap-1 font-bold">
-                    <IconClock className="w-3 h-3 text-blue-700" />
-                    <span>Phản xạ</span>
-                  </span>
-                  <span className="text-[9px] opacity-75 font-normal">
-                    60 giây
-                  </span>
-                </button>
-
-                <button
-                  id="tab-mode-campaign"
-                  onClick={() => setLeaderboardTab("campaign")}
-                  className={`py-1.5 px-0.5 text-center rounded-lg text-[11px] font-semibold transition-all flex flex-col items-center justify-center gap-0.5 ${
-                    leaderboardTab === "campaign"
-                      ? "bg-purple-600 text-white shadow-sm"
-                      : "text-slate-600 hover:text-slate-900 hover:bg-white"
-                  }`}
-                >
-                  <span className="flex items-center gap-1 font-bold">
-                    <IconLayers className="w-3 h-3 text-purple-700" />
-                    <span>Vượt ải</span>
-                  </span>
-                  <span className="text-[9px] opacity-75 font-normal">
-                    Lớp 8 - 12
-                  </span>
-                </button>
-
-                <button
-                  id="tab-mode-survival"
-                  onClick={() => setLeaderboardTab("survival")}
-                  className={`py-1.5 px-0.5 text-center rounded-lg text-[11px] font-semibold transition-all flex flex-col items-center justify-center gap-0.5 ${
-                    leaderboardTab === "survival"
-                      ? "bg-emerald-600 text-white shadow-sm"
-                      : "text-slate-600 hover:text-slate-900 hover:bg-white"
-                  }`}
-                >
-                  <span className="flex items-center gap-1 font-bold">
-                    <IconShield className="w-3 h-3 text-emerald-700" />
-                    <span>Sinh tồn</span>
-                  </span>
-                  <span className="text-[9px] opacity-75 font-normal">
-                    3 mạng
-                  </span>
-                </button>
-
-                <button
-                  id="tab-mode-xp"
-                  onClick={() => setLeaderboardTab("xp")}
-                  className={`py-1.5 px-0.5 text-center rounded-lg text-[11px] font-semibold transition-all flex flex-col items-center justify-center gap-0.5 ${
-                    leaderboardTab === "xp"
-                      ? "bg-amber-600 text-white shadow-sm ring-1 ring-amber-400/50"
-                      : "text-amber-700 hover:text-amber-700 hover:bg-white"
-                  }`}
-                >
-                  <span className="flex items-center gap-1 font-bold">
-                    <IconZap className="w-3 h-3 text-amber-700" />
-                    <span>Top XP</span>
-                  </span>
-                  <span className="text-[9px] opacity-80 font-normal">
-                    Tích lũy
-                  </span>
-                </button>
-              </div>
-
-              {/* Ghi chú thông tin bảng xếp hạng */}
-              <div className="mb-3 p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-[11px] text-slate-600 flex items-start gap-2">
-                <IconZap className="w-3.5 h-3.5 text-amber-700 shrink-0 mt-0.5" />
-                <span>
-                  {leaderboardTab === "xp" ? (
-                    <>
-                      <strong>Bảng Vàng Danh Vọng (Top XP)</strong> ghi nhận
-                      tổng điểm kinh nghiệm tích lũy qua tất cả bài thực hành và
-                      minigame của học sinh toàn hệ thống SimLab.
-                    </>
-                  ) : (
-                    <>
-                      Bảng xếp hạng{" "}
-                      <strong>
-                        {leaderboardTab === "blitz"
-                          ? "Phản xạ 60s"
-                          : leaderboardTab === "campaign"
-                            ? "Vượt ải cấp lớp"
-                            : "Sinh tồn 3 mạng"}
-                      </strong>{" "}
-                      lưu kỷ lục cao nhất của mỗi người chơi. XP được cộng dồn
-                      sau mỗi trận vào hồ sơ.
-                    </>
-                  )}
-                </span>
-              </div>
-
-              {/* Lọc khối lớp (chỉ hiển thị cho 3 chế độ trận đấu) */}
-              {leaderboardTab !== "xp" && (
-                <div className="flex flex-wrap gap-1 bg-slate-50 p-1 rounded-lg border border-slate-200 mb-3.5">
-                  {[
-                    { id: 0, label: "Tất cả" },
-                    { id: 8, label: "Lớp 8-9" },
-                    { id: 10, label: "Lớp 10" },
-                    { id: 11, label: "Lớp 11" },
-                    { id: 12, label: "Lớp 12" },
-                  ].map((f) => (
-                    <button
-                      key={f.id}
-                      onClick={() => setLeaderboardGradeFilter(f.id)}
-                      className={`px-3 py-1 text-xs font-medium rounded-lg transition-all ${
-                        leaderboardGradeFilter === f.id
-                          ? "bg-white text-slate-900 font-semibold shadow-sm border border-slate-200"
-                          : "text-slate-600 hover:text-slate-900"
-                      }`}
-                    >
-                      {f.label}
-                    </button>
-                  ))}
-                </div>
-              )}
-
-              {/* Danh sách thứ hạng */}
-              <div className="space-y-2 overflow-y-auto max-h-[calc(100vh-310px)] custom-scrollbar pr-1">
-                {leaderboardTab === "xp" ? (
-                  xpLeaderboard.map((entry, idx) => {
-                    const isMe = currentUser && entry.userId === currentUser.id;
-                    return (
-                      <div
-                        key={entry.id}
-                        className={`flex items-center justify-between p-3 rounded-lg border transition-all ${
-                          isMe
-                            ? "bg-amber-500/15 border-amber-500/50 ring-1 ring-amber-500/30 shadow-md shadow-amber-500/10"
-                            : idx === 0
-                              ? "bg-amber-500/10 border-amber-500/30"
-                              : idx === 1
-                                ? "bg-white border-slate-200"
-                                : idx === 2
-                                  ? "bg-white border-slate-200"
-                                  : "bg-slate-50 border-slate-200"
-                        }`}
-                      >
-                        <div className="flex items-center gap-3">
-                          <span
-                            className={`w-6 text-center text-xs font-bold ${
-                              idx === 0
-                                ? "text-amber-700"
-                                : idx === 1
-                                  ? "text-slate-700"
-                                  : idx === 2
-                                    ? "text-amber-600"
-                                    : "text-slate-500"
-                            }`}
-                          >
-                            #{idx + 1}
-                          </span>
-                          <div
-                            className="w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold text-slate-900 shrink-0 shadow-sm"
-                            style={{
-                              backgroundColor: entry.avatarColor || "#2563eb",
-                            }}
-                          >
-                            {entry.userName
-                              ? entry.userName.split(" ").slice(-1)[0][0]
-                              : "U"}
-                          </div>
-                          <div>
-                            <div className="flex items-center gap-1.5">
-                              <p className="text-xs font-semibold text-slate-900">
-                                {entry.userName}
-                              </p>
-                              {isMe && (
-                                <span className="px-1.5 py-0.2 rounded text-[9px] font-bold bg-emerald-500/20 text-emerald-700 border border-emerald-500/30">
-                                  Bạn
-                                </span>
-                              )}
-                            </div>
-                            <p className="text-[10px] text-slate-600 truncate max-w-[155px] inline-flex items-center gap-1">
-                              <span>
-                                {entry.userSchool || "SimLab Edu"} • Cấp{" "}
-                                {entry.level}
-                              </span>
-                              {entry.streak > 0 && (
-                                <span className="inline-flex items-center gap-0.5 text-orange-400 font-medium">
-                                  • <IconFlame className="w-2.5 h-2.5 inline" />{" "}
-                                  {entry.streak} ngày
-                                </span>
-                              )}
-                            </p>
-                          </div>
-                        </div>
-
-                        <div className="text-right">
-                          <span className="text-xs font-semibold text-amber-700">
-                            {entry.xp.toLocaleString()}
-                          </span>
-                          <span className="text-[10px] text-amber-700 ml-1 font-semibold">
-                            XP
-                          </span>
-                        </div>
-                      </div>
-                    );
-                  })
-                ) : filteredLeaderboard.length === 0 ? (
-                  <div className="py-12 px-4 text-center rounded-lg border border-dashed border-slate-200 bg-slate-50">
-                    <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center mx-auto mb-2 text-slate-500">
-                      <IconTrophy className="w-5 h-5 text-slate-600" />
-                    </div>
-                    <p className="text-xs font-semibold text-slate-800">
-                      Chưa có kỷ lục nào trong bộ lọc này
-                    </p>
-                    <p className="text-[11px] text-slate-500 mt-1 max-w-xs mx-auto">
-                      Hãy bắt đầu chơi để là người đầu tiên ghi danh lên Bảng
-                      Vàng!
-                    </p>
-                  </div>
-                ) : (
-                  filteredLeaderboard.map((entry, idx) => (
-                    <div
-                      key={entry.id}
-                      className={`flex items-center justify-between p-3 rounded-lg border transition-all ${
-                        idx === 0
-                          ? "bg-amber-500/10 border-amber-500/30"
-                          : idx === 1
-                            ? "bg-white border-slate-200"
-                            : idx === 2
-                              ? "bg-white border-slate-200"
-                              : "bg-slate-50 border-slate-200"
-                      }`}
-                    >
-                      <div className="flex items-center gap-3">
-                        <span
-                          className={`w-6 text-center text-xs font-bold ${
-                            idx === 0
-                              ? "text-amber-700"
-                              : idx === 1
-                                ? "text-slate-700"
-                                : idx === 2
-                                  ? "text-amber-600"
-                                  : "text-slate-500"
-                          }`}
-                        >
-                          #{idx + 1}
-                        </span>
-                        <div
-                          className="w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold text-slate-900 shrink-0 shadow-sm"
-                          style={{
-                            backgroundColor: entry.avatarColor || "#2563eb",
-                          }}
-                        >
-                          {entry.userName
-                            ? entry.userName.split(" ").slice(-1)[0][0]
-                            : "U"}
-                        </div>
-                        <div>
-                          <p className="text-xs font-semibold text-slate-900">
-                            {entry.userName}
-                          </p>
-                          <p className="text-[10px] text-slate-600 truncate max-w-[155px]">
-                            {entry.userSchool || "SimLab Edu"} • Chuỗi:{" "}
-                            {entry.maxCombo}x
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="text-right">
-                        <span className="text-xs font-bold text-amber-700">
-                          {entry.score}
-                        </span>
-                        <span className="text-[10px] text-slate-600 ml-1">
-                          đ
-                        </span>
-                      </div>
-                    </div>
-                  ))
-                )}
-              </div>
-            </div>
-
-            {leaderboardTab === "xp" ? (
-              <Link
-                href={
-                  currentUser?.role === "teacher"
-                    ? "/dashboard/teacher"
-                    : "/dashboard/student"
-                }
-                className="w-full py-3 rounded-lg bg-amber-600 hover:bg-amber-500 text-white font-medium text-xs shadow-md shadow-amber-600/25 transition-all mt-3 flex items-center justify-center gap-2"
-              >
-                <IconZap className="w-3.5 h-3.5" />
-                <span>Xem chi tiết học bạ & danh hiệu của bạn</span>
-                <IconArrowRight className="w-3.5 h-3.5" />
-              </Link>
-            ) : (
-              <button
-                onClick={() => {
-                  setLeaderboardOpen(false);
-                  setMode(leaderboardTab);
-                  if (gameState !== "playing") handleStartGame(leaderboardTab);
-                }}
-                className="w-full py-3 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-medium text-xs shadow-md shadow-blue-600/25 transition-all mt-3 flex items-center justify-center gap-2"
-              >
-                <span>
-                  Vào chơi{" "}
-                  {leaderboardTab === "blitz"
-                    ? "Phản xạ 60s"
-                    : leaderboardTab === "campaign"
-                      ? "Vượt ải cấp lớp"
-                      : "Sinh tồn"}
-                </span>
-                <IconArrowRight className="w-3.5 h-3.5" />
-              </button>
-            )}
-          </div>
-        </div>
-      )}
+      {leaderboardOpen && <PracticeLeaderboard
+        activeTab={leaderboardTab} onTabChange={setLeaderboardTab}
+        grade={leaderboardGradeFilter} onGradeChange={setLeaderboardGradeFilter}
+        entries={filteredLeaderboard} xpEntries={xpLeaderboard}
+        currentUserId={currentUser?.id}
+        profileHref={currentUser?.role === "teacher" ? "/dashboard/teacher" : "/dashboard/student"}
+        playing={gameState === "playing"}
+        onClose={() => setLeaderboardOpen(false)}
+        onLogin={() => { setLeaderboardOpen(false); setAuthModalOpen(true); }}
+        onPractice={next => { setLeaderboardOpen(false); setMode(next); if(gameState !== "playing") handleStartGame(next); }}
+      />}
 
       {/* ─── MODAL ĐĂNG NHẬP / ĐĂNG KÝ SIMLAB ─── */}
       <AuthModal
@@ -2281,8 +1922,8 @@ export default function EquationMinigame() {
           setPlayerSchool(u.school || "SimLab Edu");
           setUserProgress(getProgress(u.id));
         }}
-        title="Đăng nhập Đấu Trường SimLab"
-        subtitle="Vui lòng đăng nhập tài khoản học sinh / giáo viên để tham gia thi đấu, lưu học bạ và tích lũy XP."
+        title="Đăng nhập SimLab"
+        subtitle="Dùng tài khoản học sinh hoặc giáo viên để lưu kết quả luyện tập."
       />
     </div>
   );
