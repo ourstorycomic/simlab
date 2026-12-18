@@ -1,5 +1,6 @@
 import videos from "@/data/experiment-videos.json";
 import type { ReactionResult, RealVideoDemo } from "./reactions";
+import { externalVideoForHeating, externalVideoForReaction } from "./externalReactionVideos";
 
 export interface ExperimentVideo {
   id: string; title: string; url: string; sourcePage: string;
@@ -89,7 +90,7 @@ const vietnameseTitles: Record<string, string> = {
   "Reaction between Sodium and Chlorine": "Natri phản ứng với clo",
   "Green Flame of Trimethyl Borate": "Ngọn lửa xanh của hợp chất bo",
 };
-export function experimentVideoTitle(video: ExperimentVideo) {
+export function experimentVideoTitle(video: Pick<ExperimentVideo, "title" | "displayTitle">) {
   return video.displayTitle || vietnameseTitles[video.title] || video.title;
 }
 const pairVideos: { pairs: string[][]; title: string; note: string }[] = [
@@ -239,7 +240,7 @@ export function videoForReaction(a: string, b: string) {
     entry.pairs.some((pair) => pair.includes(a) && pair.includes(b) && a !== b),
   );
   const video = match && videos.find((video) => video.title === match.title);
-  return video ? videoDemo(video, match!.note) : undefined;
+  return video ? videoDemo(video, match!.note) : externalVideoForReaction(a, b);
 }
 export function videoForHeating(id: string) {
   const number = ({ mg: 108, fe: 103, s: 104, p: 105, c: 106, etanol: 15, caco3: 45, cuso4: 61 } as Record<string, number>)[id];
@@ -253,7 +254,7 @@ export function videoForHeating(id: string) {
         video,
         "Tinh thể CuSO₄·5H₂O mất nước khi đun nóng; khác với chỉ gia nhiệt dung dịch CuSO₄.",
       )
-    : undefined;
+    : externalVideoForHeating(id);
 }
 
 /** Related clips are deliberately kept out of realVideo; a shared phenomenon is not an exact pair. */

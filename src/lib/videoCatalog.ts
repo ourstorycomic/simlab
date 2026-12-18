@@ -1,4 +1,10 @@
-import { experimentVideos, experimentVideoTitle } from "./experimentVideos";
+import { experimentVideos, experimentVideoTitle, videoDemo } from "./experimentVideos";
+import { externalReactionVideos, externalVideoDemo } from "./externalReactionVideos";
+
+export const videoLibraryEntries = [
+  ...experimentVideos.map(video => ({ ...video, sourceLabel: video.license, demo: videoDemo(video) })),
+  ...externalReactionVideos.map(video => ({ ...video, url: video.sourcePage, sourceLabel: `YouTube · ${video.author}`, demo: externalVideoDemo(video) })),
+];
 
 export const VIDEO_GROUPS = [
   "Tất cả",
@@ -8,7 +14,7 @@ export const VIDEO_GROUPS = [
   "Cân bằng & Tốc độ",
   "Đổi màu & Khác",
 ] as const;
-export function videoGroup(video: (typeof experimentVideos)[number]): string {
+export function videoGroup(video: { topic?: string; title: string }): string {
   const topic = ({ precipitate: 1, redox: 2, flame: 3, heat: 3, "acid-base": 5, color: 5 } as Record<string, number>)[video.topic || ""];
   if (topic) return VIDEO_GROUPS[topic];
   const title = video.title.toLowerCase();
@@ -36,7 +42,7 @@ export function videoGroup(video: (typeof experimentVideos)[number]): string {
 }
 const normalize = (value: string) =>
   value
-    .normalize("NFD")
+    .normalize("NFKD")
     .replace(/[\u0300-\u036f]/g, "")
     .replace(/đ/g, "d")
     .toLowerCase();
@@ -45,7 +51,7 @@ export function searchExperimentVideos(
   group: string = "Tất cả",
 ) {
   const normalized = normalize(query.trim());
-  return experimentVideos.filter(
+  return videoLibraryEntries.filter(
     (video) =>
       (group === "Tất cả" || videoGroup(video) === group) &&
       normalize(

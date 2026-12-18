@@ -1,7 +1,8 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import type { RealVideoDemo, ReactionResult } from "@/lib/reactions";
 import { videoPoster } from "@/lib/videoPosters";
+import { youtubeEmbedUrl } from "@/lib/externalReactionVideos";
 import "./ExperimentMedia.css";
 export default function RealReactionVideoModal({
   isOpen,
@@ -20,6 +21,7 @@ export default function RealReactionVideoModal({
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
   const urls = [video.url, ...(video.fallbackUrls || [])];
+  const embedUrl = video.provider === "youtube" ? youtubeEmbedUrl(video.url, video.startSeconds) : null;
   useEffect(() => {
     if (!isOpen) return;
     setIndex(0);
@@ -65,8 +67,10 @@ export default function RealReactionVideoModal({
         </header>
         <div className="experiment-video-body">
           {video.match === "related" && <p className="experiment-video-comparison">Video tham khảo: chất hoặc điều kiện khác với bàn thực hành đang mở.</p>}
-          {video.match === "different-conditions" && <p className="experiment-video-comparison">Video cùng cặp chất nhưng dùng điều kiện khác. Đọc ghi chú trước khi so sánh màu sắc, khí và mức độ phản ứng.</p>}
-          {failed ? (
+          {video.match === "different-conditions" && <p className="experiment-video-comparison">Video cùng cặp chất; điều kiện có thể khác mô phỏng. Đọc ghi chú trước khi so sánh màu sắc, khí và mức độ phản ứng.</p>}
+          {embedUrl ? <iframe className="experiment-youtube-player" src={embedUrl} title={video.title}
+            loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowFullScreen
+            referrerPolicy="strict-origin-when-cross-origin"/> : failed || video.provider === "youtube" ? (
             <p role="alert">
               Không phát được định dạng video trên trình duyệt này. Có thể mở
               trang nguồn bên dưới.
@@ -107,12 +111,12 @@ export default function RealReactionVideoModal({
           <footer>
             {video.sourceUrl ? (
               <a href={video.sourceUrl} target="_blank" rel="noreferrer">
-                {video.sourceName || "Trang nguồn"}
+                {video.provider === "youtube" ? "Mở video trên YouTube ↗" : video.sourceName || "Trang nguồn"}
               </a>
             ) : (
               <span>{video.sourceName || "Video có sẵn trong dự án"}</span>
             )}
-            {video.author && <span>Tác giả: {video.author}</span>}
+            {video.author && (video.authorUrl ? <a href={video.authorUrl} target="_blank" rel="noreferrer">Tác giả: {video.author}</a> : <span>Tác giả: {video.author}</span>)}
             {video.license && (
               <a href={video.licenseUrl} target="_blank" rel="noreferrer">
                 {video.license} · giữ nguyên video gốc

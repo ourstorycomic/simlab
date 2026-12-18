@@ -54,7 +54,8 @@ for(let i=0;i<labChemicals.length;i++)for(let j=i+1;j<labChemicals.length;j++){
 }
 assert.equal(coverage.summary.supportedPairs,supported);assert.equal(coverage.summary.pairsWithVideo,withVideo);assert.equal(coverage.summary.localVideos,experimentVideos.length);
 assert.equal(coverage.summary.pairsMissingVideo,supported-withVideo);assert.ok(withVideo>=31);
-assert.equal(videoForReaction("fe","agno3"),undefined,"a similar metal displacement must not count as exact iron/silver footage");
+assert.equal(videoForReaction("fe","agno3")?.provider,"youtube","new source is explicitly iron/silver nitrate, not a different metal displacement");
+assert.equal(videoForReaction("agno3","alcl3"),undefined,"NaCl footage must not be counted as AlCl3 footage");
 for(const [a,b] of [["mg","hcl"],["zn","hcl"],["fe","hcl"],["cao","water"],["s","o2"],["p","o2"],["i2","tinh_bot"]]){
   const video=videoForReaction(a,b);assert.ok(video&&existsSync("public"+video.url),a+"/"+b+" has a real local video");assert.equal(videoForReaction(b,a)?.url,video.url);
 }

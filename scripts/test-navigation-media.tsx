@@ -13,7 +13,7 @@ import {
   experimentVideoTitle,
   videoForReaction,
 } from "../src/lib/experimentVideos";
-import { VIDEO_GROUPS, searchExperimentVideos } from "../src/lib/videoCatalog";
+import { VIDEO_GROUPS, searchExperimentVideos, videoLibraryEntries } from "../src/lib/videoCatalog";
 import {
   createSurfaceSelection,
   installSurfaceSelection,
@@ -70,14 +70,14 @@ console.log(
   "PASS grouped specimen navigation: all eight local thumbnails, one selected item and functional footer links",
 );
 
-assert.equal(searchExperimentVideos("").length, experimentVideos.length);
+assert.equal(searchExperimentVideos("").length, videoLibraryEntries.length);
 assert.ok(experimentVideos.length >= 84);
 assert.equal(
   VIDEO_GROUPS.slice(1).reduce(
     (sum, group) => sum + searchExperimentVideos("", group).length,
     0,
   ),
-  experimentVideos.length,
+  videoLibraryEntries.length,
 );
 assert.ok(
   searchExperimentVideos("sat").some(
@@ -93,9 +93,9 @@ for (const video of experimentVideos) {
   assert.ok(existsSync("public" + video.url), video.id + " available locally");
 }
 assert.equal(
-  videoForReaction("fe", "agno3"),
+  videoForReaction("agno3", "alcl3"),
   undefined,
-  "never mislabel an iron/copper video as iron/silver",
+  "never mislabel sodium chloride footage as aluminum chloride",
 );
 for (const [a, b] of [
   ["fe", "cuso4"],

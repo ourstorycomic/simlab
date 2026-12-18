@@ -65,6 +65,14 @@
   background: #101a14;
   border-radius: 4px;
 }
+.experiment-youtube-player {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  min-height: 200px;
+  border: 0;
+  border-radius: 4px;
+  background: #f1f4f1;
+}
 .experiment-video-body ul {
   list-style: disc;
   padding-left: 20px;

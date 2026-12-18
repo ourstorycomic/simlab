@@ -3,9 +3,7 @@ import React, { useMemo, useState } from "react";
 import Image from "next/image";
 import { videoPoster } from "@/lib/videoPosters";
 import {
-  experimentVideos,
   experimentVideoTitle,
-  videoDemo,
   relatedVideosForReaction,
 } from "@/lib/experimentVideos";
 import coverage from "@/data/reaction-media-coverage.json";
@@ -15,6 +13,7 @@ import RealReactionVideoModal from "./RealReactionVideoModal";
 import Modal from "./workspace/Modal";
 import {
   VIDEO_GROUPS,
+  videoLibraryEntries,
   searchExperimentVideos,
   videoGroup,
 } from "@/lib/videoCatalog";
@@ -32,14 +31,14 @@ const emptyReaction: ReactionResult = {
 };
 function VideoThumbnail({url}:{url:string}) {
   const poster=videoPoster(url);
-  return <span className="video-thumbnail">{poster ? <Image unoptimized src={poster.src} width={480} height={270} alt="" loading="lazy"/> : <span>Ảnh xem trước chưa có</span>}<span className="video-thumbnail-play" aria-hidden="true">▶</span>{poster&&<small>{Math.floor(poster.duration/60)}:{String(Math.floor(poster.duration%60)).padStart(2,"0")}</small>}</span>;
+  return <span className="video-thumbnail">{poster ? <Image unoptimized src={poster.src} width={480} height={270} alt="" loading="lazy"/> : <span>Ảnh xem trước chưa có</span>}<span className="video-thumbnail-play" aria-hidden="true">▶</span>{poster&&poster.duration>0&&<small>{Math.floor(poster.duration/60)}:{String(Math.floor(poster.duration%60)).padStart(2,"0")}</small>}</span>;
 }
 export function ExperimentVideoLibrary() {
   const [open, setOpen] = useState(false),
     [query, setQuery] = useState(""),
     [group, setGroup] = useState<string>(VIDEO_GROUPS[0]);
   const [selected, setSelected] = useState<
-    (typeof experimentVideos)[number] | null
+    (typeof videoLibraryEntries)[number] | null
   >(null);
   const matching = useMemo(
     () => searchExperimentVideos(query, group),
@@ -48,7 +47,7 @@ export function ExperimentVideoLibrary() {
   return (
     <>
       <button type="button" data-hand-action onClick={() => setOpen(true)}>
-        Video th&#237; nghi&#7879;m &#183; {experimentVideos.length}
+        Video th&#237; nghi&#7879;m &#183; {videoLibraryEntries.length}
       </button>
       {open && (
         <Modal
@@ -86,7 +85,7 @@ export function ExperimentVideoLibrary() {
               </p>
               <details className="video-coverage-note">
                 <summary>{coverage.summary.pairsWithVideo}/{coverage.summary.supportedPairs} cặp chất có video · Xem phần còn thiếu</summary>
-                <p>Số video trong thư viện không phải số phản ứng đã có video. Hiện còn {coverage.summary.pairsMissingVideo} cặp trong bộ mô phỏng chưa có video đúng cặp. Video cùng cặp vẫn cần đối chiếu điều kiện trong ghi chú.</p>
+                <p>{coverage.summary.localVideos} video có sẵn tại dự án và {coverage.summary.onlineVideos} nguồn YouTube. Hiện còn {coverage.summary.pairsMissingVideo} cặp trong bộ mô phỏng chưa có video đúng cặp. Video cùng cặp vẫn cần đối chiếu điều kiện trong ghi chú.</p>
                 <div className="video-coverage-missing" aria-label="Các cặp chưa có video">
                   {coverage.pairs.filter((pair) => !pair.videoUrl).map((pair) => <span key={pair.id}>{pair.chemicals}</span>)}
                 </div>
@@ -104,7 +103,7 @@ export function ExperimentVideoLibrary() {
                     <span>
                       <strong>{experimentVideoTitle(video)}</strong>
                       <small>
-                        {videoGroup(video)} &#183; {video.license}
+                        {videoGroup(video)} &#183; {video.sourceLabel}
                       </small>
                     </span>
                     <span>Xem &#8599;</span>
@@ -128,7 +127,7 @@ export function ExperimentVideoLibrary() {
             setSelected(null);
             setOpen(true);
           }}
-          video={videoDemo(selected)}
+          video={selected.demo}
           reaction={emptyReaction}
         />
       )}
@@ -142,7 +141,7 @@ export function ReactionVideoResources({reaction,compact=false}:{reaction:Reacti
   return <section className={`reaction-video-resources ${compact ? "is-compact" : ""}`} aria-label="Video đối chiếu phản ứng">
     {!compact && <h3>Đối chiếu với thí nghiệm thật</h3>}
     {reaction.realVideo ? <div className="reaction-video-primary">
-      <span>{reaction.realVideo.match === "different-conditions" ? "Cùng cặp chất · điều kiện video khác" : "Video cùng cặp chất"}</span>
+      <span>{reaction.realVideo.match === "different-conditions" ? "Cùng cặp chất · đối chiếu điều kiện" : "Video cùng cặp chất"}</span>
       {!compact && <><strong>{reaction.realVideo.title}</strong><p>{reaction.realVideo.description}</p></>}
       <button className="video-resource-card" data-hand-action onClick={()=>setSelected(reaction.realVideo!)}><VideoThumbnail url={reaction.realVideo.url}/><span><strong>{reaction.realVideo.title}</strong><small>Xem video đối chiếu phản ứng</small></span></button>
     </div> : <p className="reaction-video-missing">Chưa có video đúng cặp chất này. Các video bên dưới minh họa hiện tượng liên quan, có chất hoặc điều kiện khác.</p>}

@@ -59,9 +59,12 @@ export interface ReactionEffect {
 }
 
 export interface RealVideoDemo {
+  provider?: "youtube";
+  startSeconds?: number;
   match?: "exact" | "different-conditions" | "related";
   sourceUrl?: string;
   author?: string;
+  authorUrl?: string;
   license?: string;
   licenseUrl?: string;
   url: string;
