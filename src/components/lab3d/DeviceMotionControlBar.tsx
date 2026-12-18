@@ -16,7 +16,7 @@ export default function DeviceMotionControlBar({
   className = "",
 }: Props) {
   const [pairing, setPairing] = useState(false),
-    [device, setDevice] = useState("");
+    [device, setDevice] = useState<string|null>(null);
   useEffect(() => {
     const open = () => {
       window.dispatchEvent(new CustomEvent("lab-input-mode", { detail: { mode: "phone" } }));
@@ -65,7 +65,7 @@ export default function DeviceMotionControlBar({
       <RemotePairingModal
         isOpen={pairing}
         onClose={() => setPairing(false)}
-        onPhoneConnected={setDevice}
+        onConnectionChange={setDevice}
       />
     </div>
   );

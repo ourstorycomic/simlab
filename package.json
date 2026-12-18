@@ -23,7 +23,8 @@
     "test:desktop": "tsx scripts/test-desktop-lab.tsx",
     "test:phone:http": "tsx scripts/test-phone-session-http.ts",
     "test:practice-ux": "tsx scripts/test-practice-ux.tsx",
-    "test:pairing": "tsx scripts/test-pairing-registry.ts"
+    "test:pairing": "tsx scripts/test-pairing-registry.ts && tsx scripts/test-remote-realtime.ts",
+    "test:realtime:live": "node --experimental-websocket --import tsx scripts/test-remote-realtime.ts --live"
   },
   "dependencies": {
     "@fontsource/be-vietnam-pro": "5.3.1",

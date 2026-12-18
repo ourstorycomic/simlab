@@ -1,8 +1,7 @@
 import os from "os";
-import path from "node:path";
 import { randomInt } from "node:crypto";
 import { PhonePacketOrder, type PhoneMotion } from "./phoneControl";
-import { fileRoomRegistry, ROOM_IDLE_TTL, type RoomRegistry, type RoomRegistration } from "./remoteRoomRegistry";
+import { fileRoomRegistry, roomRegistryFilename, ROOM_IDLE_TTL, type RoomRegistry, type RoomRegistration } from "./remoteRoomRegistry";
 
 export interface RemoteRoomState {
   roomId: string;
@@ -55,15 +54,18 @@ export class RemoteRoomManager {
     return {...registration,phoneConnected:false,sensorData:{pitch:0,roll:0,yaw:0,isPourTilted:false,pourIntensity:0,isShaking:false,motionMagnitude:0,lastUpdated:0,pourArmed:false,calibrated:false},actions:[]};
   }
   private restoreRegistrations() {
-    for(const registration of this.registry?.read() || []) if(!this.rooms.has(registration.roomId)) {
+    let registrations:RoomRegistration[]=[];
+    try{registrations=this.registry?.read()||[];}catch{/* Optional persistence must not block live pairing. */}
+    for(const registration of registrations) if(!this.rooms.has(registration.roomId)) {
       this.rooms.set(registration.roomId,this.emptyRoom(registration));
       this.packetOrders.set(registration.roomId,new PhonePacketOrder());
     }
   }
   private saveRegistrations(force=false) {
     if(!this.registry||(!force&&Date.now()-this.lastSaved<30000))return;
-    this.registry.write(Array.from(this.rooms.values()).map(({roomId,createdAt,lastActive})=>({roomId,createdAt,lastActive})));
     this.lastSaved=Date.now();
+    try{this.registry.write(Array.from(this.rooms.values()).map(({roomId,createdAt,lastActive})=>({roomId,createdAt,lastActive})));}
+    catch{/* Keep the live session usable if temporary storage is unavailable. Online pairing is confirmed by the laptop over Realtime. */}
   }
 
   public getLanIpAddress(): string {
@@ -271,6 +273,6 @@ const globalForRemote = globalThis as unknown as {
 };
 
 export const remoteRoomManager =
-  globalForRemote.__remoteRoomManager || new RemoteRoomManager(fileRoomRegistry(path.join(process.cwd(),"scratch","remote-rooms.json")));
+  globalForRemote.__remoteRoomManager || new RemoteRoomManager(fileRoomRegistry(roomRegistryFilename()));
 
 globalForRemote.__remoteRoomManager = remoteRoomManager;

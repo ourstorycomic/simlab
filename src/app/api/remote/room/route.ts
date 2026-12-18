@@ -3,6 +3,7 @@ import { remoteRoomManager } from "@/lib/remoteRoomManager";
 import { phoneTestSession } from "@/lib/phoneTestSession";
 import { phoneControllerOrigin,phoneControllerUrl } from "@/lib/remotePairingUrl";
 export const dynamic = "force-dynamic";
+export const runtime = "nodejs";
 
 export async function GET(req: Request) {
   const url = new URL(req.url);
@@ -71,6 +72,7 @@ export async function POST(req: Request) {
       lanUrl: phoneControllerUrl(req.url,lanIp,newRoom.roomId),
     });
   } catch (e: any) {
-    return NextResponse.json({ error: e.message }, { status: 500 });
+    console.error("[remote-room] Pairing request failed",e);
+    return NextResponse.json({ error: "Máy chủ chưa thể tạo kết nối. Vui lòng thử lại.",code:"PAIRING_UNAVAILABLE" }, { status: 500 });
   }
 }

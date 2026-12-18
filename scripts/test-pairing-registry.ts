@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { mkdtempSync,mkdirSync,readFileSync,writeFileSync,unlinkSync,rmdirSync } from "node:fs";
 import path from "node:path";
-import { fileRoomRegistry,ROOM_IDLE_TTL } from "../src/lib/remoteRoomRegistry";
+import { fileRoomRegistry,roomRegistryFilename,ROOM_IDLE_TTL } from "../src/lib/remoteRoomRegistry";
 import { RemoteRoomManager } from "../src/lib/remoteRoomManager";
 import { phoneControllerUrl,pairingUrlMatchesRoom } from "../src/lib/remotePairingUrl";
 assert.equal(phoneControllerUrl("http://127.0.0.1:3000","192.168.1.48","123456"),"http://192.168.1.48:3000/remote?room=123456");
@@ -13,6 +13,11 @@ assert.equal(phoneControllerUrl("http://localhost:3000","192.168.evil.example","
 assert.equal(pairingUrlMatchesRoom("http://192.168.1.48:3000/remote?room=123456","123456"),true);
 assert.equal(pairingUrlMatchesRoom("http://192.168.1.48:3000/remote?room=123456","654321"),false);
 mkdirSync("scratch",{recursive:true});
+assert.ok(!roomRegistryFilename("/var/task",true).includes("var/task"),"Vercel must use temporary storage outside its read-only deployment");
+const unavailable=new RemoteRoomManager({read(){throw new Error("read denied");},write(){throw Object.assign(new Error("read-only filesystem"),{code:"EROFS"});}});
+const liveRoom=unavailable.createRoom();
+assert.equal(unavailable.connectPhone(liveRoom.roomId,"Phone","writable-memory"),true);
+assert.equal(unavailable.getRoom(liveRoom.roomId)?.phoneConnected,true,"optional disk failure must not return HTTP 500 for live pairing");
 const directory=mkdtempSync(path.join(process.cwd(),"scratch","registry-test-")),filename=path.join(directory,"rooms.json");
 let now=Date.now();
 try{

@@ -6,7 +6,7 @@ import Image from "next/image";
 import "./DeviceMotionControlBar.css";
 import { deviceSensors } from "@/lib/deviceSensors";
 import { playLabSound } from "./ChemistryRealisticModels";
-import { remoteSyncService } from "@/lib/remoteSyncService";
+import { localRemoteTransport,remoteSyncService } from "@/lib/remoteSyncService";
 import { phoneControllerUrl, pairingUrlMatchesRoom } from "@/lib/remotePairingUrl";
 import {
   Smartphone,
@@ -22,7 +22,7 @@ import {
 interface RemotePairingModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onPhoneConnected?: (deviceName: string) => void;
+  onConnectionChange?: (deviceName: string|null) => void;
 }
 async function pairingRequest(url: string, init: RequestInit = {}) {
   const controller=new AbortController();
@@ -34,7 +34,7 @@ async function pairingRequest(url: string, init: RequestInit = {}) {
 export default function RemotePairingModal({
   isOpen,
   onClose,
-  onPhoneConnected,
+  onConnectionChange,
 }: RemotePairingModalProps) {
   const [roomId, setRoomId] = useState<string | null>(null);
   const [lanUrl, setLanUrl] = useState<string>("");
@@ -57,6 +57,25 @@ export default function RemotePairingModal({
   const createRoomRef = useRef<() => Promise<void>>(async () => {});
   const preparedAttempted = useRef(false);
   const creatingRoom = useRef(false);
+  const dialog = useRef<HTMLDivElement>(null);
+  const closeCallback=useRef(onClose);
+  closeCallback.current=onClose;
+  useEffect(()=>{
+    if(!isOpen)return;
+    const previous=document.activeElement as HTMLElement|null;
+    dialog.current?.focus();
+    const key=(event:KeyboardEvent)=>{
+      if(event.key==="Escape"){event.preventDefault();closeCallback.current();}
+      if(event.key==="Tab"){
+        const targets=Array.from(dialog.current?.querySelectorAll<HTMLElement>('button:not([disabled]),input:not([disabled]),a[href],select:not([disabled])')||[]).filter(element=>element.getClientRects().length);
+        const first=targets[0],last=targets[targets.length-1];
+        if(event.shiftKey&&(document.activeElement===first||document.activeElement===dialog.current)){event.preventDefault();last?.focus();}
+        else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus();}
+      }
+    };
+    document.addEventListener("keydown",key);
+    return()=>{document.removeEventListener("keydown",key);if(previous?.isConnected)previous.focus();};
+  },[isOpen]);
 
   useEffect(() => {
     return () => {
@@ -75,6 +94,8 @@ export default function RemotePairingModal({
       if(checking)return;checking=true;
       const id=currentRoom.current;
       if(!id){await createRoomRef.current();checking=false;return;}
+      // Public hosting confirms the live laptop over Realtime, not per-instance RAM.
+      if(!localRemoteTransport()){checking=false;return;}
       if(foreground)setLoading(true);
       try {
         const response=await pairingRequest(`/api/remote/room?roomId=${id}`);
@@ -106,8 +127,8 @@ export default function RemotePairingModal({
       phoneConnectedNotifiedRef.current = true;
       window.dispatchEvent(new CustomEvent("lab-input-mode", { detail: { mode: "phone" } }));
       playLabSound("pick");
-      if (onPhoneConnected) {
-        onPhoneConnected(name);
+      if (onConnectionChange) {
+        onConnectionChange(name);
       }
       // Tự động đóng modal sau 750ms để người dùng thấy xác nhận rồi quay về màn hình lab
       if (autoCloseTimerRef.current) clearTimeout(autoCloseTimerRef.current);
@@ -123,6 +144,7 @@ export default function RemotePairingModal({
     setLoading(true);
     setPairingError("");
     setConnectedDevice(null);
+    onConnectionChange?.(null);
     if(autoCloseTimerRef.current)clearTimeout(autoCloseTimerRef.current);
     phoneConnectedNotifiedRef.current = false;
 
@@ -149,7 +171,7 @@ export default function RemotePairingModal({
           deviceSensors.resetRemoteSession();
           currentRoom.current=prepared.roomId;setRoomId(prepared.roomId);
           setLanUrl(prepared.url);
-          startListeningToPhone(prepared.roomId);
+          await startListeningToPhone(prepared.roomId);
           return;
         }
       }
@@ -171,10 +193,10 @@ export default function RemotePairingModal({
         setLanUrl(phoneControllerUrl(window.location.origin,data.lanIp,id));
 
         // Mở kết nối thời gian thực: Ưu tiên Supabase Realtime Broadcast + fallback SSE
-        startListeningToPhone(id);
+        await startListeningToPhone(id);
       }
     } catch (e) {
-      setPairingError(e instanceof Error?e.message:"Không tạo được mã ghép. Hãy thử lại.");
+      setPairingError(e instanceof Error&&e.name==="AbortError"?"Máy chủ phản hồi quá lâu. Kiểm tra kết nối rồi bấm Thử lại.":e instanceof TypeError?"Chưa kết nối được máy chủ. Kiểm tra mạng rồi bấm Thử lại.":e instanceof Error?e.message:"Không tạo được mã ghép. Hãy thử lại.");
     } finally {
       creatingRoom.current = false;
       setLoading(false);
@@ -200,22 +222,26 @@ export default function RemotePairingModal({
       );
   };
 
-  const startListeningToPhone = (id: string) => {
+  const startListeningToPhone = async (id: string) => {
     // 1. Kênh chính: Supabase Realtime Broadcast (WebSockets < 20ms, chạy ngầm liên tục cả khi đóng popup)
-    remoteSyncService.listenOnLaptop(id, {
-      onPhoneConnected: (name) => {
+    const connection=remoteSyncService.listenOnLaptop(id, {
+      onPhoneConnected: (name,sessionId) => {
+        phoneSessionRef.current=sessionId;
         handlePhoneConnected(name);
       },
       onMotion: (motion) => {
         deviceSensors.updateRemoteData(motion);
       },
       onAction: handlePhoneAction,
+      onError:error=>{if(currentRoom.current===id){deviceSensors.resetRemoteSession();setConnectedDevice(null);onConnectionChange?.(null);setPairingError(error.message);}},
+      onPhoneLeft:()=>{deviceSensors.resetRemoteSession();setConnectedDevice(null);onConnectionChange?.(null);phoneConnectedNotifiedRef.current=false;},
     });
 
     // 2. Kênh phụ: SSE fallback
     if (eventSourceRef.current) {
       eventSourceRef.current.close();
     }
+    if(!localRemoteTransport()){await connection.ready;return;}
 
     try {
       const sse = new EventSource(`/api/remote/stream?roomId=${id}`);
@@ -294,9 +320,11 @@ export default function RemotePairingModal({
       className="fixed inset-0 z-[120] bg-slate-900/25 backdrop-blur-sm flex items-center justify-center p-4 select-none animate-in fade-in duration-150"
     >
       <div
+        ref={dialog}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
-        aria-label="Kết nối điện thoại"
+        aria-labelledby="pairing-dialog-title"
         className="pairing-card bg-white border border-slate-200 rounded-xl w-full p-5 max-h-[88vh] overflow-y-auto scrollbar-thin scrollbar-thumb-slate-700 shadow-xl text-slate-800 ring-1 ring-white/10 relative"
       >
         {/* Nút đóng */}
@@ -309,12 +337,12 @@ export default function RemotePairingModal({
         </button>
 
         {/* Tiêu đề */}
-        <div className="flex items-center gap-3 pb-4 border-b border-slate-200">
+        <div className="pairing-header flex items-center gap-3 pb-4 border-b border-slate-200">
           <div className="w-10 h-10 rounded-2xl bg-emerald-700 flex items-center justify-center text-white shadow-lg shadow-emerald-500/25">
             <Smartphone className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="text-base font-semibold text-slate-800">
+            <h2 className="text-base font-semibold text-slate-800" id="pairing-dialog-title">
               Kết nối điện thoại
             </h2>
             <p className="text-xs text-slate-600">
@@ -323,49 +351,10 @@ export default function RemotePairingModal({
           </div>
         </div>
         {pairingNotice&&<p className="pairing-copy-hint" role="status">{pairingNotice}</p>}
-        {pairingError&&<p className="pairing-error" role="alert">{pairingError}</p>}
+        {pairingError&&<div className="pairing-failure" role="alert"><strong>Chưa tạo được kết nối</strong><p>{pairingError}</p><button className="pairing-retry" onClick={createRoom}>Thử lại</button></div>}
+        {!pairingError&&loading&&<div className="pairing-loading" role="status"><RefreshCw className="animate-spin" size={22}/><strong>Đang chuẩn bị mã ghép…</strong><p>Kiểm tra kết nối với bàn thực hành.</p></div>}
+        {!pairingError&&!loading&&roomId&&pairingUrlMatchesRoom(lanUrl,roomId)&&<>
 
-        <ol className="pairing-instructions">
-          <li>
-            <b>1</b>
-            <span>
-              <strong>
-                {lanUrl.startsWith("https:")
-                  ? "Giữ phòng lab này mở trên máy tính"
-                  : "Máy tính và điện thoại cùng Wi‑Fi"}
-              </strong>
-              <small>
-                {lanUrl.startsWith("https:")
-                  ? "Liên kết HTTPS thử nghiệm riêng, có thời hạn 30 phút."
-                  : "Giữ phòng lab này mở trên máy tính."}
-              </small>
-            </span>
-          </li>
-          <li>
-            <b>2</b>
-            <span>
-              <strong>Quét QR bằng Camera điện thoại</strong>
-              <small>
-                Mở liên kết bằng Safari trên iPhone hoặc Chrome trên Android.
-              </small>
-            </span>
-          </li>
-          <li>
-            <b>3</b>
-            <span>
-              <strong>
-                {lanUrl.startsWith("https:")
-                  ? "Bật cảm biến và đặt hướng cầm"
-                  : "Chọn “Theo dõi điện thoại bằng webcam”"}
-              </strong>
-              <small>
-                {lanUrl.startsWith("https:")
-                  ? "Cho phép truy cập chuyển động khi trình duyệt hỏi."
-                  : "Bật webcam máy tính rồi hướng màn hình điện thoại về camera. Chế độ này dùng được trong Wi‑Fi qua HTTP."}
-              </small>
-            </span>
-          </li>
-        </ol>
 
         {/* Trạng thái kết nối */}
         <div className="my-4">
@@ -388,7 +377,7 @@ export default function RemotePairingModal({
               </div>
             </div>
           ) : (
-            <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+            <div className="pairing-status p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between">
               <div className="flex items-center gap-2 text-xs text-slate-600">
                 <Wifi className="w-4 h-4 text-emerald-700 animate-pulse" />
                 <span>Đang chờ điện thoại kết nối vào phòng...</span>
@@ -409,9 +398,9 @@ export default function RemotePairingModal({
         </div>
 
         {/* Nội dung kết nối: Mã PIN 6 Chữ Số & Mã QR */}
-        <div className="pairing-grid grid grid-cols-1 sm:grid-cols-2 gap-4 items-center bg-slate-50 p-4 rounded-2xl border border-slate-200 mb-4">
+        <div className="pairing-grid grid gap-4 items-center bg-slate-50 p-4 rounded-2xl border border-slate-200 mb-4">
           {/* Cột 1: Mã PIN Lớn */}
-          <div className="flex flex-col items-center justify-center text-center p-3 border-b sm:border-b-0 sm:border-r border-slate-200">
+          <div className="pairing-pin-column flex flex-col items-center justify-center text-center p-3">
             <span className="text-[11px] text-slate-600 font-semibold mb-1 uppercase tracking-wider">
               Mã PIN Ghép Nối
             </span>
@@ -460,7 +449,7 @@ export default function RemotePairingModal({
           <button
             onClick={handleCopyLink}
             disabled={loading||!!pairingError||!pairingUrlMatchesRoom(lanUrl,roomId)}
-            className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 hover:text-slate-900 rounded-lg font-bold text-[11px] transition-all flex items-center gap-1.5 shrink-0"
+            className="pairing-copy-button px-3 py-1.5 bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 hover:text-slate-900 rounded-lg font-bold text-[11px] transition-all flex items-center gap-1.5 shrink-0"
           >
             {copied ? (
               <>
@@ -481,6 +470,49 @@ export default function RemotePairingModal({
           </p>
         )}
 
+        <details className="pairing-help pairing-step-help"><summary>Cách kết nối điện thoại</summary>
+        <ol className="pairing-instructions">
+          <li>
+            <b>1</b>
+            <span>
+              <strong>
+                {lanUrl.startsWith("https:")
+                  ? "Giữ phòng lab này mở trên máy tính"
+                  : "Máy tính và điện thoại cùng Wi‑Fi"}
+              </strong>
+              <small>
+                {lanUrl.startsWith("https:")
+                  ? "Liên kết HTTPS thử nghiệm riêng, có thời hạn 30 phút."
+                  : "Giữ phòng lab này mở trên máy tính."}
+              </small>
+            </span>
+          </li>
+          <li>
+            <b>2</b>
+            <span>
+              <strong>Quét QR bằng Camera điện thoại</strong>
+              <small>
+                Mở liên kết bằng Safari trên iPhone hoặc Chrome trên Android.
+              </small>
+            </span>
+          </li>
+          <li>
+            <b>3</b>
+            <span>
+              <strong>
+                {lanUrl.startsWith("https:")
+                  ? "Bật cảm biến và đặt hướng cầm"
+                  : "Chọn “Theo dõi điện thoại bằng webcam”"}
+              </strong>
+              <small>
+                {lanUrl.startsWith("https:")
+                  ? "Cho phép truy cập chuyển động khi trình duyệt hỏi."
+                  : "Bật webcam máy tính rồi hướng màn hình điện thoại về camera. Chế độ này dùng được trong Wi‑Fi qua HTTP."}
+              </small>
+            </span>
+          </li>
+        </ol>
+        </details>
         <details className="pairing-help">
           <summary>Điện thoại không mở được liên kết?</summary>
           <p>
@@ -494,14 +526,15 @@ export default function RemotePairingModal({
           Webcam theo dõi dấu trên màn hình điện thoại để nâng và di chuyển
           bình. Giữ nút cho phép rồi nghiêng về phía cốc; thả nút để dừng.
         </p>
+        </>}
         {/* Nút đóng / hoàn tất */}
         <button
           onClick={onClose}
           aria-label="Đóng kết nối điện thoại"
-          className="w-full py-3 rounded-2xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs shadow-lg shadow-emerald-500/25 active:scale-95 transition-all flex items-center justify-center gap-2"
+          className="pairing-close w-full py-3 rounded-2xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs shadow-lg shadow-emerald-500/25 active:scale-95 transition-all flex items-center justify-center gap-2"
         >
           <span>
-            {connectedDevice
+            {pairingError?"Đóng":connectedDevice
               ? "Bắt đầu làm thí nghiệm"
               : "Đóng cửa sổ (Chạy ngầm)"}
           </span>

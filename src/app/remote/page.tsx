@@ -139,6 +139,9 @@ function RemoteController() {
       const connection=new AbortController();
       const connectionTimeout=setTimeout(()=>connection.abort(),8000);
       try {
+        const realtime=!httpOnly&&!localRemoteTransport();
+        sender.current?.disconnect();sender.current=null;stream.current?.close();
+        if(!realtime){
         const response = await fetch("/api/remote/room", {
           signal:connection.signal,
           method: "POST",
@@ -158,21 +161,23 @@ function RemoteController() {
           throw new Error(response.status===404
             ? "Mã này không còn hiệu lực. Trên máy tính, mở Điện thoại → Ghép điện thoại rồi quét QR đang hiển thị."
             : "Máy chủ chưa thể ghép nối. Thử kết nối lại; đây không phải lỗi mã PIN.");
+        }
         session.current = nextSession;
         sequence.current = 0;
         network.current = { latency: null, at: 0 };
         lastHttp.current = -Infinity;
         // Laptop and phone clocks can differ; deduplicate within the laptop's timeline.
         lastAction.current = 0;
-        sender.current?.disconnect();
-        stream.current?.close();
-        if (!httpOnly && !localRemoteTransport())
+        if (realtime){
           sender.current = remoteSyncService.connectFromPhone(
             value,
             /iPhone/i.test(navigator.userAgent) ? "iPhone" : "Điện thoại",
-            { onLaptopAction: receive },
+            nextSession,
+            { onLaptopAction: receive,onMotionAck:latency=>{network.current={latency,at:Date.now()};},onError:error=>{network.current={latency:Infinity,at:Date.now()};setArmed(false);setError(error.message);} },
           );
-        if (!httpOnly) {
+          await sender.current.ready;
+        }
+        if (!httpOnly&&!realtime) {
           const sse = new EventSource(`/api/remote/stream?roomId=${value}`);
           sse.onmessage = (event) => {
             try {
@@ -187,6 +192,8 @@ function RemoteController() {
         setRoom(value);
         setArmed(false);
       } catch (e) {
+        sender.current?.disconnect();sender.current=null;
+        setRoom("");setArmed(false);
         setError(
           connection.signal.aborted ? "Máy tính chưa phản hồi. Giữ lab đang mở, kiểm tra kết nối Wi-Fi rồi bấm Kết nối lại." : e instanceof Error ? e.message : "Chưa kết nối được với máy tính.",
         );
@@ -225,7 +232,7 @@ function RemoteController() {
         sentAt: Date.now(),
       };
       sender.current?.sendMotion(packet);
-      if ((forceHttp || stop || phoneHttpDue(now, lastHttp.current, Boolean(sender.current))) && (!httpBusy.current || stop)) {
+      if (!sender.current&&(forceHttp || stop || phoneHttpDue(now, lastHttp.current, false)) && (!httpBusy.current || stop)) {
         lastHttp.current = now;
         if (!stop) httpBusy.current = true;
         const started = performance.now();
@@ -309,6 +316,7 @@ function RemoteController() {
       timestamp: Date.now(),
     };
     sender.current?.sendAction(next);
+    if(sender.current)return;
     void fetch("/api/remote/sync", {
       method: "POST",
       headers: { "Content-Type": "application/json" },

@@ -1,9 +1,13 @@
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import os from "node:os";
 
 export const ROOM_IDLE_TTL = 2 * 60 * 60 * 1000;
 export interface RoomRegistration { roomId: string; createdAt: number; lastActive: number; }
 export interface RoomRegistry { read(): RoomRegistration[]; write(rooms: RoomRegistration[]): void; }
+export function roomRegistryFilename(root=process.cwd(),serverless=Boolean(process.env.VERCEL)){
+  return serverless?path.join(os.tmpdir(),"simlab","remote-rooms.json"):path.join(root,"scratch","remote-rooms.json");
+}
 
 /** Persist only pairing registrations. Camera data, motion, actions and phone sessions never go to disk. */
 export function fileRoomRegistry(filename: string, now: () => number = Date.now): RoomRegistry {

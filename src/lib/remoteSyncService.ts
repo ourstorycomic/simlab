@@ -2,6 +2,7 @@
 
 import { supabase } from "@/lib/supabase";
 import type { PhoneMotion } from "./phoneControl";
+import { hostRealtimeRoom,phoneRealtimeRoom } from "./remoteRealtime";
 
 export interface RemoteMotionPayload extends PhoneMotion {
   isPourTilted?: boolean;
@@ -45,190 +46,38 @@ export function localRemoteTransport() {
   );
 }
 
-class RemoteSyncService {
-  private activeLaptopChannel: any = null;
-  private activePhoneChannel: any = null;
-  private currentRoomId: string | null = null;
+export class RemoteSyncService {
+  private host:ReturnType<typeof hostRealtimeRoom>|null=null;
+  private phone:ReturnType<typeof phoneRealtimeRoom>|null=null;
+  private currentRoomId:string|null=null;
 
-  /**
-   * Laptop: Bắt đầu lắng nghe tín hiệu từ Điện thoại thông qua Supabase Realtime Broadcast.
-   * Kênh này sẽ tiếp tục chạy ngầm ngay cả khi đóng cửa sổ QR Modal!
-   */
-  public listenOnLaptop(
-    roomId: string,
-    callbacks: {
-      onPhoneConnected?: (deviceName: string) => void;
-      onMotion?: (motion: RemoteMotionPayload) => void;
-      onAction?: (action: RemoteActionPayload) => void;
-    },
-  ) {
-    if (this.activeLaptopChannel && this.currentRoomId === roomId) {
-      return () => {}; // Đã đang lắng nghe phòng này rồi
-    }
-
-    // Đóng kênh cũ nếu có
-    if (this.activeLaptopChannel) {
-      try {
-        this.activeLaptopChannel.unsubscribe();
-      } catch (e) {}
-      this.activeLaptopChannel = null;
-    }
-
-    this.currentRoomId = roomId;
-
-    if (localRemoteTransport()) return () => {};
-
-    const channelName = `simlab-remote-${roomId}`;
-    const channel = supabase.channel(channelName, {
-      config: { broadcast: { self: false } },
+  public listenOnLaptop(roomId:string,callbacks:{onPhoneConnected?:(name:string,sessionId:string)=>void;onMotion?:(motion:RemoteMotionPayload)=>void;onAction?:(action:RemoteActionPayload)=>void;onError?:(error:Error)=>void;onPhoneLeft?:()=>void}){
+    this.host?.disconnect();this.host=null;
+    this.currentRoomId=roomId;
+    if(localRemoteTransport())return {ready:Promise.resolve()};
+    this.host=hostRealtimeRoom(supabase,roomId,{
+      onPhone:(name,session)=>callbacks.onPhoneConnected?.(name,session),
+      onMotion:motion=>callbacks.onMotion?.(motion),
+      onAction:action=>callbacks.onAction?.(action),
+      onError:callbacks.onError,onPhoneLeft:callbacks.onPhoneLeft,
     });
-
-    channel
-      .on("broadcast", { event: "phone-connected" }, ({ payload }: any) => {
-        const name = payload?.deviceName || "Điện thoại";
-        callbacks.onPhoneConnected?.(name);
-      })
-      .on("broadcast", { event: "motion" }, ({ payload }: any) => {
-        if (payload) {
-          callbacks.onMotion?.(payload);
-        }
-      })
-      .on("broadcast", { event: "action" }, ({ payload }: any) => {
-        if (payload) {
-          callbacks.onAction?.(payload);
-        }
-      })
-      .subscribe((status: string) => {
-        console.log(
-          `[Laptop] Supabase Realtime Channel ${channelName} status:`,
-          status,
-        );
-      });
-
-    this.activeLaptopChannel = channel;
-
-    return () => {
-      // Giữ kết nối ngầm cho cả phiên làm việc phòng Lab
-    };
+    return this.host;
   }
 
-  /**
-   * Phone: Kết nối vào phòng để gửi dữ liệu cảm biến thời gian thực lên Laptop
-   */
-  public connectFromPhone(
-    roomId: string,
-    deviceName: string,
-    callbacks?: {
-      onSubscribed?: () => void;
-      onLaptopAction?: (action: any) => void;
-    },
-  ) {
-    if (this.activePhoneChannel) {
-      try {
-        this.activePhoneChannel.unsubscribe();
-      } catch (e) {}
-      this.activePhoneChannel = null;
-    }
-
-    const channelName = `simlab-remote-${roomId}`;
-    const channel = supabase.channel(channelName, {
-      config: { broadcast: { self: false } },
-    });
-
-    channel
-      .on("broadcast", { event: "laptop-action" }, ({ payload }: any) => {
-        if (payload) {
-          callbacks?.onLaptopAction?.(payload);
-        }
-      })
-      .subscribe((status: string) => {
-        console.log(
-          `[Phone] Supabase Realtime Channel ${channelName} status:`,
-          status,
-        );
-        if (status === "SUBSCRIBED") {
-          callbacks?.onSubscribed?.();
-          // Thông báo cho Laptop biết điện thoại đã kết nối
-          channel.send({
-            type: "broadcast",
-            event: "phone-connected",
-            payload: { deviceName, timestamp: Date.now() },
-          });
-        }
-      });
-
-    this.activePhoneChannel = channel;
-
-    return {
-      sendMotion: (motion: RemoteMotionPayload) => {
-        try {
-          channel.send({
-            type: "broadcast",
-            event: "motion",
-            payload: motion,
-          });
-        } catch (e) {
-          // ignore
-        }
-      },
-      sendAction: (action: RemoteActionPayload) => {
-        try {
-          channel.send({
-            type: "broadcast",
-            event: "action",
-            payload: { ...action, origin: "phone" },
-          });
-        } catch (e) {
-          // ignore
-        }
-      },
-      disconnect: () => {
-        try {
-          channel.unsubscribe();
-        } catch (e) {}
-        this.activePhoneChannel = null;
-      },
-    };
+  public connectFromPhone(roomId:string,deviceName:string,sessionId:string,callbacks:{onLaptopAction?:(action:RemoteActionPayload)=>void;onMotionAck?:(latency:number)=>void;onError?:(error:Error)=>void}={}){
+    this.phone?.disconnect();
+    this.phone=phoneRealtimeRoom(supabase,roomId,sessionId,deviceName,{onAction:callbacks.onLaptopAction,onAck:callbacks.onMotionAck,onError:callbacks.onError});
+    return this.phone;
   }
+  public getActiveRoomId(){return this.currentRoomId;}
+  public disconnectLaptop(){this.host?.disconnect();this.host=null;this.currentRoomId=null;}
 
-  public getActiveRoomId(): string | null {
-    return this.currentRoomId;
-  }
-
-  public disconnectLaptop() {
-    this.activeLaptopChannel?.unsubscribe();
-    this.activeLaptopChannel = null;
-    this.currentRoomId = null;
-  }
-
-  /**
-   * Laptop: Gửi lệnh điều khiển / làm sạch / đổi chất sang Điện thoại
-   */
-  public sendActionToPhone(action: any) {
-    action = { ...action, origin: "laptop" };
-    if (this.activeLaptopChannel) {
-      try {
-        this.activeLaptopChannel.send({
-          type: "broadcast",
-          event: "laptop-action",
-          payload: action,
-        });
-      } catch (e) {
-        // ignore
-      }
-    }
-
-    if (this.currentRoomId) {
-      fetch("/api/remote/sync", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          roomId: this.currentRoomId,
-          action,
-        }),
-      }).catch(() => {});
+  public sendActionToPhone(action:RemoteActionPayload){
+    const payload={...action,origin:"laptop" as const};
+    this.host?.sendAction(payload);
+    if(this.currentRoomId&&localRemoteTransport()){
+      void fetch("/api/remote/sync",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({roomId:this.currentRoomId,action:payload})}).catch(()=>{});
     }
   }
 }
-
-export const remoteSyncService = new RemoteSyncService();
+export const remoteSyncService=new RemoteSyncService();
