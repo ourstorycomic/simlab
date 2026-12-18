@@ -145,18 +145,18 @@ async function main() {
     }
   });
   await test("calibration preserves signed Android/iOS orientation and handles landscape and Euler wrap", () => {
-    const initial = orientationQuaternion(17, 60, 0, 0);
+    const initial = orientationQuaternion(17, 0, 0, 0);
     for (const roll of [-55, -30, 0, 30, 55]) {
       const result = relativePhoneAngles(
         initial,
-        orientationQuaternion(17, 60, roll, 0),
+        orientationQuaternion(17, 0, roll, 0),
       );
       near(result.roll, roll);
       near(result.pitch, 0);
     }
     const landscape = relativePhoneAngles(
-      orientationQuaternion(0, 60, 0, 90),
-      orientationQuaternion(0, 90, 0, 90),
+      orientationQuaternion(0, 0, 0, 90),
+      orientationQuaternion(0, 30, 0, 90),
     );
     near(landscape.roll, 30);
     near(landscape.pitch, 0);

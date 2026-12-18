@@ -25,7 +25,7 @@
     "test:practice-ux": "tsx scripts/test-practice-ux.tsx",
     "test:pairing": "tsx scripts/test-pairing-registry.ts && tsx scripts/test-remote-realtime.ts",
     "test:realtime:live": "node --experimental-websocket --import tsx scripts/test-remote-realtime.ts --live",
-    "test:phone:hand": "tsx scripts/test-phone-hand.tsx",
+    "test:phone:hand": "tsx scripts/test-phone-upright.ts && tsx scripts/test-phone-hand.tsx",
     "test:account:ui": "tsx scripts/test-account-dialogs.tsx"
   },
   "dependencies": {

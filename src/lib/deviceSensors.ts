@@ -125,6 +125,9 @@ export class DeviceSensorManager {
     this.baseline = null;
     this.lastOrientation = null;
     this.lastAngle = 0;
+    this.lastScreenAngle = null;
+    this.data.pitch = this.data.roll = this.data.yaw = 0;
+    this.data.lastUpdated = 0;
     this.data.calibrated = false;
     this.data.orientationAvailable = false;
     window.addEventListener("deviceorientation", this.handleOrientation, true);
@@ -154,13 +157,16 @@ export class DeviceSensorManager {
     this.motionEstimate.reset();
     this.data.positionX = 0;
     this.data.positionY = 0;
-    this.baseline = this.lastOrientation?.clone() ?? null;
+    this.baseline = this.lastOrientation && this.data.source === "local" &&
+      phoneMotionFresh(this.data.lastUpdated, Date.now())
+      ? this.lastOrientation.clone() : null;
     this.data.calibrated = Boolean(this.baseline);
     this.data.pitch = this.data.roll = this.data.yaw = 0;
     this.data.pourArmed = this.data.isPourTilted = false;
     this.data.pourIntensity = 0;
     this.lastAngle = 0;
     this.notify();
+    return Boolean(this.baseline);
   }
   private handleOrientation = (event: DeviceOrientationEvent) => {
     if (
@@ -192,7 +198,9 @@ export class DeviceSensorManager {
     const blend = 1 - Math.exp(-22 * dt);
     for (const axis of ["pitch", "roll", "yaw"] as const) {
       const value = Math.abs(next[axis]) < 1.2 ? 0 : next[axis];
-      this.data[axis] += (value - this.data[axis]) * blend;
+      // Some phones stop emitting events once stationary. A single neutral
+      // reading must fully straighten the vessel, not leave a filtered tilt.
+      this.data[axis] = value === 0 ? 0 : this.data[axis] + (value - this.data[axis]) * blend;
     }
     this.lastAngle = now;
     this.lastScreenAngle = angle;

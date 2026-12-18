@@ -51,6 +51,7 @@ import {
   controlledTransferAmount,
   controlledVesselMouth,
   assistedPhonePourPose,
+  followPhoneTilt,
 } from "@/lib/phoneControl";
 import { useDeviceSensors } from "@/hooks/useDeviceSensors";
 
@@ -936,7 +937,7 @@ function SceneContent({
     let pourStage = desktopMode ? "desktop" : !isPhoneActive ? "calibrate" : "tracking";
     if (bottle && beaker) {
       if (
-        isPhoneActive &&
+        isPhoneActive && sensorData.pourArmed &&
         ((sensorData.trackingMode !== "camera" && !handPositionMode) || opticalPose)
       ) {
         bottle.heldBy = "phone";
@@ -958,10 +959,9 @@ function SceneContent({
         for (let axis = 0; axis < 3; axis++)
           bottle.position[axis] +=
             (pose.position[axis] - bottle.position[axis]) * blend;
-        bottle.tiltAngle += (pose.tilt - bottle.tiltAngle) * blend;
-        bottle.pitchAngle =
-          (bottle.pitchAngle || 0) +
-          (pose.pitch - (bottle.pitchAngle || 0)) * blend;
+        const rotation = followPhoneTilt({ tilt: bottle.tiltAngle, pitch: bottle.pitchAngle || 0 }, pose, delta);
+        bottle.tiltAngle = rotation.tilt;
+        bottle.pitchAngle = rotation.pitch;
         bottle.position = keepVesselAboveTable(
           bottle.position,
           bottle.tiltAngle,

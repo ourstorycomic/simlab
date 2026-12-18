@@ -47,18 +47,37 @@ export function orientationQuaternion(
     );
 }
 export function relativePhoneAngles(baseline: Quaternion, current: Quaternion) {
-  const relative = baseline.clone().invert().multiply(current);
-  const e = new Euler().setFromQuaternion(relative, "YXZ");
+  // A relative Euler rotation confuses compass heading with side tilt when
+  // the phone is upright. Gravity in screen coordinates removes heading,
+  // including magnetometer corrections and the beta=90° Euler singularity.
+  const vertical = new Vector3(0, 0, 1);
+  const neutralUp = vertical.clone().applyQuaternion(baseline.clone().invert());
+  const liveUp = vertical.clone().applyQuaternion(current.clone().invert());
+  const right = new Vector3(1, 0, 0).addScaledVector(neutralUp, -neutralUp.x);
+  if (right.lengthSq() < 1e-8)
+    right.set(0, 1, 0).addScaledVector(neutralUp, -neutralUp.y);
+  right.normalize();
+  const forward = new Vector3().crossVectors(right, neutralUp).normalize();
+  const up = liveUp.dot(neutralUp), front = liveUp.dot(forward);
   return {
-    pitch: MathUtils.radToDeg(e.x),
-    roll: MathUtils.radToDeg(e.y),
-    yaw: MathUtils.radToDeg(e.z),
+    pitch: -MathUtils.radToDeg(Math.atan2(front, up)),
+    roll: -MathUtils.radToDeg(Math.atan2(liveUp.dot(right), Math.hypot(up, front))),
+    yaw: 0, // Heading has no authority over the vessel's pour angle.
   };
 }
 export function phoneMotionFresh(updatedAt: number, now: number) {
   return (
     updatedAt > 0 && now >= updatedAt && now - updatedAt <= PHONE_SIGNAL_TIMEOUT
   );
+}
+/** Smooth deliberate tipping, but a neutral reading must stop the old pour now. */
+export function followPhoneTilt(previous: { tilt: number; pitch: number }, target: { tilt: number; pitch: number }, delta: number) {
+  if (Math.hypot(target.tilt, target.pitch) < 1e-6) return { tilt: 0, pitch: 0 };
+  const blend = 1 - Math.exp(-18 * Math.max(0, delta));
+  return {
+    tilt: previous.tilt + (target.tilt - previous.tilt) * blend,
+    pitch: previous.pitch + (target.pitch - previous.pitch) * blend,
+  };
 }
 export function controlledTransferAmount(
   sourceFill: number,

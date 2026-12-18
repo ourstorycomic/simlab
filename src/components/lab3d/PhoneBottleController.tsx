@@ -79,7 +79,7 @@ export default function PhoneBottleController(props: PhoneBottleControllerProps)
             {props.pouring && <path d="M255 158q30 36 19 124" fill="none" stroke={props.color} strokeWidth="5" strokeLinecap="round" className="bottle-flow"/>}
           </svg>
         )}
-        <span className="bottle-grip-caption">{props.armed ? "Đang cầm · thả để đặt xuống" : "Giữ bình để nhấc"}</span>
+        <span className="bottle-grip-caption">{props.armed ? "Đang cầm · thả để đặt xuống" : props.sensorMode ? "Giữ để nhấc · lấy tư thế này làm mốc 0°" : "Giữ bình để nhấc"}</span>
       </button>
       <div className="bottle-live-row"><span>{props.trackingMode === "camera" && !props.sensorMode ? "Webcam theo dõi dấu" : `${Math.round(props.roll)}°`}</span><span>Cốc nhận <b>{Math.round(props.receiverFill * 100)}%</b></span></div>
       {!props.sensorMode && props.trackingMode !== "camera" && <label className="bottle-angle">Nghiêng bình<input aria-label="Nghiêng trái phải" type="range" min="-70" max="70" value={props.roll} onChange={event => props.onRoll(Number(event.target.value))}/></label>}

@@ -104,7 +104,7 @@ function RemoteController() {
   const preview = phoneControllerPacket({ ...controls.current, sensor: sensors, networkReady, now });
   const ready = preview.calibrated;
   const { roll, pitch } = preview;
-  const bottleAngle = -assistedPhonePourPose({position:[0,0,0],tilt:-roll*Math.PI/180,pitch:pitch*Math.PI/180},[1,0,0],false).tilt*180/Math.PI;
+  const bottleAngle = armed ? -assistedPhonePourPose({position:[0,0,0],tilt:-roll*Math.PI/180,pitch:pitch*Math.PI/180},[1,0,0],false).tilt*180/Math.PI : 0;
 
   const receive = useCallback((action: RemoteActionPayload) => {
     if (action.origin !== "laptop" || action.timestamp <= lastAction.current)
@@ -348,6 +348,20 @@ function RemoteController() {
   };
   const positionTracked = trackingMode !== "hand" && trackingMode !== "camera" || feedback.cameraTracked;
   const canHold = ready && feedbackFresh && feedback.inputMode !== "desktop" && positionTracked && !settingsOpen;
+  const holdBottle = (held: boolean) => {
+    if (held) {
+      if (!canHold || controls.current.armed) return;
+      // Each new grip captures the comfortable holding position as upright.
+      // Never recenter during a pour or reuse a stale sensor sample.
+      if (mode === "sensor" && !sensors.calibrateZero()) return;
+      const epoch = sessionId();
+      controls.current.trackingEpoch = epoch;
+      setTrackingEpoch(epoch);
+    }
+    controls.current.armed = held;
+    setArmed(held);
+    sendSnapshot(!held, true);
+  };
   const controllerStatus = !networkReady ? "Đang chờ đường truyền ổn định…"
     : !feedbackFresh ? "Đang chờ bàn thực hành…"
     : feedback.inputMode === "desktop" ? "Máy tính đang dùng chuột · bấm Nhận điều khiển"
@@ -466,10 +480,10 @@ function RemoteController() {
                 formula={feedback.chemicalFormula} name={feedback.chemicalName}
                 color={feedback.liquidColor} fill={feedback.bottleFill} receiverFill={feedback.beakerFill}
                 pouring={armed && feedback.pourStage === "pouring"} status={controllerStatus}
-                touch={touch} onHold={setArmed} onMove={setTouch} onRoll={setManualRoll}
+                touch={touch} onHold={holdBottle} onMove={setTouch} onRoll={setManualRoll}
               />
               <div className="phone-bottom-actions">
-                <button onClick={() => { setArmed(false); sensors.calibrateZero(); setTrackingEpoch(sessionId()); setManualRoll(0); }}><RotateCcw size={16}/>Cân bằng</button>
+                <button onClick={() => { holdBottle(false); sensors.calibrateZero(); setTrackingEpoch(sessionId()); setManualRoll(0); }}><RotateCcw size={16}/>Cân bằng 0°</button>
                 {mode === "sensor" && !ready && <button onClick={startTouch}>Dùng chạm</button>}
                 {(trackingMode === "hand" || trackingMode === "camera") && !feedback.cameraTracked && <button onClick={() => action({ type: "start_hand_tracking" })}>Bật webcam máy tính</button>}
               </div>

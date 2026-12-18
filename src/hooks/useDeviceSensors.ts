@@ -57,7 +57,9 @@ export function useDeviceSensors(updateInterval = 0) {
   }, []);
 
   const calibrateZero = useCallback(() => {
-    deviceSensors.calibrateZero();
+    const captured = deviceSensors.calibrateZero();
+    setSensorData(deviceSensors.getData());
+    return captured;
   }, []);
 
   return {
