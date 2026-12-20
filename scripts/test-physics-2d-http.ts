@@ -25,11 +25,9 @@ async function main() {
     (catalogue.match(/class="physics-catalog-row"/g) || []).length,
     20,
   );
-  assert.equal(
-    (catalogue.match(/data-lesson-preview=/g) || []).length,
-    20,
-    "every catalogue entry includes its apparatus illustration",
-  );
+  const previewIds=new Set(Array.from(catalogue.matchAll(/data-lesson-preview="([^"]+)"/g),match=>match[1]));
+  assert.equal(previewIds.size,20,"every lesson has an apparatus illustration; the first-use recommendation may repeat one");
+  for(const lesson of PHYSICS_2D_LESSONS)assert.ok(previewIds.has(lesson.id),lesson.id+" illustration");
   for (const lesson of PHYSICS_2D_LESSONS) {
     const html = await page(`/physics?mode=${lesson.id}`);
     assert.ok(

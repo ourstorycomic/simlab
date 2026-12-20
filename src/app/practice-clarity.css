@@ -1,0 +1,264 @@
+/* Legible practice surfaces and clear entry points. Local viewer geometry is unaffected. */
+:is(.start-page,.physics-page,.chemistry-lab-page,.biology-workspace,.workspace,.lab-studio) {
+  --ui-ink:#203441;
+  --ui-muted:#536775;
+  --ui-line:#d8e1e6;
+  --ui-accent:#17634e;
+  --ui-accent-soft:#eaf3ee;
+  font-family:"SimLab Sans","Segoe UI",sans-serif;
+  font-synthesis:none;
+  color:#203441;
+}
+:is(.start-page,.physics-page,.chemistry-lab-page,.biology-workspace,.workspace,.lab-studio) :is(button,input,select,textarea) {font-family:inherit;}
+:is(.start-page,.physics-page,.chemistry-lab-page,.biology-workspace,.workspace,.lab-studio) :is(button,a,input,select,summary):focus-visible {outline:3px solid #287bb5;outline-offset:3px;}
+.app-header-main {height:62px;}
+.app-brand {font-size:27px;}
+.brand-caption {color:#526571;}
+.app-subnav {gap:8px;padding:0 24px;overflow-x:auto;scrollbar-width:thin;}
+.app-subnav a {padding:12px 15px;color:#4d616e;font-size:14px;min-height:48px;white-space:nowrap;}
+.app-subnav a.is-active {color:#125740;background:#edf5f0;border-bottom:3px solid #17634e;font-weight:700;}
+.app-subnav a:first-child {color:#17634e;font-weight:650;}
+.app-subnav a:hover {background:#f2f6f8;}
+.app-header .ui-button {min-height:40px;font-size:13px;}
+.context-page-title {font-size:15px;color:#223d49;white-space:nowrap;margin:0;font-weight:650;}
+.context-main {flex-wrap:wrap;}
+.page-eyebrow {display:block;color:#526c79;font-size:11px;font-weight:700;letter-spacing:.08em;line-height:1.6;}
+.practice-steps {display:flex;list-style:none;gap:24px;padding:0;margin:0;align-items:center;}
+.practice-steps li {display:flex;align-items:center;gap:9px;font-size:13px;color:#5d707c;line-height:1.4;}
+.practice-steps li > span {width:25px;height:25px;border-radius:50%;display:grid;place-items:center;border:1px solid #c9d5db;background:#fff;color:#566c78;flex-shrink:0;font-size:12px;}
+.practice-steps li b {font-weight:500;}
+.practice-steps li[aria-current="step"] {color:#164e3e;}
+.practice-steps li[aria-current="step"] > span {color:white;background:#17634e;border-color:#17634e;}
+.practice-steps li[aria-current="step"] b {font-weight:700;}
+.practice-steps li[data-complete] > span {background:#edf5ef;color:#17634e;border-color:#bad2c4;}
+
+/* Start: three concrete tasks, then role-specific classroom entry. */
+.start-page {background:#f3f6f8;min-height:100dvh;}
+.start-main {max-width:1320px;margin:auto;padding:28px 32px 40px;}
+.start-heading {max-width:800px;}
+.start-heading h1 {font-size:clamp(26px,3vw,38px);line-height:1.25;letter-spacing:-.8px;font-weight:650;margin:9px 0 14px;color:#203c49;}
+.start-heading p {color:#526977;font-size:15px;line-height:1.8;max-width:730px;}
+.start-access-note {display:flex;align-items:center;gap:12px;margin:18px 0 24px;padding:12px 17px;background:#fff;border:1px solid #d6e1e7;border-radius:7px;color:#405c6a;font-size:13px;line-height:1.6;}
+.start-access-note > svg {color:#17634e;flex-shrink:0;}
+.start-access-note > span:last-child {margin-left:auto;display:flex;align-items:center;gap:6px;white-space:nowrap;color:#17634e;}
+.start-section-heading {display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:16px;}
+.start-section-heading h2 {font-size:19px;font-weight:650;}
+.start-section-heading > span {font-size:13px;color:#566d7b;}
+.start-subjects {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;}
+.start-subject-jumps {display:none;}
+.start-subject {background:white;border:1px solid #d4dfe6;border-radius:9px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 2px 4px #283e4905;}
+.start-subject-visual {height:145px;position:relative;display:flex;align-items:center;justify-content:center;background:#eaf1f4;border-bottom:1px solid #dae4ea;overflow:hidden;}
+.start-subject-visual > span {position:absolute;top:14px;left:16px;display:flex;align-items:center;gap:7px;padding:6px 9px;background:#fffffff2;border:1px solid #d5e0e6;border-radius:4px;font-size:12px;font-weight:600;color:#365363;}
+.start-subject-visual > svg {width:85%;height:155px;}
+.start-subject-visual .physics-lesson-illustration {width:100%;height:100%;max-width:none;border:0;}
+.start-subject-visual > img {height:100%;width:100%;object-fit:cover;}
+.start-subject-copy {padding:20px;display:flex;flex-direction:column;flex:1;}
+.start-subject h3 {font-size:19px;line-height:1.5;font-weight:650;letter-spacing:-.3px;margin-bottom:10px;}
+.start-subject-copy > p {font-size:14px;line-height:1.8;color:#546a77;min-height:75px;}
+.start-subject ol {list-style:none;counter-reset:step;display:grid;gap:9px;margin:18px 0 24px;padding:0;font-size:13px;color:#3c5663;}
+.start-subject li {display:flex;align-items:center;gap:10px;counter-increment:step;}
+.start-subject li::before {content:counter(step);border:1px solid #d0dde3;border-radius:50%;width:22px;height:22px;display:grid;place-items:center;font-size:11px;color:#496878;flex-shrink:0;}
+.start-subject .ui-button {width:100%;min-height:46px;font-size:14px;margin:8px 0 16px;white-space:normal;}
+.start-other-link {font-size:13px;color:#366377;display:block;text-align:center;padding-top:14px;text-underline-offset:4px;}
+.start-other-link:hover {text-decoration:underline;}
+.start-classroom {display:flex;gap:14px;align-items:center;background:#fff;border:1px solid #d4dfe6;border-radius:8px;padding:24px;margin-top:28px;}
+.start-classroom > div {display:flex;align-items:center;gap:16px;margin-right:auto;}
+.start-classroom h2 {font-size:16px;font-weight:650;margin-bottom:6px;}
+.start-classroom p {font-size:13px;color:#566c7a;line-height:1.7;}
+.start-classroom .ui-button {font-size:13px;min-height:44px;}
+.start-3d-link {display:flex;gap:14px;align-items:center;padding:22px 4px;font-size:13px;line-height:1.7;color:#546d7b;}
+.start-3d-link > svg {flex-shrink:0;}
+.start-3d-link a {display:flex;align-items:center;gap:6px;margin-left:auto;white-space:nowrap;color:#17634e;font-weight:600;}
+
+/* Chemistry: visible next action and illustrated sample choices. */
+.chemistry-lab-page .chemistry-main {background:#f0f4f6;padding:16px;gap:14px;}
+.chemistry-next-action {width:100%;flex-shrink:0;background:#fff;border:1px solid #d4dfe6;border-radius:7px;overflow:hidden;}
+.chemistry-next-action.is-empty .practice-next-row {display:none;}
+.chemistry-next-action.is-empty > .practice-steps {border-bottom:0;}
+.chemistry-next-action > .practice-steps {padding:13px 20px;border-bottom:1px solid #e1e8ec;background:#fafcfd;}
+.practice-next-row {display:flex;align-items:center;justify-content:space-between;gap:18px;padding:15px 20px;}
+.practice-next-row strong {font-size:16px;font-weight:650;color:#223e4b;}
+.practice-next-row p {font-size:13px;color:#546b79;line-height:1.7;margin-top:4px;}
+.practice-next-row .ui-button {min-height:44px;flex-shrink:0;font-size:14px;}
+.chemistry-lab-page .chemistry-bench-panel {background:#fff;border-color:#d4dfe6;padding:18px 22px;min-height:380px;}
+.chemistry-bench-panel .lab-bench-texture,.chemistry-bench-panel > .pointer-events-none {display:none;}
+.chemistry-lab-page #tour-beaker-area {padding:14px;}
+.chemistry-bench-panel > .relative.flex-1 {padding:8px 0;}
+.chemistry-lab-page .chemistry-bench-welcome {grid-template-columns:minmax(0,1fr);padding:10px 0;gap:10px;}
+.chemistry-bench-welcome .chemistry-empty-apparatus {display:none;}
+.chemistry-start-guide h3 {font-size:23px;line-height:1.4;font-weight:650;color:#203d4b;}
+.chemistry-start-guide > p:not(.chemistry-guide-eyebrow) {font-size:14px;line-height:1.8;max-width:750px;color:#516977;}
+.chemistry-bench-welcome .chemistry-guide-eyebrow {display:none;}
+.chemistry-bench-welcome .chemistry-visual-steps {display:none;}
+.chemistry-starter-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:20px;}
+.chemistry-starter-grid > button {text-align:left;display:flex;flex-direction:column;align-items:stretch;border:1px solid #cfdde4;border-radius:7px;background:white;overflow:hidden;padding:0;color:#294755;transition:border-color .15s,box-shadow .15s;}
+.chemistry-starter-grid > button:hover {border-color:#629a87;box-shadow:0 3px 12px #254d3e13;}
+.chemistry-starter-grid .starter-illustration {background:#eef4f6;width:100%;height:112px;border-bottom:1px solid #dce6eb;}
+.chemistry-starter-grid strong {font-size:15px;line-height:1.5;font-weight:650;padding:14px 14px 4px;}
+.chemistry-starter-grid > button > span {padding:0 14px 8px;color:#406776;font-size:13px;}
+.chemistry-starter-grid small {font-size:12px;color:#526c78;line-height:1.7;padding:0 14px 14px;}
+.chemistry-starter-grid b {font-size:13px;color:#17634e;border-top:1px solid #e3eaed;padding:11px 14px;margin-top:auto;display:flex;justify-content:space-between;}
+.chemistry-start-actions {margin-top:18px;}
+.chemistry-start-actions .ui-button {min-height:42px;font-size:13px;}
+.chemistry-start-guide > small {font-size:11px;color:#5d737f;}
+.chemistry-lab-page .reaction-condition-controls {background:#f5f8fa;border:1px solid #dbe4ea;border-radius:5px;padding:8px;gap:6px;}
+.chemistry-lab-page .reaction-condition-controls > span {font-size:12px;color:#4e6674;}
+.chemistry-lab-page .reaction-condition-controls button {min-height:36px;font-size:12px;padding:7px 10px;}
+.chemistry-condition-settings {border:1px solid #dbe4ea;background:#f7fafb;border-radius:5px;margin-bottom:10px;}
+.chemistry-condition-settings > summary {font-size:13px;cursor:pointer;padding:9px 12px;min-height:38px;color:#3d5c6c;}
+.chemistry-condition-settings > summary > span {font-size:12px;margin-left:16px;color:#526c79;}
+.chemistry-condition-settings[open] > summary {border-bottom:1px solid #dbe4ea;}
+.chemistry-lab-page .chemistry-condition-settings .reaction-condition-controls {border:0;}
+.chemistry-lab-page .chemical-register-heading {padding:16px;}
+.chemical-register .chemical-register-heading h2 {font-size:18px;color:#233f4c;}
+.chemical-register .chemical-register-heading input[type="search"] {min-height:44px;font-size:14px;color:#233f4c;background:#f7fafb;border-color:#bdced8;}
+.chemical-register .chemical-placement button {min-height:38px;font-size:12px;color:#405e6c;}
+.chemical-register .chemical-slots {font-size:12px;color:#526b79;}
+.chemical-register .chemical-register-heading > p {font-size:12px;color:#526b79;}
+.chemical-register .chemical-category-nav button {font-size:13px;min-height:44px;}
+.chemical-register .chemical-register-row {min-height:86px;}
+.chemical-register .chemical-register-row strong {font-size:15px;color:#244554;}
+.chemical-register .chemical-register-row small,.chemical-register .chemical-register-row .chemical-name {font-size:12px;color:#526b79;}
+
+/* Physics: controls stay beside the model; instructions and playback remain named. */
+.physics-page .subject-toolbar h1 {font-size:23px;}
+.physics-page .subject-toolbar p {font-size:13px;color:#536a78;}
+.physics-page .physics-main {background:#f0f4f6;}
+.physics-page .physics-catalog {border-color:#d4dfe6;}
+.physics-page .physics-catalog-heading h2 {font-size:21px;}
+.physics-page .physics-catalog-heading p {font-size:14px;color:#536a78;}
+.physics-page .physics-catalog-search {background:#f7fafb;min-height:44px;border-color:#bdced8;}
+.physics-page .physics-catalog-search input {font-size:14px;}
+.physics-page .physics-catalog-groups button {font-size:14px;padding:14px 12px;}
+.physics-page .physics-catalog-groups small {font-size:12px;color:#526b79;}
+.physics-page .physics-catalog-count {font-size:12px;color:#526b79;}
+.physics-page .physics-catalog-row {grid-template-columns:138px 24px minmax(0,1fr) 120px 20px;gap:16px;padding:18px 6px;}
+.physics-page .physics-catalog-row strong {font-size:16px;color:#244554;}
+.physics-page .physics-catalog-row small {font-size:13px;line-height:1.7;color:#536b79;}
+.physics-page .physics-row-category {font-size:12px;color:#536b79;}
+.physics-first-practice {display:flex;align-items:center;gap:20px;padding:20px;margin-top:18px;background:#f0f6f8;border:1px solid #cbdde5;border-radius:7px;}
+.physics-first-practice > .physics-lesson-illustration {width:145px;flex-shrink:0;height:100px;background:white;}
+.physics-first-practice h3 {font-size:18px;font-weight:650;margin:4px 0;color:#244554;}
+.physics-first-practice p {font-size:13px;line-height:1.7;color:#536b79;max-width:530px;}
+.physics-first-practice .ui-button {margin-left:auto;min-height:44px;font-size:13px;}
+.experiment-stepbar {display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 20px;background:#fafcfd;border-bottom:1px solid #dae4e9;flex-shrink:0;}
+.experiment-stepbar > span {color:#536b79;font-size:12px;}
+.physics-page .experiment-instruction {font-size:13px;line-height:1.7;color:#4b6574;}
+.physics-page .experiment-parameters h2 {font-size:15px;color:#244554;}
+.physics-page .parameter-label {font-size:14px;color:#345564;}
+.physics-page .parameter-bounds {font-size:11px;color:#576d7a;}
+.physics-page .experiment-readings dt {font-size:13px;color:#536b79;}
+.physics-page .experiment-playback .ui-button {font-size:14px;min-height:44px;}
+.physics-page .experiment-actions .ui-button {font-size:13px;min-height:40px;}
+.physics-page .experiment-actions .experiment-top-playback {display:none;}
+
+/* Biology and 3D use concise in-context instructions instead of compulsory hardware. */
+.biology-workspace .bio-mode-navigation button {min-height:43px;font-size:14px;padding:9px 16px;}
+.biology-workspace .bio-mode-navigation small {font-size:12px;}
+.biology-practice-prompt {display:flex;align-items:center;gap:24px;padding:10px 20px;border-bottom:1px solid #d6e1e7;background:#f7fafc;color:#476573;flex-shrink:0;line-height:1.6;}
+.biology-practice-prompt > span {display:flex;gap:8px;align-items:center;font-size:12px;}
+.biology-practice-prompt b {font-size:11px;display:grid;place-items:center;width:21px;height:21px;border-radius:50%;border:1px solid #bfd2dd;background:white;color:#2d6477;flex-shrink:0;}
+.studio-transport .studio-practice-prompt {display:flex;align-items:center;gap:11px;margin-right:auto;flex:1;min-width:240px;}
+.practice-prompt-number {width:29px;height:29px;display:grid;place-items:center;border-radius:50%;background:#edf5f0;color:#17634e;border:1px solid #c5d9ce;flex-shrink:0;}
+.studio-practice-prompt > div {display:grid;gap:3px;}
+.studio-practice-prompt strong {font-size:14px;color:#254653;font-weight:650;}
+.studio-practice-prompt > div > span {font-size:12px;color:#536c79;line-height:1.6;}
+.lab-studio .studio-transport {gap:10px;padding:12px 18px;flex-wrap:wrap;}
+.lab-studio .studio-transport > button {min-height:44px;font-size:14px;}
+.classroom-next-step {display:flex;justify-content:space-between;align-items:center;gap:24px;padding:22px 24px;border:1px solid #cbdde5;background:#f0f6f8;border-radius:7px;margin-bottom:24px;}
+.classroom-next-step h2 {font-size:19px;font-weight:650;margin:5px 0 8px;color:#254653;}
+.classroom-next-step p {font-size:14px;line-height:1.8;color:#506a79;}
+.classroom-next-step .ui-button {min-height:44px;font-size:14px;flex-shrink:0;}
+.workspace .sidebar-nav a,.workspace .sidebar-nav button {font-size:14px;min-height:44px;}
+.workspace .workspace-pageheading p,.workspace .panel-heading p {font-size:14px;color:#536b79;}
+
+@media(min-width:1001px) and (max-height:800px){
+  .physics-page .experiment-workspace {min-height:570px;}
+  .physics-page .physics-main {overflow-y:auto;}
+  .start-main {padding-top:30px;}
+}
+@media(max-width:1100px){
+  .start-subject-copy {padding:19px;}
+  .start-classroom {flex-wrap:wrap;}
+  .start-classroom > div {width:100%;}
+  .physics-first-practice {flex-wrap:wrap;gap:14px;}
+  .physics-first-practice > div {flex:1;min-width:190px;}
+  .physics-first-practice .ui-button {margin-left:0;}
+  .experiment-stepbar > span {display:none;}
+  .physics-page .physics-catalog-row {grid-template-columns:104px 20px minmax(0,1fr) 18px;gap:12px;}
+  .physics-page .physics-row-category {display:none;}
+  .chemistry-starter-grid {gap:9px;}
+}
+@media(max-width:760px){
+  .app-header-main {padding-inline:12px;gap:8px;}
+  .app-header-main .app-brand {font-size:23px;gap:8px;}
+  .app-header-main .header-account {gap:6px;}
+  .app-header-main .ui-button {padding-inline:10px;}
+  .app-subnav {padding:0 10px;gap:2px;}
+  .app-subnav a {padding:11px 12px;font-size:13px;}
+  .start-main {padding:28px 18px;}
+  .start-heading h1 {font-size:28px;}
+  .start-subjects {grid-template-columns:1fr;gap:18px;}
+  .start-subject {scroll-margin-top:125px;}
+  .start-subject-jumps {display:flex;gap:8px;margin:0 0 16px;}
+  .start-subject-jumps a {display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;border:1px solid #bfd1dc;border-radius:5px;flex:1;background:white;color:#365f70;font-size:13px;font-weight:600;}
+  .start-subject-copy > p {min-height:0;}
+  .start-subject-visual {height:150px;}
+  .start-subject ol {margin:14px 0 20px;}
+  .start-access-note {align-items:flex-start;flex-wrap:wrap;margin:20px 0 28px;}
+  .start-access-note > span:nth-child(2) {flex:1;min-width:180px;}
+  .start-access-note > span:last-child {margin-left:30px;}
+  .start-classroom {padding:20px;gap:12px;}
+  .start-classroom > div {align-items:flex-start;}
+  .start-classroom .ui-button {flex:1;white-space:normal;}
+  .start-3d-link {flex-wrap:wrap;gap:10px;}
+  .start-3d-link > span {flex:1;min-width:210px;}
+  .start-3d-link a {margin-left:30px;}
+  .start-section-heading > span {font-size:12px;}
+  .practice-steps {gap:15px;}
+  .practice-steps li {font-size:12px;gap:7px;}
+  .practice-steps li > span {width:23px;height:23px;}
+  .chemistry-next-action > .practice-steps {padding:12px;gap:12px;}
+  .practice-next-row {padding:14px;align-items:flex-start;flex-wrap:wrap;gap:12px;}
+  .practice-next-row strong {font-size:16px;}
+  .chemistry-lab-page .chemistry-main {padding:10px;}
+  .chemistry-lab-page .app-contextbar {flex-direction:row;flex-wrap:nowrap;padding:7px 12px;gap:8px;}
+  .chemistry-lab-page .context-main {flex:1;min-width:0;width:auto;}
+  .chemistry-lab-page .context-page-title {font-size:13px;}
+  .chemistry-lab-page .context-actions {margin-left:auto;width:auto;}
+  .chemistry-lab-page .chemistry-header-status,.chemistry-lab-page .chemistry-glassware-label {display:none;}
+  .chemistry-lab-page .chemistry-bench-panel {padding:14px;}
+  .chemistry-start-guide h3 {font-size:21px;}
+  .chemistry-starter-grid {grid-template-columns:1fr;gap:10px;}
+  .chemistry-starter-grid > button {display:grid;grid-template-columns:85px minmax(0,1fr);column-gap:12px;}
+  .chemistry-starter-grid .starter-illustration {grid-row:1/5;height:100%;min-height:120px;border-bottom:0;}
+  .chemistry-starter-grid strong {padding:12px 12px 2px 0;font-size:15px;}
+  .chemistry-starter-grid > button > span {padding:0 12px 5px 0;}
+  .chemistry-starter-grid small {padding:0 12px 9px 0;}
+  .chemistry-starter-grid b {padding:9px 12px 9px 0;}
+  .chemistry-start-actions {flex-wrap:wrap;}
+  .chemistry-start-actions .ui-button {flex:1;white-space:normal;}
+  .chemistry-lab-page .reaction-condition-controls {justify-content:flex-start;}
+  .physics-page .subject-toolbar p {font-size:12px;line-height:1.7;}
+  .physics-page .physics-catalog-heading p {font-size:13px;}
+  .physics-page .physics-catalog-row {grid-template-columns:88px minmax(0,1fr) 18px;gap:12px;}
+  .physics-page .physics-lesson-number {display:none;}
+  .physics-page .physics-catalog-row strong {font-size:15px;}
+  .physics-page .physics-catalog-row small {font-size:12px;}
+  .physics-first-practice {padding:16px;}
+  .physics-first-practice > .physics-lesson-illustration {display:none;}
+  .physics-first-practice .ui-button {width:100%;}
+  .physics-page .experiment-actions .ui-button > span {display:inline;}
+  .physics-page .experiment-actions {flex-wrap:wrap;}
+  .physics-page .experiment-actions .experiment-top-playback {display:inline-flex;}
+  .physics-page .experiment-playback > button {display:none;}
+  .experiment-stepbar {padding:11px 12px;overflow-x:auto;}
+  .experiment-stepbar .practice-steps {min-width:380px;}
+  .biology-practice-prompt {gap:14px;overflow-x:auto;padding:8px 12px;}
+  .biology-practice-prompt > span {white-space:nowrap;font-size:12px;}
+  .biology-workspace .bio-mode-navigation button {font-size:13px;padding:9px 12px;}
+  .classroom-next-step {padding:18px;align-items:stretch;flex-direction:column;gap:14px;}
+  .product-chat-trigger {min-width:44px!important;width:44px!important;height:44px!important;padding:10px!important;}
+  .product-chat-trigger > span {display:none!important;}
+}
+@media(prefers-reduced-motion:reduce){.chemistry-starter-grid > button {transition:none;}}

@@ -1,24 +1,24 @@
 .driver-popover.simlab-guide {
   background: #fff;
-  color: #294b3c;
+  color: #233f4c;
   border: 1px solid #d4e2d7;
   border-radius: 9px;
   box-shadow: 0 15px 55px #1b392c24;
-  width: min(340px, calc(100vw - 24px));
+  width: min(360px, calc(100vw - 24px));
   max-width: calc(100vw - 24px);
   padding: 20px;
   font-family: "SimLab Sans", Arial, sans-serif;
 }
 .simlab-guide .driver-popover-title {
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 600;
   line-height: 1.5;
   padding-right: 13px;
 }
 .simlab-guide .driver-popover-description {
-  font-size: 12px;
-  line-height: 1.85;
-  color: #607369;
+  font-size: 14px;
+  line-height: 1.8;
+  color: #4e6775;
 }
 .simlab-guide .driver-popover-description p {
   margin: 0;
@@ -39,8 +39,8 @@
   border-top: 1px solid #e8eee7;
 }
 .simlab-guide .driver-popover-progress-text {
-  font-size: 10px;
-  color: #8a998f;
+  font-size: 12px;
+  color: #536c79;
   margin-left: auto;
 }
 .simlab-guide .driver-popover-footer button {
@@ -49,10 +49,11 @@
   border: 1px solid #d7e3d8;
   border-radius: 4px;
   padding: 8px 10px;
-  font-size: 11px;
+  font-size: 13px;
+  min-height: 40px;
   line-height: 1.4;
   background: #fff;
-  color: #55715e;
+  color: #3d6170;
 }
 .simlab-guide .driver-popover-footer .driver-popover-next-btn {
   background: #28634b;
@@ -62,7 +63,7 @@
 .simlab-guide .driver-popover-footer .guide-skip {
   border: 0;
   padding: 5px 0;
-  color: #84958a;
+  color: #536c79;
   background: transparent;
 }
 .simlab-guide .driver-popover-navigation-btns {
@@ -100,7 +101,7 @@
     display: none;
   }
   .simlab-guide .driver-popover-title {
-    font-size: 14px;
+    font-size: 16px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

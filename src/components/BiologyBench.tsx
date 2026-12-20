@@ -205,11 +205,11 @@ export default function BiologyBench({
               </svg>
             </div>
             <div>
-              <h2 className="text-xs font-semibold text-slate-800">
-                Mô phỏng Sinh học 3D
-              </h2>
+              <h1 className="text-xs font-semibold text-slate-800">
+                Khám phá Sinh học
+              </h1>
               <p className="text-[10px] text-slate-600 font-medium">
-                Chương trình GDPT 2018
+                Chọn mô hình để bắt đầu
               </p>
             </div>
           </div>
@@ -239,7 +239,7 @@ export default function BiologyBench({
             >
               <Icon size={16} />
               <span>{label}</span>
-              <small>{count}</small>
+              <small>{count} {id === "human" ? "hệ" : "mẫu"}</small>
             </button>
           ))}
         </nav>
@@ -269,6 +269,12 @@ export default function BiologyBench({
             onEnabledChange={setIsHandTrackingEnabled}
           />
         </div>
+      </div>
+
+      <div className="biology-practice-prompt" role="note">
+        <span><b>1</b> {tabMode === "cell" ? "Chọn mẫu tế bào" : tabMode === "human" ? "Chọn vùng hoặc hệ cơ quan" : "Chọn cơ quan"}</span>
+        <span><b>2</b> Kéo để xoay · Cuộn để phóng to</span>
+        <span><b>3</b> Nhấp điểm đánh dấu để đọc chi tiết</span>
       </div>
 
       {/* Main 3D Workspace Area */}

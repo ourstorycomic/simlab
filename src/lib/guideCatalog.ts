@@ -29,6 +29,13 @@ const define = (
 });
 
 export const guides = {
+  start: {
+    ...define("start", [
+      [".start-subjects", "Chọn bài đầu tiên", "Mỗi thẻ có hình mô hình, mục tiêu và nút mở bài. Chọn một môn; dụng cụ của bài mẫu được chuẩn bị sẵn.", "choose"],
+      [".start-classroom", "Vào lớp để dạy và học", "Học sinh đăng nhập để nhập mã lớp và nhận bài. Giáo viên đăng nhập để tạo lớp, giao bài và đọc kết quả.", "record"],
+    ]),
+    auto: false,
+  },
   home: define("home", [
     [
       "#phong-thuc-hanh",
@@ -52,20 +59,20 @@ export const guides = {
     "chemistry",
     [
       [
-        "#tour-chemical-selector",
-        "Chọn hóa chất",
-        "Dùng nhóm hóa chất và ô tìm kiếm. Chọn chất thứ nhất, rồi chất thứ hai; có thể chọn vị trí cần thay ngay trong kho.",
+        ".chemistry-next-action",
+        "Theo dõi bước đang làm",
+        "Thanh này cho biết bước tiếp theo. Nếu chưa biết chọn chất nào, nhấp một bài mẫu có hình minh họa ở bàn thực hành bên dưới.",
       ],
       [
-        "#tour-beaker-area",
-        "Quan sát thí nghiệm",
-        "Các chất đã chọn xuất hiện trên bàn. Khi đủ hai chất, quan sát màu, khí hoặc kết tủa. Chọn thí nghiệm mẫu nếu muốn thực hành theo bài.",
+        "#tour-chemical-selector",
+        "Tự chọn hóa chất khi đã làm quen",
+        "Nhấp một lọ, rồi nhấp lọ thứ hai. Mô phỏng tự chạy sau khi hai chất được thêm vào. Dùng nhóm hoặc ô tìm kiếm để tìm nhanh.",
         "observe",
       ],
       [
         ".app-contextbar",
-        "Thử lại và ghi nhận",
-        "Dùng thanh công cụ để mở bài mẫu, đốt nóng khi bài yêu cầu hoặc xóa bàn. Kết quả phản ứng có phương trình, hiện tượng và video khi có dữ liệu.",
+        "Thử lại và xem kết quả",
+        "Bấm Xem kết quả khi mô phỏng hoàn tất. Bạn có thể đọc phương trình, xem nguồn video phù hợp hoặc dọn bàn để thử cặp chất khác.",
         "record",
       ],
     ],
@@ -73,9 +80,9 @@ export const guides = {
   ),
   physics: define("physics-catalog", [
     [
-      ".physics-catalog-search",
-      "Tìm bài thực hành",
-      "Tìm theo tên bài, hiện tượng hoặc công thức, chẳng hạn RC, rơi tự do hay giao thoa.",
+      ".physics-catalog-results",
+      "Chọn bài đầu tiên",
+      "Nếu mới sử dụng, bấm Mở bài này trong gợi ý Con lắc đơn. Các bài khác có hình minh họa để bạn nhận biết dụng cụ trước khi mở.",
     ],
     [
       ".physics-catalog-groups",

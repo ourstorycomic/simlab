@@ -21,6 +21,7 @@ export default function ReactionInfo({
   return (
     <section
       id="reaction-details-area"
+      tabIndex={-1}
       className="reaction-result-note"
       aria-label="Kết quả và tư liệu thí nghiệm"
     >

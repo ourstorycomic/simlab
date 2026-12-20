@@ -3,13 +3,17 @@
 import React from "react";
 import Beaker from "../Beaker";
 import { BookOpen, FlaskConical } from "lucide-react";
+import { chemistryStarters } from "@/lib/practiceStarters";
+import StarterIllustration from "./StarterIllustration";
 
 export default function ChemistryBenchWelcome({
   onOpen,
   onExamples,
+  onStart,
 }: {
   onOpen: () => void;
   onExamples: () => void;
+  onStart?: (id: string) => void;
 }) {
   return (
     <div className="chemistry-bench-welcome">
@@ -28,10 +32,9 @@ export default function ChemistryBenchWelcome({
       </div>
       <div className="chemistry-start-guide">
         <p className="chemistry-guide-eyebrow">BÀN THỰC HÀNH · HÓA HỌC</p>
-        <h3>Chọn chất. Quan sát sự thay đổi.</h3>
+        <h3>Lần đầu thực hành? Thử một bài mẫu.</h3>
         <p>
-          Ống nghiệm nhận các chất em chọn từ kho. Bắt đầu với thí nghiệm mẫu
-          nếu em chưa biết chọn cặp chất nào.
+          Chọn một hiện tượng bạn muốn xem. Hệ thống chuẩn bị hai chất và chạy mô phỏng để bạn quan sát.
         </p>
         <ol className="chemistry-visual-steps">
           <li>
@@ -105,10 +108,15 @@ export default function ChemistryBenchWelcome({
                 strokeWidth="2"
               />
             </svg>
-            <b>03 · Bấm Phản ứng</b>
-            <span>Đọc hiện tượng và phương trình.</span>
+            <b>03 · Quan sát kết quả</b>
+            <span>Mô phỏng tự chạy khi đủ hai chất.</span>
           </li>
         </ol>
+        {onStart && <div className="chemistry-starter-grid" aria-label="Thí nghiệm gợi ý cho người mới">
+          {chemistryStarters.map(sample=><button key={sample.id} onClick={()=>onStart(sample.id)}>
+            <StarterIllustration kind={sample.kind}/><strong>{sample.title}</strong><span>{sample.formula}</span><small>{sample.outcome}</small><b>Mở bài mẫu <span aria-hidden="true">→</span></b>
+          </button>)}
+        </div>}
         <div className="chemistry-start-actions">
           <button className="ui-button ui-button-primary" onClick={onExamples}>
             <BookOpen size={16} />

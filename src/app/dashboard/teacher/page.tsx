@@ -539,6 +539,10 @@ export default function TeacherDashboard() {
       }
     >
       <WorkspaceGuide guide={dashboardGuides["teacher-" + view]} />
+      {view === "overview" && !roster && <section className="classroom-next-step" aria-label="Bắt đầu quản lý lớp học">
+        <div><span className="page-eyebrow">VIỆC TIẾP THEO</span><h2>{!classes.length ? "Tạo lớp học đầu tiên" : !assignments.length ? "Giao bài thực hành cho lớp" : "Theo dõi bài làm của học sinh"}</h2><p>{!classes.length ? "Tạo lớp → Gửi mã lớp cho học sinh → Chọn bài thực hành để giao." : !assignments.length ? "Học sinh tham gia bằng mã lớp. Chọn Giao bài để đặt nhiệm vụ và hạn nộp." : "Mở kết quả để xem ai đã nộp, điểm số và tiến độ từng lớp."}</p></div>
+        <button className="ui-button ui-button-primary" onClick={()=>!classes.length ? openClass() : !assignments.length ? openAssignment() : navigate("results")}>{!classes.length ? "Tạo lớp đầu tiên" : !assignments.length ? "Chọn bài để giao" : "Xem kết quả"}<ArrowRight size={16}/></button>
+      </section>}
       {(view === "overview" || view === "classes") && (
         <div className="stats-grid">
           <StatCard

@@ -2308,6 +2308,12 @@ export default function Lab3DScene({
         </div>
         <DesktopVesselControls selectedId={selectedItemId} onSelect={setSelectedItemId} onCommand={(action)=>desktopStep(action)} disabled={!!automaticPourRef.current} phoneMode={!desktopMode} onDesktop={takeDesktopControl} onPhone={()=>window.dispatchEvent(new CustomEvent("open-remote-pairing"))} position={selectedVessel.position} tilt={selectedVessel.tiltAngle} dragMode={dragMode} onDragMode={setDragMode}/>
         <div className="studio-transport">
+          <div className="studio-practice-prompt" role="status">
+            <span className="practice-prompt-number">{activeReaction ? "3" : beakerItem?.chemical ? "2" : "1"}</span>
+            <div><strong>{pourState ? "Đang rót vào cốc" : activeReaction?.pendingConditions ? "Kiểm tra điều kiện phản ứng" : activeReaction ? "Đọc kết quả quan sát" : !bottleItem?.chemical || (bottleItem.fillLevel || 0) <= 0 ? "Chọn chất tiếp theo" : beakerItem?.chemical ? "Thêm chất thứ hai vào cốc" : "Rót chất đầu tiên vào cốc"}</strong>
+              <span>{pourState ? "Đợi dòng chất dừng, sau đó chọn chất tiếp theo trong tủ." : activeReaction?.pendingConditions ? "Đọc yêu cầu rồi chọn điều kiện phù hợp trên thanh công cụ phía trên." : activeReaction ? "Bấm Xem phân tích để đọc phương trình và tư liệu đối chiếu nếu có." : !bottleItem?.chemical || (bottleItem.fillLevel || 0) <= 0 ? "Mở tủ hóa chất để nạp lại lọ, sau đó bấm Rót." : "Bấm Rót để thực hành ngay. Có thể kéo bình trực tiếp bằng chuột."}</span>
+            </div>
+          </div>
           <button
             className="studio-primary"
             onClick={() => {
@@ -2322,7 +2328,7 @@ export default function Lab3DScene({
               ? "Đang rót…"
               : `Rót ${bottleItem?.chemical?.formula || "vào cốc"}`}
           </button>
-          <button disabled={!!pourState} onClick={openCabinet}>
+          <button className={!bottleItem?.chemical || (bottleItem.fillLevel || 0) <= 0 ? "studio-primary" : ""} disabled={!!pourState} onClick={openCabinet}>
             <Layers size={16} />
             Chọn hóa chất
           </button>

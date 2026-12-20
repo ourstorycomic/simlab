@@ -15,13 +15,8 @@ import {
   UserRound,
 } from "lucide-react";
 import { getCurrentUser, logout, onDataChange, type User } from "@/lib/storage";
-import { experiments } from "@/lib/experiments";
-import { experimentHref } from "@/lib/workspace";
 
 type Audience = "student" | "teacher";
-const firstExperiment = experiments.find(
-  (experiment) => experiment.id === "exp-agno3-nacl",
-)!;
 
 export default function HeroStart() {
   const router = useRouter();
@@ -95,8 +90,8 @@ export default function HeroStart() {
             <ArrowRight size={16} />
           </button>
         ) : (
-          <Link href={experimentHref(firstExperiment)} className="home-primary">
-            <Play size={15} /> Thử thí nghiệm đầu tiên <ArrowRight size={16} />
+          <Link href="/start" className="home-primary">
+            <Play size={15} /> Bắt đầu thực hành <ArrowRight size={16} />
           </Link>
         )}
         {teacher ? (
@@ -128,7 +123,7 @@ export default function HeroStart() {
           ? `Bạn đang dùng tài khoản ${user?.role === "teacher" ? "giáo viên" : "học sinh"}. Nút đổi tài khoản sẽ đưa bạn đến trang đăng nhập.`
           : teacher
             ? "Tạo lớp → Giao bài thực hành → Theo dõi kết quả"
-            : "Gợi ý cho người mới: tạo kết tủa trắng · Không cần đăng nhập"}
+            : "Chọn Hóa, Lý hoặc Sinh · Có bài mẫu để làm quen · Không cần đăng nhập"}
       </p>
       {!teacher && (
         <div className="hero-subject-shortcuts">

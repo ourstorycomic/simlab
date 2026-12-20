@@ -8,6 +8,7 @@ import "./home-fonts.css";
 import "./workspace.css";
 import "./product.css";
 import "./practice-footer.css";
+import "./practice-clarity.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://simlab.vercel.app"),

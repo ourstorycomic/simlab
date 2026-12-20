@@ -343,16 +343,16 @@ export default function ChemicalSelector({
               aria-pressed={replaceSlot === slot}
               onClick={() => setReplaceSlot(slot)}
             >
-              {slot === 0 ? "Tự thêm" : `Thay chất ${slot}`}
+              {slot === 0 ? "Thêm vào bàn" : `Thay chất ${slot}`}
             </button>
           ))}
         </div>
         <div className="chemical-slots">
           <span>
-            01 <b>{slot1?.formula || "Chưa chọn"}</b>
+            Chất 1 <b>{slot1?.formula || "Chưa chọn"}</b>
           </span>
           <span>
-            02 <b>{slot2?.formula || "Chưa chọn"}</b>
+            Chất 2 <b>{slot2?.formula || "Chưa chọn"}</b>
           </span>
           {onReset && (
             <button onClick={onReset} disabled={!slot1 && !slot2}>

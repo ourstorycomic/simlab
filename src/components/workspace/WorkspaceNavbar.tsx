@@ -14,6 +14,7 @@ import {
   HelpCircle,
   LogOut,
   UserRound,
+  Compass,
 } from "lucide-react";
 import { getCurrentUser, logout, onDataChange, type User } from "@/lib/storage";
 import { LogoMark } from "../Footer";
@@ -27,7 +28,8 @@ export type NavSubject =
   | "3d"
   | "minigame"
   | "dashboard"
-  | "home";
+  | "home"
+  | "start";
 interface UnifiedNavbarProps {
   currentSubject?: NavSubject;
   centerContent?: React.ReactNode;
@@ -36,7 +38,8 @@ interface UnifiedNavbarProps {
   hideSubjectTabs?: boolean;
 }
 const links = [
-  { id: "home", label: "Tổng quan", href: "/", icon: BookOpen },
+  { id: "start", label: "Bắt đầu", href: "/start", icon: Compass },
+  { id: "home", label: "Trang chủ", href: "/", icon: BookOpen },
   { id: "chemistry", label: "Hóa học", href: "/lab", icon: FlaskConical },
   { id: "physics", label: "Vật lý", href: "/physics", icon: Atom },
   { id: "biology", label: "Sinh học", href: "/biology", icon: Dna },
@@ -64,7 +67,7 @@ export default function WorkspaceNavbar({
   const menuRef = useRef<HTMLDivElement>(null);
   const active =
     currentSubject ||
-    (pathname?.startsWith("/lab/3d")
+    (pathname?.startsWith("/start") ? "start" : pathname?.startsWith("/lab/3d")
       ? "3d"
       : pathname?.startsWith("/lab")
         ? "chemistry"

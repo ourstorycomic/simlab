@@ -355,6 +355,10 @@ export default function StudentDashboard() {
       }
     >
       <WorkspaceGuide guide={dashboardGuides["student-" + view]} />
+      {view === "overview" && <section className="classroom-next-step" aria-label="Bắt đầu học trong lớp">
+        <div><span className="page-eyebrow">VIỆC TIẾP THEO</span><h2>{!classes.length ? "Vào lớp bằng mã của giáo viên" : pending.length ? `Bạn có ${pending.length} bài cần hoàn thành` : "Sẵn sàng cho buổi thực hành mới"}</h2><p>{!classes.length ? "Bấm Nhập mã lớp, nhập mã giáo viên đã gửi. Bài được giao sẽ hiện trong Bài tập của tôi." : pending.length ? "Mở bài được giao → Thực hành theo yêu cầu → Trả lời câu hỏi và nộp bài." : "Xem lại kết quả đã nộp hoặc chọn một bài mẫu để tự luyện tập."}</p></div>
+        {!classes.length ? <button className="ui-button ui-button-primary" onClick={()=>{setJoinError("");setJoinOpen(true);}}>Nhập mã lớp <Plus size={16}/></button> : pending.length ? <button className="ui-button ui-button-primary" onClick={()=>navigate("assignments")}>Xem bài cần làm</button> : <Link className="ui-button ui-button-primary" href="/start">Chọn bài thực hành</Link>}
+      </section>}
       {view === "overview" && (
         <div className="stats-grid">
           <StatCard

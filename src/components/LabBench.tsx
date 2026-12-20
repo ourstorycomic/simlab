@@ -34,6 +34,8 @@ import {
 } from "@/lib/storage";
 import Beaker from "./Beaker";
 import ChemistryBenchWelcome from "./workspace/ChemistryBenchWelcome";
+import PracticeSteps from "./workspace/PracticeSteps";
+import { chemistryNextStep } from "@/lib/practiceStarters";
 import PracticeFooter from "./workspace/PracticeFooter";
 import { ExperimentVideoLibrary } from "./ExperimentMedia";
 import ReactionEffects from "./ReactionEffects";
@@ -596,6 +598,7 @@ export default function LabBench() {
 
   const hasBothChemicals = chemical1 !== null && chemical2 !== null;
   const hasAnyChemical = chemical1 !== null || chemical2 !== null;
+  const nextStep = chemistryNextStep(hasAnyChemical, hasBothChemicals, labStatus === "reacting", labStatus === "complete");
 
   const activeExperiment = assignment
     ? (experiments.find((e) => e.id === assignment.experimentId) ?? null)
@@ -664,8 +667,9 @@ export default function LabBench() {
           currentSubject="chemistry"
           centerContent={
             <>
+              <h1 className="context-page-title">Thực hành Hóa học</h1>
               {/* Status */}
-              <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-gray-50 border border-gray-200 whitespace-nowrap shrink-0">
+              <div className="chemistry-header-status flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-gray-50 border border-gray-200 whitespace-nowrap shrink-0">
                 <span
                   className={`w-2 h-2 shrink-0 rounded-full ${
                     labStatus === "reacting"
@@ -686,7 +690,7 @@ export default function LabBench() {
 
               {/* Glassware indicator */}
               {hasBothChemicals && glassware && (
-                <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200">
+                <div className="chemistry-glassware-label flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200">
                   <FlaskConical className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
                   <span className="text-[11px] font-medium text-emerald-700">
                     {glasswareNames[glassware]}
@@ -747,7 +751,7 @@ export default function LabBench() {
                     d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 0 0 2.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 0 0-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 0 0 .75-.75 2.25 2.25 0 0 0-.1-.664m-5.8 0A2.251 2.251 0 0 1 13.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25ZM6.75 12h.008v.008H6.75V12Zm0 3h.008v.008H6.75V15Zm0 3h.008v.008H6.75V18Z"
                   />
                 </svg>
-                <span className="hidden sm:inline">Thí nghiệm</span>
+                <span>Chọn bài mẫu</span>
               </button>
               {hasAnyChemical && !hasBothChemicals && !activeReaction && (
                 <button
@@ -1016,6 +1020,14 @@ export default function LabBench() {
             )}
 
             {/* Lab Bench — Full Width & Spacious for iPad and Desktop */}
+            <section className={`chemistry-next-action ${!hasAnyChemical ? "is-empty" : ""}`} aria-label="Bước thực hành hiện tại">
+              <PracticeSteps steps={["Chuẩn bị hóa chất", "Quan sát", "Xem kết quả"]} current={nextStep.step}/>
+              <div className="practice-next-row"><div role="status" aria-live="polite"><strong>{nextStep.title}</strong><p>{nextStep.description}</p></div>
+                {labStatus === "complete" ? <button className="ui-button ui-button-primary" onClick={()=>{const target=document.getElementById("reaction-details-area");target?.focus({preventScroll:true});target?.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth",block:"start"});}}>Xem kết quả <span aria-hidden="true">↓</span></button>
+                  : hasAnyChemical && !hasBothChemicals ? <button className="ui-button ui-button-primary" onClick={()=>{ if(window.innerWidth<768 || sidebarCollapsed || isTheaterMode) setMobileSidebarOpen(true); else document.querySelector<HTMLInputElement>('.chemical-register input[type="search"]')?.focus(); }}>Chọn chất thứ hai</button>
+                  : hasBothChemicals && !activeReaction ? <button className="ui-button ui-button-primary" onClick={handleReact}>Phản ứng</button> : null}
+              </div>
+            </section>
             <div className="chemistry-stage-shell relative w-full">
               <div
                 data-drop-zone="beaker"
@@ -1025,6 +1037,8 @@ export default function LabBench() {
                     : "min-h-[420px] lg:min-h-[470px]"
                 }`}
               >
+                <details className="chemistry-condition-settings" open={conditionMode !== "room" || activeReaction?.result.pendingConditions || undefined}>
+                  <summary>Điều kiện thí nghiệm <span>{conditionMode === "room" ? "Nhiệt độ phòng" : "Đã điều chỉnh"}</span></summary>
                 <ReactionConditions
                   value={conditionMode}
                   disabled={labStatus === "reacting"}
@@ -1033,6 +1047,7 @@ export default function LabBench() {
                     if (chemical1 && chemical2) triggerReaction(chemical1, chemical2, conditionsForMode(mode));
                   }}
                 />
+                </details>
                 {/* Grid background */}
                 <div
                   className="absolute inset-0 opacity-30 pointer-events-none"
@@ -1137,6 +1152,7 @@ export default function LabBench() {
                     <ChemistryBenchWelcome
                       onOpen={() => setMobileSidebarOpen(true)}
                       onExamples={() => setShowExperiments(true)}
+                      onStart={(id)=>{const sample=experiments.find(experiment=>experiment.id===id);if(sample)runExperiment(sample);}}
                     />
                   )}
 
@@ -1295,6 +1311,7 @@ export default function LabBench() {
               chemical1 &&
               chemical2 && (
                 <div
+                  id="reaction-details-area" tabIndex={-1}
                   className="bg-white border border-gray-200 rounded-lg px-6 py-4 text-center animate-scale-in max-w-sm transition-colors duration-200"
                   style={{ boxShadow: "0 1px 3px rgba(0,0,0,0.06)" }}
                 >

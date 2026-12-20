@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import PhysicsLessonSupport, {
   PhysicsHelpButton,
 } from "./PhysicsLessonSupport";
+import PracticeSteps from "./PracticeSteps";
 import {
   Download,
   Expand,
@@ -221,6 +222,7 @@ export default function ExperimentWorkspace({
           <strong>{title}</strong>
         </div>
         <div className="experiment-actions">
+          {playback && <button className="ui-button ui-button-primary experiment-top-playback" aria-pressed={playback.running} onClick={playback.onToggle}>{playback.running?<Pause size={16}/>:<Play size={16}/>} {playback.running?(playback.pauseLabel||"Tạm dừng"):(playback.startLabel||"Chạy mô phỏng")}</button>}
           {actions}
           <PhysicsHelpButton />
           <button
@@ -241,7 +243,7 @@ export default function ExperimentWorkspace({
             <RotateCcw size={15} />
             <span>Đặt lại</span>
           </button>
-          <button className="ui-button ui-button-primary" onClick={capture}>
+          <button className="ui-button" onClick={capture}>
             <Plus size={15} />
             Ghi số liệu
           </button>
@@ -255,10 +257,11 @@ export default function ExperimentWorkspace({
           </button>
         </div>
       </div>
+      <div className="experiment-stepbar"><PracticeSteps steps={["Điều chỉnh thông số", "Chạy và quan sát", "Ghi số liệu"]} current={records.length ? 2 : playback?.running ? 1 : 0}/><span>Thay từng thông số để dễ so sánh kết quả.</span></div>
       <div className="experiment-body">
         {settings && (
           <aside id="physics-parameters" className="experiment-parameters">
-            <h2>Thiết lập thí nghiệm</h2>
+            <h2>1. Thiết lập thí nghiệm</h2>
             {controls}
             <details className="experiment-guide" open>
               <summary>Nguyên lý & cách thực hành</summary>

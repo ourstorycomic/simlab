@@ -3,7 +3,7 @@ import { WorkspaceGuide } from "@/components/workspace/GuideProvider";
 import { guides, physicsPracticeGuides } from "@/lib/guideCatalog";
 
 import React, { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, ArrowRight, Search } from "lucide-react";
+import { ArrowLeft, ArrowRight, Search, Play } from "lucide-react";
 import Pendulum from "./Pendulum";
 import Circuit from "./Circuit";
 import Optics from "./Optics";
@@ -95,10 +95,7 @@ export default function Physics2DPage({
               <div className="physics-catalog-heading">
                 <div>
                   <h2>Chọn bài thực hành</h2>
-                  <p>
-                    Mỗi bài có thông số riêng, kết quả đo, phương trình và sổ số
-                    liệu.
-                  </p>
+                  <p>Chọn một hình minh họa để mở mô hình. Bạn có thể thay thông số, chạy thử và ghi kết quả đo.</p>
                 </div>
                 <label className="physics-catalog-search">
                   <Search size={17} />
@@ -134,6 +131,11 @@ export default function Physics2DPage({
                   ))}
                 </nav>
                 <div className="physics-catalog-results">
+                  {!query && category === "Tất cả" && <div className="physics-first-practice">
+                    <PhysicsLessonIllustration id="pendulum"/>
+                    <div><span className="page-eyebrow">GỢI Ý CHO LẦN ĐẦU</span><h3>Bắt đầu với con lắc đơn</h3><p>Giữ thông số mặc định → Chạy mô phỏng → Ghi lại chu kỳ. Sau đó đổi chiều dài dây để so sánh.</p></div>
+                    <button className="ui-button ui-button-primary" onClick={()=>choose("pendulum")}><Play size={16}/> Mở bài này</button>
+                  </div>}
                   <div className="physics-catalog-count">
                     {filtered.length} bài phù hợp
                     <span>Chọn để mở bàn thực hành</span>
