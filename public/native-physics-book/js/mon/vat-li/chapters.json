@@ -1,0 +1,180 @@
+{
+ "chapters": [
+  {
+   "file": "./chuong-vat-li-nhiet.js",
+   "id": "vat-li-nhiet",
+   "no": 1,
+   "title": "Vật lí nhiệt",
+   "grade": "Vật lí 12",
+   "summary": "Cấu tạo chất, nội năng và định luật I, thang nhiệt độ, nhiệt dung riêng, chuyển thể, cân bằng nhiệt, hiệu suất đun nóng.",
+   "pages": [
+    "Cấu tạo chất: rắn – lỏng – khí",
+    "Chuyển động nhiệt: khuếch tán, chuyển động Brown",
+    "Nhiệt độ: thang Celsius và Kelvin",
+    "Nội năng và hai cách làm thay đổi nội năng",
+    "Định luật I nhiệt động lực học",
+    "Nhiệt dung riêng – đo c",
+    "Sự chuyển thể – đồ thị đun nước đá",
+    "Bay hơi và sôi – đo nhiệt hoá hơi riêng",
+    "Cân bằng nhiệt",
+    "Đun bằng dụng cụ điện – hiệu suất",
+    "Ôn tập Chương 1"
+   ]
+  },
+  {
+   "file": "./chuong-khi-li-tuong.js",
+   "id": "khi-li-tuong",
+   "no": 2,
+   "title": "Khí lí tưởng",
+   "grade": "Vật lí 12",
+   "summary": "Mô hình động học phân tử, lượng chất, định luật Boyle, Charles, đẳng tích, phương trình trạng thái, Clapeyron, Dalton, động năng phân tử.",
+   "pages": [
+    "Mô hình động học phân tử chất khí",
+    "Lượng chất: mol, số Avogadro",
+    "Xi lanh – pit-tông: định luật Boyle",
+    "Bơm khí nhiều lần",
+    "Ống thuỷ ngân nhốt cột khí",
+    "Định luật Charles (đẳng áp)",
+    "Quá trình đẳng tích",
+    "Phương trình trạng thái và Clapeyron",
+    "Đồ thị các đẳng quá trình",
+    "Động năng phân tử và nhiệt độ",
+    "Hỗn hợp khí: định luật Dalton",
+    "Ôn tập Chương 2"
+   ]
+  },
+  {
+   "file": "./chuong-tu-truong.js",
+   "id": "tu-truong",
+   "no": 3,
+   "title": "Từ trường",
+   "grade": "Vật lí 12",
+   "summary": "Từ trường, đường sức từ, từ phổ; từ trường của dòng điện thẳng và ống dây (quy tắc nắm tay phải); lực từ, quy tắc bàn tay trái, cảm ứng từ; cân dòng điện; động cơ điện, loa; mở rộng: hai dây song song, lực Lorentz.",
+   "pages": [
+    "Từ trường – đường sức từ",
+    "Từ trường của dòng điện – thí nghiệm Oersted",
+    "Từ trường của ống dây",
+    "Lực từ – quy tắc bàn tay trái",
+    "Lực từ F = B·I·L·sinθ",
+    "Đo cảm ứng từ – cân dòng điện",
+    "Động cơ điện một chiều",
+    "Loa điện động",
+    "Mở rộng: hai dòng điện song song",
+    "Mở rộng: lực Lorentz",
+    "Ôn tập Chương 3"
+   ]
+  },
+  {
+   "file": "./chuong-cam-ung-dien-tu.js",
+   "id": "cam-ung-dien-tu",
+   "no": 4,
+   "title": "Cảm ứng điện từ",
+   "grade": "Vật lí 12",
+   "summary": "Từ thông; hiện tượng cảm ứng điện từ; định luật Lenz; định luật Faraday; khung dây quay; đồ thị Φ–t; dòng điện Foucault; bếp từ, sạc không dây, đèn pin lắc, đinamo, micro; mở rộng: thanh trượt trên ray.",
+   "pages": [
+    "Từ thông",
+    "Hiện tượng cảm ứng điện từ",
+    "Đóng – ngắt khoá K",
+    "Định luật Lenz",
+    "Định luật Faraday",
+    "Khung dây quay",
+    "Đồ thị Φ–t và suất điện động",
+    "Dòng điện Foucault",
+    "Bếp từ và sạc không dây",
+    "Máy phát điện nhỏ quanh ta",
+    "Mở rộng: thanh trượt trên ray",
+    "Ôn tập Chương 4"
+   ]
+  },
+  {
+   "file": "./chuong-xoay-chieu.js",
+   "id": "xoay-chieu",
+   "no": 5,
+   "title": "Dòng điện xoay chiều",
+   "grade": "Vật lí 12",
+   "summary": "Biểu thức và đồ thị u, i; máy phát điện xoay chiều; giá trị hiệu dụng; công suất, nhiệt lượng; máy biến áp; truyền tải điện năng đi xa.",
+   "pages": [
+    "Dòng điện xoay chiều",
+    "Máy phát điện xoay chiều",
+    "Máy phát trong nhà máy điện",
+    "Giá trị hiệu dụng",
+    "Công suất và nhiệt lượng",
+    "Máy biến áp",
+    "Hao phí và hiệu suất máy biến áp",
+    "Truyền tải điện năng đi xa",
+    "Điện trở đường dây, độ giảm điện áp",
+    "So sánh phương án truyền tải, lưới điện",
+    "Ôn tập Chương 5"
+   ]
+  },
+  {
+   "file": "./chuong-song-dien-tu.js",
+   "id": "song-dien-tu",
+   "no": 6,
+   "title": "Sóng điện từ",
+   "grade": "Vật lí 12",
+   "summary": "Điện trường xoáy, điện từ trường; sóng điện từ và tính chất; λ = c/f; radar; thang sóng điện từ và ứng dụng.",
+   "pages": [
+    "Điện trường xoáy",
+    "Điện từ trường",
+    "Sóng điện từ lan truyền",
+    "Tính chất sóng điện từ",
+    "Chiều của E, B và v",
+    "Bước sóng và tần số",
+    "Radar và thời gian truyền",
+    "Thang sóng điện từ",
+    "Vô tuyến và vi sóng",
+    "Hồng ngoại, ánh sáng, tử ngoại",
+    "Tia X và tia gamma",
+    "Ôn tập Chương 6"
+   ]
+  },
+  {
+   "file": "./chuong-hat-nhan.js",
+   "id": "hat-nhan",
+   "no": 7,
+   "title": "Vật lí hạt nhân",
+   "grade": "Vật lí 12",
+   "summary": "Thí nghiệm Rutherford, cấu tạo hạt nhân; năng lượng liên kết; phản ứng hạt nhân, phân hạch, nhiệt hạch; phóng xạ, chu kì bán rã, độ phóng xạ, ứng dụng và an toàn.",
+   "pages": [
+    "Thí nghiệm Rutherford",
+    "Cấu tạo hạt nhân",
+    "Độ hụt khối, năng lượng liên kết",
+    "Năng lượng liên kết riêng",
+    "Phản ứng hạt nhân",
+    "Phân hạch, phản ứng dây chuyền",
+    "Nhà máy điện hạt nhân",
+    "Phản ứng nhiệt hạch",
+    "Phóng xạ và các tia phóng xạ",
+    "Biến đổi hạt nhân, chuỗi phân rã",
+    "Định luật phóng xạ",
+    "Độ phóng xạ, định tuổi bằng C-14",
+    "Ứng dụng và an toàn phóng xạ",
+    "Ôn tập Chương 7"
+   ]
+  },
+  {
+   "file": "./chuong-on-tap-10-11.js",
+   "id": "on-tap-10-11",
+   "no": 8,
+   "title": "Ôn tập lớp 10–11",
+   "grade": "Vật lí 12",
+   "summary": "Định luật Newton, công – công suất, cơ năng, hiệu suất; chuyển động tròn đều; dao động điều hoà, đồ thị hình sin, vòng tròn lượng giác và đọc nhiều đồ thị cùng lúc.",
+   "pages": [
+    "Định luật I và II Newton",
+    "Định luật III Newton · cân bằng lực",
+    "Công và công suất",
+    "Động năng · thế năng · cơ năng",
+    "Hiệu suất · nhà máy thuỷ điện",
+    "Chuyển động tròn đều",
+    "Dao động điều hoà · hình chiếu",
+    "Phương trình x, v, a",
+    "Đọc đồ thị hình sin",
+    "Vòng tròn lượng giác",
+    "Kĩ thuật đa trục",
+    "Ôn tập chương 8"
+   ]
+  }
+ ],
+ "epilogue": null
+}

@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import {
   ArrowRight,
   BookOpen,
@@ -17,6 +18,70 @@ import {
 import { completedLessonCount } from "@/lib/books/progress";
 import { useBookProgress } from "./useBookProgress";
 import { BookCover } from "./BookFigure";
+import {
+  NATIVE_PHYSICS_CHAPTERS,
+  NATIVE_PHYSICS_SPREADS,
+} from "@/lib/books/nativePhysics";
+
+function OriginalPhysicsBook() {
+  return (
+    <article className="shelf-book subject-physics">
+      <Link
+        className="shelf-cover-link"
+        href="/books/physics"
+        aria-label="Mở sách Vật lí SuperBook bản gốc"
+      >
+        <Image
+          className="native-physics-cover"
+          src="/native-physics-book/physics-cover.svg"
+          alt="Bìa sách Vật lí 3D SuperBook"
+          width={600}
+          height={794}
+          unoptimized
+        />
+        <span className="shelf-open-hint">
+          Mở sách <ArrowRight size={16} />
+        </span>
+      </Link>
+      <div className="shelf-book-info">
+        <div className="shelf-book-meta">
+          <span>SUPERBOOK3D · VẬT LÍ</span>
+          <span>8 chương · {NATIVE_PHYSICS_SPREADS} trải trang</span>
+        </div>
+        <h2>Vật lí</h2>
+        <p>
+          Lật từng trang sách, thử mô hình nổi và dụng cụ đo ngay trên bàn học.
+          Nội dung và mô hình gốc trong không gian học tập riêng của SimLab.
+        </p>
+        <div className="shelf-chapters">
+          {NATIVE_PHYSICS_CHAPTERS.map((chapter) => (
+            <Link
+              key={chapter.id}
+              href={`/books/physics?chapter=${chapter.id}&page=1`}
+            >
+              {chapter.title}
+            </Link>
+          ))}
+        </div>
+        <Link className="book-button book-button-primary" href="/books/physics">
+          <BookOpen size={17} />
+          Mở sách
+          <ArrowRight size={17} />
+        </Link>
+        <p className="shelf-progress">
+          <Clock3 size={14} />
+          Sách nhớ trang đọc dở · Chuột, phím & cảm ứng
+        </p>
+        <p className="shelf-progress">
+          Nguồn:{" "}
+          <a href="https://superbook3d.com/" target="_blank" rel="noreferrer">
+            SuperBook3D
+          </a>
+        </p>
+      </div>
+    </article>
+  );
+}
 
 function ShelfBook({ book }: { book: ScienceBook }) {
   const { progress, ready } = useBookProgress(book),
@@ -77,15 +142,33 @@ function ShelfBook({ book }: { book: ScienceBook }) {
 export default function Bookshelf() {
   const [query, setQuery] = useState("");
   const found = query.trim()
-    ? SCIENCE_BOOKS.flatMap((book) =>
-        book.lessons
-          .filter((lesson) =>
-            normalizeBookSearch(
-              `${book.title} ${lesson.title} ${lesson.chapter} ${lesson.formula}`,
-            ).includes(normalizeBookSearch(query)),
-          )
-          .map((lesson) => ({ book, lesson })),
-      )
+    ? [
+        ...NATIVE_PHYSICS_CHAPTERS.flatMap((chapter) =>
+          chapter.pages.map((title, index) => ({
+            title,
+            detail: `Vật lí · ${chapter.title}`,
+            href: `/books/physics?chapter=${chapter.id}&page=${index + 1}`,
+          })),
+        ).filter((page) =>
+          normalizeBookSearch(`${page.title} ${page.detail}`).includes(
+            normalizeBookSearch(query),
+          ),
+        ),
+        ...SCIENCE_BOOKS.filter((book) => book.id !== "physics").flatMap(
+          (book) =>
+            book.lessons
+              .filter((lesson) =>
+                normalizeBookSearch(
+                  `${book.title} ${lesson.title} ${lesson.chapter} ${lesson.formula}`,
+                ).includes(normalizeBookSearch(query)),
+              )
+              .map((lesson) => ({
+                title: lesson.title,
+                detail: `${book.title} · Lớp ${lesson.grade}`,
+                href: `/books/${book.id}?lesson=${lesson.id}`,
+              })),
+        ),
+      ]
     : [];
   return (
     <>
@@ -115,7 +198,7 @@ export default function Bookshelf() {
             thử ngay đến đó.
           </h2>
           <p>
-            3 cuốn sách · 18 bài mở đầu
+            3 cuốn sách · Vật lí có 95 trải trang
             <br />
             Lật trang giấy, xem mô hình dựng lên và ghi chú trong từng bài.
           </p>
@@ -148,15 +231,10 @@ export default function Bookshelf() {
         {query.trim() ? (
           <div className="book-search-results" aria-live="polite">
             <p>{found.length} bài phù hợp</p>
-            {found.map(({ book, lesson }) => (
-              <Link
-                key={`${book.id}-${lesson.id}`}
-                href={`/books/${book.id}?lesson=${lesson.id}`}
-              >
-                <span>
-                  {book.title} · Lớp {lesson.grade}
-                </span>
-                <strong>{lesson.title}</strong>
+            {found.map(({ title, detail, href }) => (
+              <Link key={href} href={href}>
+                <span>{detail}</span>
+                <strong>{title}</strong>
                 <ArrowRight size={18} />
               </Link>
             ))}
@@ -166,9 +244,13 @@ export default function Bookshelf() {
           </div>
         ) : (
           <div className="books-shelf">
-            {SCIENCE_BOOKS.map((book) => (
-              <ShelfBook key={book.id} book={book} />
-            ))}
+            {SCIENCE_BOOKS.map((book) =>
+              book.id === "physics" ? (
+                <OriginalPhysicsBook key={book.id} />
+              ) : (
+                <ShelfBook key={book.id} book={book} />
+              ),
+            )}
           </div>
         )}
       </section>
@@ -195,10 +277,10 @@ export default function Bookshelf() {
         </div>
       </section>
       <p className="books-editorial-note">
-        Nội dung do SimLab biên soạn theo chủ đề khoa học THPT, có nguồn tham
-        khảo ở từng bài. Đây là tài liệu học tập bổ trợ; bộ hiện tại gồm 18 bài,
-        không thay thế toàn bộ sách giáo khoa chính thức. Tiến độ lưu trên trình
-        duyệt này, tách riêng theo tài khoản.
+        Sách Vật lí: nội dung và mô hình gốc SuperBook3D, 8 chương, 95 trải
+        trang. Sách Hóa học và Sinh học: 12 bài học bổ trợ do SimLab biên soạn,
+        có nguồn tham khảo từng bài. Tiến độ lưu trên trình duyệt này, tách
+        riêng theo tài khoản. Đây là tài liệu bổ trợ học tập.
       </p>
     </>
   );

@@ -1,0 +1,174 @@
+import { readdir, readFile, mkdir, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { createHash } from "node:crypto";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+// Copy the user-supplied archive without modifying the reference directory.
+const root = fileURLToPath(new URL("../", import.meta.url));
+const source = path.join(root, "superbook3d-local");
+const destination = path.join(root, "public/native-physics-book");
+const mount = "/native-physics-book/";
+const digest = (data) => createHash("sha256").update(data).digest("hex");
+async function files(dir, prefix = "") {
+  const result = [];
+  for (const entry of await readdir(dir, { withFileTypes: true })) {
+    const relative = prefix + entry.name;
+    if (entry.isDirectory())
+      result.push(...(await files(path.join(dir, entry.name), relative + "/")));
+    else result.push(relative);
+  }
+  return result;
+}
+const all = await files(source);
+const shared = new Set([
+  "main.js",
+  "busy.js",
+  "lock-page.js",
+  "progress.js",
+  "settings.js",
+  "study-timer.js",
+  "tour.js",
+]);
+const selected = all
+  .filter(
+    (file) =>
+      file.startsWith("js/engine/") ||
+      file.startsWith("js/shelf/") ||
+      file.startsWith("js/mon/vat-li/") ||
+      file === "js/account/api.js" ||
+      (file.startsWith("js/") && shared.has(file.slice(3))) ||
+      file.startsWith("vendor/") ||
+      file.startsWith("fonts/") ||
+      ["css/style.css", "css/shelf.css", "public-api-snapshot.json"].includes(
+        file,
+      ) ||
+      file.startsWith("css/logo/") ||
+      /^(LICENSE|NOTICE)/i.test(file),
+  )
+  .sort();
+const entries = [];
+async function save(file, data) {
+  const target = path.join(destination, file);
+  await mkdir(path.dirname(target), { recursive: true });
+  await writeFile(target, data);
+}
+for (const file of selected) {
+  const original = await readFile(path.join(source, file));
+  let bundled = original;
+  if (/\.(js|css)$/.test(file)) {
+    const text = original.toString("utf8");
+    const relocated = text.replace(
+      /(["'`(])\/(vendor|fonts|css)\//g,
+      `$1${mount}$2/`,
+    );
+    if (text !== relocated) bundled = Buffer.from(relocated);
+  }
+  await save(file, bundled);
+  entries.push({
+    file,
+    sourceSha256: digest(original),
+    bundledSha256: digest(bundled),
+    relocated: !original.equals(bundled),
+  });
+}
+const originalHtml = await readFile(path.join(source, "index.html"), "utf8");
+const html = originalHtml
+  .replaceAll('"/vendor/', `"${mount}vendor/`)
+  .replace(
+    "<title>SuperBook · Sách giáo khoa 3D ôn thi Tốt nghiệp THPT</title>",
+    "<title>Vật lí 3D · SuperBook trong SimLab</title>",
+  )
+  .replace(
+    /<noscript>[\s\S]*?<\/noscript>/,
+    '<noscript><p>Sách Vật lí 3D cần JavaScript. <a href="/books">Về thư viện SimLab</a></p></noscript>',
+  )
+  .replaceAll("Tin học 3D", "Vật lí 3D")
+  .replace(
+    '<script type="module" src="js/app.js"></script>',
+    '<script type="module" src="native-reader.mjs"></script>',
+  )
+  .replace(
+    "</head>",
+    '<link rel="stylesheet" href="native-embed.css">\n</head>',
+  )
+  .replace(
+    '<body class="glass">',
+    `<body class="simlab-reader">
+  <div class="native-source"><a href="/books" target="_top">← Thư viện SimLab</a><span>Vật lí · <a href="https://superbook3d.com/" target="_blank" rel="noopener noreferrer">SuperBook3D</a></span></div>
+  <div id="native-loading" class="native-loading" role="status">Đang mở sách Vật lí 3D…</div>
+  <div id="native-error" class="native-error" role="alert" hidden><h1>Chưa mở được sách 3D</h1><p></p><button type="button" onclick="location.reload()">Thử lại</button><a href="/books/physics?view=flat" target="_top">Mở bản đọc phẳng</a></div>`,
+  );
+if (!html.includes('src="native-reader.mjs"'))
+  throw new Error("Original bootstrap was not found");
+await save("index.html", html);
+const [{ artDefs }, { default: physics }] = await Promise.all([
+  import(pathToFileURL(path.join(source, "js/shelf/art.js"))),
+  import(pathToFileURL(path.join(source, "js/mon/vat-li/mon.js"))),
+]);
+// Use upstream's own unmeasured-text fallback for the static shelf preview.
+// The actual 3D reader still measures the loaded fonts in the browser.
+globalThis.document = { fonts: { check: () => false } };
+let titleFonts = await readFile(
+  path.join(source, "fonts/sach-xua/sach-xua.css"),
+  "utf8",
+);
+for (const [, font] of [...titleFonts.matchAll(/url\('([^']+)'\)/g)]) {
+  const data = await readFile(path.join(source, "fonts/sach-xua", font));
+  titleFonts = titleFonts.replace(
+    font,
+    `data:font/woff2;base64,${data.toString("base64")}`,
+  );
+}
+const coverFonts = await readFile(
+  path.join(source, "vendor/cover-fonts.css"),
+  "utf8",
+);
+await save(
+  "physics-cover.svg",
+  `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="600" height="794" viewBox="0 0 600 794"><title>Vật lí 3D · SuperBook</title><style>${coverFonts}${titleFonts}</style>${artDefs([physics])}<use href="#cv-vat-li" xlink:href="#cv-vat-li" width="600" height="794"/></svg>`,
+);
+delete globalThis.document;
+for (const file of [
+  "native-reader.mjs",
+  "reader-storage.mjs",
+  "native-embed.css",
+  "simlab-scene.mjs",
+  "page-drag.mjs",
+]) {
+  await save(
+    file,
+    await readFile(path.join(root, "scripts/native-physics", file)),
+  );
+}
+await save(
+  "UPSTREAM-README.md",
+  await readFile(path.join(source, "README.md")),
+);
+await save(
+  "NOTICE.md",
+  `# Physics book source\n\nThis module is the SuperBook3D Physics reader from the user-supplied superbook3d-local archive, retrieved 2026-12-23. Original source, chapter text, models, artwork and brand remain attributable to SuperBook3D (https://superbook3d.com/). Third-party dependency notices are retained in vendor/. This integration grants no new rights in that material.\n\nThe original engine, curved page turn, scenery, cover and chapter models are preserved. Asset root paths are relocated to /native-physics-book/; the bootstrap, account-local storage bridge and full-viewport host are SimLab integration code. No original account, payment or administration service is mounted. The archived free Physics access response is used unchanged, only after checking its subject, price and free status.\n`,
+);
+await save(
+  "UPSTREAM.json",
+  JSON.stringify(
+    {
+      source: "user-provided:superbook3d-local",
+      upstream: "https://superbook3d.com/",
+      retrievedAt: "2026-12-23",
+      entries,
+    },
+    null,
+    2,
+  ) + "\n",
+);
+const metadata = JSON.parse(
+  await readFile(path.join(source, "js/mon/vat-li/chapters.json"), "utf8"),
+);
+await mkdir(path.join(root, "src/data"), { recursive: true });
+await writeFile(
+  path.join(root, "src/data/native-physics-chapters.json"),
+  JSON.stringify(metadata.chapters, null, 2) + "\n",
+);
+console.log(
+  `Mounted original Physics reader: ${entries.length} upstream files, ${metadata.chapters.length} chapters, ${metadata.chapters.reduce((n, c) => n + c.pages.length, 0)} spreads.`,
+);

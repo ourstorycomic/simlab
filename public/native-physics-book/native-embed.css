@@ -1,0 +1,353 @@
+/* Only the SimLab host/credit; book layout, decoration and animation are upstream. */
+.native-source {
+  position: fixed;
+  z-index: 24;
+  top: 14px;
+  right: 18px;
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  padding: 9px 13px;
+  border: 1px solid #cfc4af;
+  border-radius: 9px;
+  background: #fffcf2eb;
+  color: #314054;
+  font:
+    12px/1.4 "Be Vietnam Pro",
+    sans-serif;
+}
+.native-source a {
+  color: inherit;
+  text-decoration: none;
+}
+.native-source a:hover {
+  text-decoration: underline;
+}
+.native-source a:focus-visible {
+  outline: 2px solid #23568c;
+  outline-offset: 3px;
+}
+.native-loading {
+  position: fixed;
+  z-index: 80;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #f2eadc;
+  color: #24466e;
+  font:
+    500 16px/1.6 "Be Vietnam Pro",
+    sans-serif;
+  pointer-events: none;
+}
+.native-loading[hidden],
+.native-error[hidden] {
+  display: none;
+}
+.native-error {
+  position: fixed;
+  z-index: 90;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  padding: 28px;
+  background: #f7f1e7;
+  color: #24466e;
+  font:
+    16px/1.7 "Be Vietnam Pro",
+    sans-serif;
+  text-align: center;
+}
+.native-error h1 {
+  font-size: 26px;
+}
+.native-error button {
+  padding: 12px 24px;
+  margin: 10px;
+  border: 0;
+  border-radius: 6px;
+  background: #24466e;
+  color: white;
+  font: inherit;
+  cursor: pointer;
+}
+.native-error a {
+  color: inherit;
+}
+@media (min-width: 821px) and (min-height: 521px) {
+  .side-cards {
+    top: 64px;
+  }
+}
+@media (max-width: 600px) {
+  .native-source {
+    top: 9px;
+    right: 8px;
+    padding: 7px 9px;
+    gap: 10px;
+    font-size: 10px;
+  }
+  .native-source > span {
+    display: none;
+  }
+}
+
+/* SimLab reading chrome: solid surfaces, clear type, retained physical book. */
+.simlab-reader {
+  --ink: #203e33;
+  --ink-2: #415e4e;
+  --muted: #607565;
+  --line: #d7dfd4;
+  --accent: #267351;
+  --navy: #206447;
+  --card: #fff;
+  --shadow: 0 5px 18px #163e3020;
+}
+.simlab-reader .leaf {
+  font-family: "Be Vietnam Pro", sans-serif;
+  font-size: 18px;
+  line-height: 1.75;
+  color: #243e31;
+}
+.simlab-reader .leaf :is(.lead, .side, .page-end) {
+  font-style: normal;
+  color: #526a58;
+}
+.simlab-reader .leaf h2 {
+  font-family: "Be Vietnam Pro", sans-serif;
+  font-size: 29px;
+  font-style: normal;
+  letter-spacing: -0.6px;
+  line-height: 1.4;
+}
+.simlab-reader .leaf h3 {
+  font-family: "Be Vietnam Pro", sans-serif;
+  font-size: 20px;
+  font-style: normal;
+}
+.simlab-reader .pill,
+.simlab-reader .ctl-group {
+  background: #fff;
+  color: #294c3a;
+  border: 1px solid #cbd9c9;
+  border-radius: 7px;
+  box-shadow: 0 2px 6px #1c45241a;
+}
+.simlab-reader .pill.primary {
+  background: #206447;
+  color: #fff;
+  border-color: #206447;
+}
+.simlab-reader .pill:hover {
+  background: #edf5ed;
+}
+.simlab-reader .pill.primary:hover {
+  background: #174f37;
+}
+.simlab-reader
+  :is(.stage-status, .info-card, .settings-panel, .toc, .tour-card) {
+  background: #fff;
+  color: #263f32;
+  border: 1px solid #ccdace;
+  backdrop-filter: none;
+  border-radius: 10px;
+}
+.simlab-reader .side-cards {
+  top: 62px;
+  right: 12px;
+  width: min(280px, calc(100vw - 24px));
+  left: auto;
+}
+.simlab-reader .side-cards.mini > :not(.notice-toggle) {
+  max-height: 44px;
+  padding-block: 10px;
+}
+.simlab-reader .side-cards.mini .stage-status {
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  line-height: 20px;
+  height: 42px;
+  max-height: 42px;
+}
+.simlab-reader .bar {
+  background: #fff;
+  border-color: #ccdace;
+  border-radius: 9px;
+}
+.simlab-reader .bar-title {
+  font-family: "Be Vietnam Pro", sans-serif;
+}
+.simlab-reader .stage-controls {
+  bottom: 14px;
+  max-width: calc(100vw - 32px);
+}
+.simlab-reader .stage-controls .pill {
+  min-height: 40px;
+}
+.simlab-reader .stage-controls .ctl-group {
+  min-height: 40px;
+}
+.simlab-reader .ctl-group input[type="range"] {
+  accent-color: #256a47;
+}
+.simlab-hosted .native-source {
+  display: none;
+}
+.simlab-page-corners {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+.simlab-page-corner {
+  position: absolute;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  transform: translate(-65%, -65%);
+  pointer-events: auto;
+  border: 0;
+  background: none;
+  touch-action: none;
+  cursor: grab;
+}
+.simlab-page-corner[data-side="previous"] {
+  transform: translate(-35%, -65%) scaleX(-1);
+}
+.simlab-page-corner svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(-2px -2px 3px #163d2525);
+}
+.simlab-page-corner svg path:first-child {
+  fill: #e6eddf;
+  stroke: #a3b99f;
+  stroke-width: 1;
+}
+.simlab-page-corner svg path:last-child {
+  fill: none;
+  stroke: #39734d;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.simlab-page-corner:hover svg path:first-child {
+  fill: #cce0c6;
+}
+.simlab-page-corner:disabled {
+  visibility: hidden;
+}
+.simlab-page-corner:focus-visible {
+  outline: 2px solid #39734d;
+  outline-offset: 2px;
+}
+.simlab-drag-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 65px;
+  transform: translateX(-50%);
+  padding: 5px 10px;
+  border-radius: 5px;
+  background: #ffffffdc;
+  color: #4e6d51;
+  white-space: nowrap;
+  font-size: 10px;
+}
+.simlab-dragging-page,
+.simlab-dragging-page * {
+  cursor: grabbing !important;
+  user-select: none !important;
+}
+.simlab-dragging-page .simlab-drag-hint {
+  opacity: 0;
+}
+.simlab-reader.flat .leaf {
+  touch-action: pan-y;
+}
+.simlab-hosted:not(.flat) {
+  height: 100%;
+  overflow: hidden;
+}
+.simlab-hosted:not(:has(.tour)) #bar {
+  display: none;
+}
+.simlab-hosted:not(:has(.tour)) .settings-wrap {
+  visibility: hidden;
+}
+.simlab-hosted .settings-panel {
+  top: 58px;
+  left: 12px;
+  max-height: calc(100dvh - 76px);
+}
+.simlab-hosted:has(.tour) .stage-controls {
+  bottom: 76px;
+}
+.simlab-reader .tour-body {
+  font-size: 14px;
+  line-height: 1.8;
+}
+.simlab-reader .tour-title {
+  font-family: "Be Vietnam Pro", sans-serif;
+}
+@media (max-width: 820px), (max-height: 520px) and (orientation: landscape) {
+  .simlab-reader.flat {
+    background: #fff;
+  }
+  .simlab-reader.flat .stage-wrap {
+    height: var(--stage-h, 68svh);
+    border-bottom: 1px solid #d8e2d6;
+  }
+  .simlab-reader.flat .flat-page {
+    background: #fff;
+    border-top: 1px solid #dae5da;
+    padding-bottom: 28px;
+  }
+  .simlab-reader.flat .leaf {
+    font-size: 16px;
+    line-height: 1.9;
+    color: #233e30;
+  }
+  .simlab-reader.flat .leaf h2 {
+    font-size: 23px;
+  }
+  .simlab-reader.flat .leaf table {
+    font-size: 13px;
+  }
+  .simlab-reader.flat .stage-controls {
+    bottom: 8px;
+    gap: 5px;
+    max-height: 102px;
+    padding: 5px 3px;
+  }
+  .simlab-reader.flat .stage-controls .pill {
+    min-height: 40px;
+    padding: 8px 11px;
+  }
+  .simlab-reader.flat .ctl-group {
+    padding: 4px 8px;
+    min-height: 40px;
+  }
+  .simlab-reader.flat .side-cards {
+    top: 52px;
+    left: auto;
+    right: 8px;
+    max-width: min(270px, calc(100vw - 16px));
+  }
+  .simlab-reader.flat .split-handle {
+    bottom: -10px;
+    height: 22px;
+  }
+  .simlab-reader.flat .split-handle i {
+    height: 5px;
+    width: 44px;
+    background: #50745b;
+  }
+  .simlab-reader.flat .flat-caption {
+    color: #496b53;
+    font-size: 13px;
+  }
+}

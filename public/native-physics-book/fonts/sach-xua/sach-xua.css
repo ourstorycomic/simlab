@@ -1,0 +1,13 @@
+/* Bộ chữ "Sách Xưa" — fonts.phucnt.org, giấy phép SIL OFL 1.1 (xem OFL.txt trong từng thư mục).
+   Chữ tựa bìa sách Việt 1920–1975 dựng lại; dùng cho tên môn trên bìa, gáy sách và tiêu đề ở kệ sách. */
+@font-face{font-family:'Khai Tri';font-style:normal;font-weight:800;font-display:swap;src:url('khai-tri/KhaiTri-800.woff2') format('woff2');}
+@font-face{font-family:'Vet Tay';font-style:italic;font-weight:600;font-display:swap;src:url('vet-tay/VetTay-600i.woff2') format('woff2');}
+@font-face{font-family:'Tri Thuc';font-style:normal;font-weight:900;font-display:swap;src:url('tri-thuc/TriThuc-900.woff2') format('woff2');}
+@font-face{font-family:'No Mau';font-style:normal;font-weight:900;font-display:swap;src:url('no-mau/NoMau-900.woff2') format('woff2');}
+@font-face{font-family:'Mo Phai';font-style:normal;font-weight:900;font-display:swap;src:url('mo-phai/MoPhai-900.woff2') format('woff2');}
+@font-face{font-family:'Lich Su';font-style:italic;font-weight:900;font-display:swap;src:url('lich-su/LichSu-900i.woff2') format('woff2');}
+@font-face{font-family:'Que Huong';font-style:normal;font-weight:900;font-display:swap;src:url('que-huong/QueHuong-900.woff2') format('woff2');}
+@font-face{font-family:'Ba Ra';font-style:normal;font-weight:800;font-display:swap;src:url('ba-ra/BaRa-800.woff2') format('woff2');}
+@font-face{font-family:'Tre Con';font-style:normal;font-weight:500;font-display:swap;src:url('tre-con/TreCon-500.woff2') format('woff2');}
+@font-face{font-family:'Vong Dai';font-style:normal;font-weight:900;font-display:swap;src:url('vong-dai/VongDai-900.woff2') format('woff2');}
+@font-face{font-family:'Tam Suoi';font-style:italic;font-weight:900;font-display:swap;src:url('tam-suoi/TamSuoi-900i.woff2') format('woff2');}

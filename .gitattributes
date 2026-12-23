@@ -1,0 +1,2 @@
+# Preserve the archived engine/model bytes across Windows and Linux checkouts.
+/public/native-physics-book/** -text -whitespace

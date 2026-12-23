@@ -1,0 +1,177 @@
+{
+  "retrievedAt": "2026-12-23T03:36:26Z",
+  "responses": {
+    "/api/catalog": {
+      "books": [
+        {
+          "id": "toan",
+          "title": "Toán học",
+          "available": false,
+          "chapters": [],
+          "price": null,
+          "preview": [
+            1,
+            2
+          ]
+        },
+        {
+          "id": "ngu-van",
+          "title": "Ngữ văn",
+          "available": false,
+          "chapters": [],
+          "price": null,
+          "preview": [
+            1,
+            2
+          ]
+        },
+        {
+          "id": "vat-li",
+          "title": "Vật lí",
+          "available": true,
+          "chapters": [
+            "Vật lí nhiệt",
+            "Khí lí tưởng",
+            "Từ trường",
+            "Cảm ứng điện từ",
+            "Dòng điện xoay chiều",
+            "Sóng điện từ",
+            "Vật lí hạt nhân",
+            "Ôn tập lớp 10–11"
+          ],
+          "price": 0,
+          "preview": [
+            1,
+            2
+          ]
+        },
+        {
+          "id": "hoa-hoc",
+          "title": "Hóa học",
+          "available": false,
+          "chapters": [],
+          "price": null,
+          "preview": [
+            1,
+            2
+          ]
+        },
+        {
+          "id": "sinh-hoc",
+          "title": "Sinh học",
+          "available": false,
+          "chapters": [],
+          "price": null,
+          "preview": [
+            1,
+            2
+          ]
+        },
+        {
+          "id": "lich-su",
+          "title": "Lịch sử",
+          "available": false,
+          "chapters": [],
+          "price": null,
+          "preview": [
+            1,
+            2
+          ]
+        },
+        {
+          "id": "dia-li",
+          "title": "Địa lí",
+          "available": false,
+          "chapters": [],
+          "price": null,
+          "preview": [
+            1,
+            2
+          ]
+        },
+        {
+          "id": "gdktpl",
+          "title": "Giáo dục Kinh tế & Pháp luật",
+          "available": false,
+          "chapters": [],
+          "price": null,
+          "preview": [
+            1,
+            2
+          ]
+        },
+        {
+          "id": "tieng-anh",
+          "title": "Tiếng Anh",
+          "available": false,
+          "chapters": [],
+          "price": null,
+          "preview": [
+            1,
+            2
+          ]
+        },
+        {
+          "id": "tin-hoc",
+          "title": "Tin học",
+          "available": true,
+          "chapters": [
+            "Trí tuệ nhân tạo",
+            "Mạng máy tính",
+            "HTML & CSS",
+            "Nhân văn số",
+            "Nghề CNTT",
+            "Lập trình Python",
+            "Cơ sở dữ liệu",
+            "Học máy",
+            "Google Sites"
+          ],
+          "price": 0,
+          "preview": [
+            1,
+            2
+          ]
+        },
+        {
+          "id": "cong-nghe",
+          "title": "Công nghệ",
+          "available": false,
+          "chapters": [],
+          "price": null,
+          "preview": [
+            1,
+            2
+          ]
+        }
+      ],
+      "payos": true
+    },
+    "/api/me": {
+      "user": null
+    },
+    "/api/access/tin-hoc": {
+      "subject": "tin-hoc",
+      "price": 0,
+      "preview": [
+        1,
+        2
+      ],
+      "loggedIn": false,
+      "userId": "",
+      "full": true,
+      "reason": "free"
+    },
+    "/api/access/vat-li": {
+      "subject": "vat-li",
+      "price": 0,
+      "preview": [
+        1,
+        2
+      ],
+      "loggedIn": false,
+      "userId": "",
+      "full": true,
+      "reason": "free"
+    }
+  }
+}

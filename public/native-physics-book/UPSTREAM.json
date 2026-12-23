@@ -1,0 +1,1345 @@
+{
+  "source": "user-provided:superbook3d-local",
+  "upstream": "https://superbook3d.com/",
+  "retrievedAt": "2026-12-23",
+  "entries": [
+    {
+      "file": "css/logo/apple.png",
+      "sourceSha256": "726270c8e361c38442da45fb094007c9ec81981b9922e9e8b0a419ccbe32e6c1",
+      "bundledSha256": "726270c8e361c38442da45fb094007c9ec81981b9922e9e8b0a419ccbe32e6c1",
+      "relocated": false
+    },
+    {
+      "file": "css/logo/favicon.png",
+      "sourceSha256": "edda91e0cdaa4c0277766232b61dcf0e2cd6727baf145f7ea19dbddde200edd9",
+      "bundledSha256": "edda91e0cdaa4c0277766232b61dcf0e2cd6727baf145f7ea19dbddde200edd9",
+      "relocated": false
+    },
+    {
+      "file": "css/shelf.css",
+      "sourceSha256": "f0d5290ddffb5dbc3583b022c8e7d76cf5c8a6c326b344940eabc1b06f4601cb",
+      "bundledSha256": "f0d5290ddffb5dbc3583b022c8e7d76cf5c8a6c326b344940eabc1b06f4601cb",
+      "relocated": false
+    },
+    {
+      "file": "css/style.css",
+      "sourceSha256": "9cf9476d377b7c24dd29f7a198f877d6a4351f1b0bb04b5cee8ebde74dc9a75b",
+      "bundledSha256": "9cf9476d377b7c24dd29f7a198f877d6a4351f1b0bb04b5cee8ebde74dc9a75b",
+      "relocated": false
+    },
+    {
+      "file": "fonts/sach-xua/ba-ra/BaRa-800.woff2",
+      "sourceSha256": "8679c819e662065ff07a8ed017bc16165434c479af1e0b953eb86d041c388547",
+      "bundledSha256": "8679c819e662065ff07a8ed017bc16165434c479af1e0b953eb86d041c388547",
+      "relocated": false
+    },
+    {
+      "file": "fonts/sach-xua/khai-tri/KhaiTri-800.woff2",
+      "sourceSha256": "f98e62747f9297515c93a42532f8ea2deee554dabbb05f78ae844b00266dc577",
+      "bundledSha256": "f98e62747f9297515c93a42532f8ea2deee554dabbb05f78ae844b00266dc577",
+      "relocated": false
+    },
+    {
+      "file": "fonts/sach-xua/lich-su/LichSu-900i.woff2",
+      "sourceSha256": "c615cfbd17c413c3edb4dee3789a2c8a0b12c0d16643b5ef07b3818bbc2b57e6",
+      "bundledSha256": "c615cfbd17c413c3edb4dee3789a2c8a0b12c0d16643b5ef07b3818bbc2b57e6",
+      "relocated": false
+    },
+    {
+      "file": "fonts/sach-xua/mo-phai/MoPhai-900.woff2",
+      "sourceSha256": "ab1aaaa6e905b5d9bb9aabd4ca7fbcb3fc17d67e2f07d75d628ccb356e01eefa",
+      "bundledSha256": "ab1aaaa6e905b5d9bb9aabd4ca7fbcb3fc17d67e2f07d75d628ccb356e01eefa",
+      "relocated": false
+    },
+    {
+      "file": "fonts/sach-xua/no-mau/NoMau-900.woff2",
+      "sourceSha256": "ba172615505957ad82b53e127d128d5dcc1721d49fb9c535f3cb4c89ac031fbc",
+      "bundledSha256": "ba172615505957ad82b53e127d128d5dcc1721d49fb9c535f3cb4c89ac031fbc",
+      "relocated": false
+    },
+    {
+      "file": "fonts/sach-xua/que-huong/QueHuong-900.woff2",
+      "sourceSha256": "1ae8a9138b2232b5918ff63e81ccd64d6911ebf93d7fde6eb1e597e60b108d3d",
+      "bundledSha256": "1ae8a9138b2232b5918ff63e81ccd64d6911ebf93d7fde6eb1e597e60b108d3d",
+      "relocated": false
+    },
+    {
+      "file": "fonts/sach-xua/sach-xua.css",
+      "sourceSha256": "cb0248325e98bcf3d8cbfd99561e9a73c60bbfb417c0be1757fbe2f4524c1c6b",
+      "bundledSha256": "cb0248325e98bcf3d8cbfd99561e9a73c60bbfb417c0be1757fbe2f4524c1c6b",
+      "relocated": false
+    },
+    {
+      "file": "fonts/sach-xua/tam-suoi/TamSuoi-900i.woff2",
+      "sourceSha256": "328e88f7210f25e7eba8131ec8a6aa419f767338ee8278d3a244d912cf854a0f",
+      "bundledSha256": "328e88f7210f25e7eba8131ec8a6aa419f767338ee8278d3a244d912cf854a0f",
+      "relocated": false
+    },
+    {
+      "file": "fonts/sach-xua/tre-con/TreCon-500.woff2",
+      "sourceSha256": "7de78901def3ede784efb09b7a9abf2e36efce751613db82ee68f927d9b16fa9",
+      "bundledSha256": "7de78901def3ede784efb09b7a9abf2e36efce751613db82ee68f927d9b16fa9",
+      "relocated": false
+    },
+    {
+      "file": "fonts/sach-xua/tri-thuc/TriThuc-900.woff2",
+      "sourceSha256": "0f65ded66f9bbadd6df8062431267abb61d47e0445b93b21246e404233a435b7",
+      "bundledSha256": "0f65ded66f9bbadd6df8062431267abb61d47e0445b93b21246e404233a435b7",
+      "relocated": false
+    },
+    {
+      "file": "fonts/sach-xua/vet-tay/VetTay-600i.woff2",
+      "sourceSha256": "e5cc6e774f8534ee4f318f49969cf09c9bcab11ce003dfae225771e765900691",
+      "bundledSha256": "e5cc6e774f8534ee4f318f49969cf09c9bcab11ce003dfae225771e765900691",
+      "relocated": false
+    },
+    {
+      "file": "fonts/sach-xua/vong-dai/VongDai-900.woff2",
+      "sourceSha256": "bd4a38b7218ec633fa9034792b432244c17ba1290c20c8330644e63bb93070f1",
+      "bundledSha256": "bd4a38b7218ec633fa9034792b432244c17ba1290c20c8330644e63bb93070f1",
+      "relocated": false
+    },
+    {
+      "file": "js/account/api.js",
+      "sourceSha256": "d777f7d8a91df35fedf354fe766b50e53627a8345b0e1c6179796a2513a9bd5d",
+      "bundledSha256": "d777f7d8a91df35fedf354fe766b50e53627a8345b0e1c6179796a2513a9bd5d",
+      "relocated": false
+    },
+    {
+      "file": "js/busy.js",
+      "sourceSha256": "21cd0b207cf75fe53787497e9ad6d3d467d20bab78ee3144d03642ceca6bc834",
+      "bundledSha256": "21cd0b207cf75fe53787497e9ad6d3d467d20bab78ee3144d03642ceca6bc834",
+      "relocated": false
+    },
+    {
+      "file": "js/engine/ambient.js",
+      "sourceSha256": "9d7c773adb1cff3c98427463f6f7efaa52de188814b04a4dd9cecc86d408fd30",
+      "bundledSha256": "9d7c773adb1cff3c98427463f6f7efaa52de188814b04a4dd9cecc86d408fd30",
+      "relocated": false
+    },
+    {
+      "file": "js/engine/city-vat-li.js",
+      "sourceSha256": "12f0f823acc2159afdb235d40a34f9656a092b456a1d366c650c55e6fbef4554",
+      "bundledSha256": "12f0f823acc2159afdb235d40a34f9656a092b456a1d366c650c55e6fbef4554",
+      "relocated": false
+    },
+    {
+      "file": "js/engine/fig-dom.js",
+      "sourceSha256": "beb9758e4007f143c22eaf2f6e6dfe13111552b7dd4f7986d5dfaf7f556b5c66",
+      "bundledSha256": "beb9758e4007f143c22eaf2f6e6dfe13111552b7dd4f7986d5dfaf7f556b5c66",
+      "relocated": false
+    },
+    {
+      "file": "js/engine/icons.js",
+      "sourceSha256": "30bde4f9c22352604965ca82d165e5795871b03255b4b993cc4bfd4585b16452",
+      "bundledSha256": "30bde4f9c22352604965ca82d165e5795871b03255b4b993cc4bfd4585b16452",
+      "relocated": false
+    },
+    {
+      "file": "js/engine/mem-kit.js",
+      "sourceSha256": "4d4ab4170ea8db75806ba9e53d8a5d922d084f8eb09a45e8e3a2c2101c5dcdeb",
+      "bundledSha256": "4d4ab4170ea8db75806ba9e53d8a5d922d084f8eb09a45e8e3a2c2101c5dcdeb",
+      "relocated": false
+    },
+    {
+      "file": "js/engine/models.js",
+      "sourceSha256": "c74bd81b06c2020ecf2875188b4f734390e40f52be9736fc113589fbf4d33ebe",
+      "bundledSha256": "c74bd81b06c2020ecf2875188b4f734390e40f52be9736fc113589fbf4d33ebe",
+      "relocated": false
+    },
+    {
+      "file": "js/engine/py-worker.js",
+      "sourceSha256": "73899bb8ca7f603a68298439cb7ec02761abad2cc45ff098ca44f688b0521b20",
+      "bundledSha256": "035785cf452c641304adfcb592139dd18d66f1350400f4fd3c9ce8e1e344671b",
+      "relocated": true
+    },
+    {
+      "file": "js/engine/py.js",
+      "sourceSha256": "af4ec2959cb4e8152284f213e12a45135ca7d1868b3f8d4ff1644dda24d5c94c",
+      "bundledSha256": "af4ec2959cb4e8152284f213e12a45135ca7d1868b3f8d4ff1644dda24d5c94c",
+      "relocated": false
+    },
+    {
+      "file": "js/engine/scene-kit.js",
+      "sourceSha256": "0c5c2242ee9cad23732a677bb60fc5c845aeae04f87aba8c3a7dbf5cebfaa058",
+      "bundledSha256": "0c5c2242ee9cad23732a677bb60fc5c845aeae04f87aba8c3a7dbf5cebfaa058",
+      "relocated": false
+    },
+    {
+      "file": "js/engine/scenery.js",
+      "sourceSha256": "4815c57c9b15308265c3c3dd301497bd3ad2f8743c8b94f220d4dcf654195a03",
+      "bundledSha256": "4815c57c9b15308265c3c3dd301497bd3ad2f8743c8b94f220d4dcf654195a03",
+      "relocated": false
+    },
+    {
+      "file": "js/engine/sfx.js",
+      "sourceSha256": "f901111f402218c798d7c2c32e2b103a69e22936901663f2997710e770d449c8",
+      "bundledSha256": "f901111f402218c798d7c2c32e2b103a69e22936901663f2997710e770d449c8",
+      "relocated": false
+    },
+    {
+      "file": "js/engine/sketch.js",
+      "sourceSha256": "fe663346801bc9a8db7878b945504e686eb9b1fc8ab7c76b97e43f15ae0b0dd0",
+      "bundledSha256": "fe663346801bc9a8db7878b945504e686eb9b1fc8ab7c76b97e43f15ae0b0dd0",
+      "relocated": false
+    },
+    {
+      "file": "js/engine/sound.js",
+      "sourceSha256": "1a08c259ab9a587f62cb4ee90f2c8dacd27c8aa294750291d61a63de74229116",
+      "bundledSha256": "1a08c259ab9a587f62cb4ee90f2c8dacd27c8aa294750291d61a63de74229116",
+      "relocated": false
+    },
+    {
+      "file": "js/engine/stage.js",
+      "sourceSha256": "931569a9ed0054cc515ba527130452ffeace228f549769d0561b01f5aa0e19d3",
+      "bundledSha256": "931569a9ed0054cc515ba527130452ffeace228f549769d0561b01f5aa0e19d3",
+      "relocated": false
+    },
+    {
+      "file": "js/engine/toys.js",
+      "sourceSha256": "9bdc4bc87cbdc73fc61a318b3f76f35542292dd967a7761a94565f1bb288a9e0",
+      "bundledSha256": "9bdc4bc87cbdc73fc61a318b3f76f35542292dd967a7761a94565f1bb288a9e0",
+      "relocated": false
+    },
+    {
+      "file": "js/engine/tween.js",
+      "sourceSha256": "5d684131ed080f8da947b7202d07742a7337841633ca6fe71e523e7d760cdeb0",
+      "bundledSha256": "5d684131ed080f8da947b7202d07742a7337841633ca6fe71e523e7d760cdeb0",
+      "relocated": false
+    },
+    {
+      "file": "js/engine/ui.js",
+      "sourceSha256": "4c3cd6b53cf9f966c6574faeecc6589fb7100ed6be8478d9eafa7e59dbe22c86",
+      "bundledSha256": "4c3cd6b53cf9f966c6574faeecc6589fb7100ed6be8478d9eafa7e59dbe22c86",
+      "relocated": false
+    },
+    {
+      "file": "js/lock-page.js",
+      "sourceSha256": "03a19ba1f402057ec4f60a39b8616fc6a70339113388ce0e06821759a7890249",
+      "bundledSha256": "03a19ba1f402057ec4f60a39b8616fc6a70339113388ce0e06821759a7890249",
+      "relocated": false
+    },
+    {
+      "file": "js/main.js",
+      "sourceSha256": "782c8aea1cd6c13d249bbe477e90100a9c467fc0e339c72795ffbcd510b02835",
+      "bundledSha256": "782c8aea1cd6c13d249bbe477e90100a9c467fc0e339c72795ffbcd510b02835",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/chapter-files.js",
+      "sourceSha256": "dcfa7755684062372741adfb25c2c36b46263f2beeacacab082b26506f936740",
+      "bundledSha256": "dcfa7755684062372741adfb25c2c36b46263f2beeacacab082b26506f936740",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/chapters.json",
+      "sourceSha256": "7d7cf58ea20db4b09d6efb7ca5e151b102c7db1244a23636b05f95edfe7f8e08",
+      "bundledSha256": "7d7cf58ea20db4b09d6efb7ca5e151b102c7db1244a23636b05f95edfe7f8e08",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/chuong-cam-ung-dien-tu.js",
+      "sourceSha256": "099694df227544b167fd55b0662bb20c65378775d01e1fc52097feba77001f6a",
+      "bundledSha256": "099694df227544b167fd55b0662bb20c65378775d01e1fc52097feba77001f6a",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/chuong-hat-nhan.js",
+      "sourceSha256": "b2d3861f23b8cc2be793765e3d492be675e293a14361ae43b99a5d592890728e",
+      "bundledSha256": "b2d3861f23b8cc2be793765e3d492be675e293a14361ae43b99a5d592890728e",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/chuong-khi-li-tuong.js",
+      "sourceSha256": "d5c40a2fd3c02c343865320dc9bfada946fb5bdc32d44236282000110cf7f23e",
+      "bundledSha256": "d5c40a2fd3c02c343865320dc9bfada946fb5bdc32d44236282000110cf7f23e",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/chuong-on-tap-10-11.js",
+      "sourceSha256": "de5d4d08fedffcb8130b12db5d4e4816456a3c182a004d60ad1b1eae6b45ee91",
+      "bundledSha256": "de5d4d08fedffcb8130b12db5d4e4816456a3c182a004d60ad1b1eae6b45ee91",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/chuong-song-dien-tu.js",
+      "sourceSha256": "3d71e7b495ace1dcc9368a081ee36dc36b78cf197613d0367d9443e6270ef1c8",
+      "bundledSha256": "3d71e7b495ace1dcc9368a081ee36dc36b78cf197613d0367d9443e6270ef1c8",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/chuong-tu-truong.js",
+      "sourceSha256": "ceabe165e59c2d4f5272f27963afb3358a1f5f79e9cb269c74a397e62e9e8cc7",
+      "bundledSha256": "ceabe165e59c2d4f5272f27963afb3358a1f5f79e9cb269c74a397e62e9e8cc7",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/chuong-vat-li-nhiet.js",
+      "sourceSha256": "922dbfa792494bdefbf0248021fd12b762799b35e40103c042ef9cc4cfe4c1e9",
+      "bundledSha256": "922dbfa792494bdefbf0248021fd12b762799b35e40103c042ef9cc4cfe4c1e9",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/chuong-xoay-chieu.js",
+      "sourceSha256": "69394f6cd43b0648869859314e0e402f6084bfe20e881e1e17c9b1b6b340aacc",
+      "bundledSha256": "69394f6cd43b0648869859314e0e402f6084bfe20e881e1e17c9b1b6b340aacc",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/cu-a.js",
+      "sourceSha256": "aac20c97875d6296a3f3bbd7b38e99d729311b76470cd8281e287b10ae1463e2",
+      "bundledSha256": "aac20c97875d6296a3f3bbd7b38e99d729311b76470cd8281e287b10ae1463e2",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/cu-b.js",
+      "sourceSha256": "800f6c695ce04dc0db70e284d9e0e57d2579f667d4f85d7b3060b8525332f7b4",
+      "bundledSha256": "800f6c695ce04dc0db70e284d9e0e57d2579f667d4f85d7b3060b8525332f7b4",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/cu-c.js",
+      "sourceSha256": "09d994d845c83bac397b2c6465303904e084be4d5aba8aee79f4579487fb65aa",
+      "bundledSha256": "09d994d845c83bac397b2c6465303904e084be4d5aba8aee79f4579487fb65aa",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/cu-d.js",
+      "sourceSha256": "0fd39202194ede1eac8ce9c09b2ba51a050a6a1d9b0c5cbd73ce0c7519fae71b",
+      "bundledSha256": "0fd39202194ede1eac8ce9c09b2ba51a050a6a1d9b0c5cbd73ce0c7519fae71b",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/cu-e.js",
+      "sourceSha256": "ea550c3f0367e89de90fef9c30d8674d3d0b1320c905de4fa81dd4873029f996",
+      "bundledSha256": "ea550c3f0367e89de90fef9c30d8674d3d0b1320c905de4fa81dd4873029f996",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/cu-f.js",
+      "sourceSha256": "e8dc513fe5bbd29bb48bdf69428079b3189294bf179208ebe9b7aa2db17118f7",
+      "bundledSha256": "e8dc513fe5bbd29bb48bdf69428079b3189294bf179208ebe9b7aa2db17118f7",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/cu-g.js",
+      "sourceSha256": "9af7411df1e46406b1afc6c2d1cb41b038160c2f3cb995e8d56ecc3b9190dea8",
+      "bundledSha256": "9af7411df1e46406b1afc6c2d1cb41b038160c2f3cb995e8d56ecc3b9190dea8",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/cu-h.js",
+      "sourceSha256": "ca855d350ad9e2183a04b4d406dfe0d6d1bb550cd40d3b7edb9989967ba6fe92",
+      "bundledSha256": "ca855d350ad9e2183a04b4d406dfe0d6d1bb550cd40d3b7edb9989967ba6fe92",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/cu-i.js",
+      "sourceSha256": "c62eb8e3e9c13f7b7d27d87bd91cf4af50b24ad6427cd1b933bdcae8fd5b7319",
+      "bundledSha256": "c62eb8e3e9c13f7b7d27d87bd91cf4af50b24ad6427cd1b933bdcae8fd5b7319",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/cu-j.js",
+      "sourceSha256": "044b1158deedd601b31a96cb03cd0a011d26756d2bc2289d38b44a4fd4638db4",
+      "bundledSha256": "044b1158deedd601b31a96cb03cd0a011d26756d2bc2289d38b44a4fd4638db4",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/cu-k.js",
+      "sourceSha256": "2f98db09878373cba6a25793ea2ab53a7ea71f06738a8cce43f3217a09bbff52",
+      "bundledSha256": "2f98db09878373cba6a25793ea2ab53a7ea71f06738a8cce43f3217a09bbff52",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/cu-l.js",
+      "sourceSha256": "bdb44a4164683b60a055600a6c8b083a9ee1bf6684972ee9d25eb3582424ff47",
+      "bundledSha256": "bdb44a4164683b60a055600a6c8b083a9ee1bf6684972ee9d25eb3582424ff47",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/hn-a.js",
+      "sourceSha256": "545adefdce0ab1f507b48958ac4d931e3304b60bd39bb5d173a0134ab0e24e86",
+      "bundledSha256": "545adefdce0ab1f507b48958ac4d931e3304b60bd39bb5d173a0134ab0e24e86",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/hn-b.js",
+      "sourceSha256": "6e3f0e99c052d40d5a867f9f4ad995fac2c93029550db91160ebea5edd2bf4a0",
+      "bundledSha256": "6e3f0e99c052d40d5a867f9f4ad995fac2c93029550db91160ebea5edd2bf4a0",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/hn-c.js",
+      "sourceSha256": "590a9c3fac725f420386dccb4f608c2c12c821a15f3f347a39727314ef6b2217",
+      "bundledSha256": "590a9c3fac725f420386dccb4f608c2c12c821a15f3f347a39727314ef6b2217",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/hn-d.js",
+      "sourceSha256": "1e61544ac84e8db83457a65fbd3be84ebefb2e469b6e4e4532521e6996a6c759",
+      "bundledSha256": "1e61544ac84e8db83457a65fbd3be84ebefb2e469b6e4e4532521e6996a6c759",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/hn-e.js",
+      "sourceSha256": "335b2c8fddd7a0452e78b1959feb6aa1afd9cdbd3df6c7fd6b7428abe18002e1",
+      "bundledSha256": "335b2c8fddd7a0452e78b1959feb6aa1afd9cdbd3df6c7fd6b7428abe18002e1",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/hn-f.js",
+      "sourceSha256": "53ad39521b4b5b153b8baa4230d22e466239fdbb90ac802f9fb31fc8f6633b8d",
+      "bundledSha256": "53ad39521b4b5b153b8baa4230d22e466239fdbb90ac802f9fb31fc8f6633b8d",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/hn-g.js",
+      "sourceSha256": "f3fded40a6a0898864ef74c908ed886e55bde4dfb09b3b273dfc0fb75a0c93b5",
+      "bundledSha256": "f3fded40a6a0898864ef74c908ed886e55bde4dfb09b3b273dfc0fb75a0c93b5",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/hn-h.js",
+      "sourceSha256": "f903f1c24c6aa0d4ace4dd977e53a3d624d86b16fca8befd9967acd75bb1daa6",
+      "bundledSha256": "f903f1c24c6aa0d4ace4dd977e53a3d624d86b16fca8befd9967acd75bb1daa6",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/hn-i.js",
+      "sourceSha256": "ef3ca23198d8828eec821a9e0fea99f35a17ca40fe360f79c58f7d55b9b8c976",
+      "bundledSha256": "ef3ca23198d8828eec821a9e0fea99f35a17ca40fe360f79c58f7d55b9b8c976",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/hn-j.js",
+      "sourceSha256": "79522921f7570e0fc582cc599f3da638367942fff52e85873a4667c954ffd1f4",
+      "bundledSha256": "79522921f7570e0fc582cc599f3da638367942fff52e85873a4667c954ffd1f4",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/hn-k.js",
+      "sourceSha256": "791db18d6b8a3987a60dd18cf1340117e0782aad82781fa7deac1761170fccef",
+      "bundledSha256": "791db18d6b8a3987a60dd18cf1340117e0782aad82781fa7deac1761170fccef",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/hn-kit.js",
+      "sourceSha256": "afdebd9b1f00b830e7b9c129317fbfba7eefecbad970b30a11267a2e28b29355",
+      "bundledSha256": "afdebd9b1f00b830e7b9c129317fbfba7eefecbad970b30a11267a2e28b29355",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/hn-l.js",
+      "sourceSha256": "fc77cd57d3001cf3a1d2dcbef6a20ce32c9f673e23fa9f0c9c77f7e266555d92",
+      "bundledSha256": "fc77cd57d3001cf3a1d2dcbef6a20ce32c9f673e23fa9f0c9c77f7e266555d92",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/hn-m.js",
+      "sourceSha256": "577d1a15a6423f53b99550057655bc49adb965891894395ef1e683a856dcd61e",
+      "bundledSha256": "577d1a15a6423f53b99550057655bc49adb965891894395ef1e683a856dcd61e",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/hn-n.js",
+      "sourceSha256": "201515507c32d72b874e547b6bd515860448de6bde286e0130c685915935fb9a",
+      "bundledSha256": "201515507c32d72b874e547b6bd515860448de6bde286e0130c685915935fb9a",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/icons.js",
+      "sourceSha256": "e3d2da091d85dc0256fd48c2a3c8ece1080e3144ee1d2b03044ed9db28ebe60c",
+      "bundledSha256": "e3d2da091d85dc0256fd48c2a3c8ece1080e3144ee1d2b03044ed9db28ebe60c",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/index.js",
+      "sourceSha256": "8af0c251e31793616f62d17088296f9018bb7b6a4b87531fa297d754059eda80",
+      "bundledSha256": "8af0c251e31793616f62d17088296f9018bb7b6a4b87531fa297d754059eda80",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/khi-a.js",
+      "sourceSha256": "2a72cfe82622bbe50a5b163166c50f0ca873d71708463f1b67c06e6c93335698",
+      "bundledSha256": "2a72cfe82622bbe50a5b163166c50f0ca873d71708463f1b67c06e6c93335698",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/khi-b.js",
+      "sourceSha256": "3fa90012c95ef4cdb066de130eb9e90f93e103cfe4e51a49234ae47d1d925b5c",
+      "bundledSha256": "3fa90012c95ef4cdb066de130eb9e90f93e103cfe4e51a49234ae47d1d925b5c",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/khi-c.js",
+      "sourceSha256": "d7247d07167af66e1ef293b4049873f9471ecf0a673ced551593cd24fa1a7bef",
+      "bundledSha256": "d7247d07167af66e1ef293b4049873f9471ecf0a673ced551593cd24fa1a7bef",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/khi-d.js",
+      "sourceSha256": "4b96bcf050b5222b9ce3e4089caa26797b305422437192ea1113e2713bca0c48",
+      "bundledSha256": "4b96bcf050b5222b9ce3e4089caa26797b305422437192ea1113e2713bca0c48",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/khi-e.js",
+      "sourceSha256": "d446b5e97f0477cdfcf9ff30cf53e148d0ae541a19a950d3e6f20cceaf738132",
+      "bundledSha256": "d446b5e97f0477cdfcf9ff30cf53e148d0ae541a19a950d3e6f20cceaf738132",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/khi-f.js",
+      "sourceSha256": "86ff8646213433b68a30127dc1090f7ea7ec47f66b77d877b386702135206949",
+      "bundledSha256": "86ff8646213433b68a30127dc1090f7ea7ec47f66b77d877b386702135206949",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/khi-mem.js",
+      "sourceSha256": "80661592826d3ccc128e0a9f809024eb0bbad84fb15759b4f8353eb170d591a3",
+      "bundledSha256": "80661592826d3ccc128e0a9f809024eb0bbad84fb15759b4f8353eb170d591a3",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/mem-kit.js",
+      "sourceSha256": "2ba3aa36b5d218ca6ae9b847b7c4725465fbed11240b11173ef0ed0774274a5f",
+      "bundledSha256": "2ba3aa36b5d218ca6ae9b847b7c4725465fbed11240b11173ef0ed0774274a5f",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/mon.js",
+      "sourceSha256": "5c705e9af795f4a72f735f5c239013e35f1380bc64934c7557a3ecc1d065fe07",
+      "bundledSha256": "5c705e9af795f4a72f735f5c239013e35f1380bc64934c7557a3ecc1d065fe07",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/muc-luc-vl.js",
+      "sourceSha256": "7995f7f2f865fa5c67f5d9f41f37e83a4dc957621a6f2a88270f142c647a6e79",
+      "bundledSha256": "7995f7f2f865fa5c67f5d9f41f37e83a4dc957621a6f2a88270f142c647a6e79",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/nhiet-a.js",
+      "sourceSha256": "a0f8fd779e16269c834e874f6bde5b8d3a29c4da302b5ef168205387c425fb09",
+      "bundledSha256": "a0f8fd779e16269c834e874f6bde5b8d3a29c4da302b5ef168205387c425fb09",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/nhiet-b.js",
+      "sourceSha256": "2346ca43654cc9ecae57c588d084fc652267d71dfc7995644c77435caf7664b1",
+      "bundledSha256": "2346ca43654cc9ecae57c588d084fc652267d71dfc7995644c77435caf7664b1",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/nhiet-c.js",
+      "sourceSha256": "58f9cd7fc87acce6d31dc5cb572073a02412d7aa2a32631c3cc18303695b1583",
+      "bundledSha256": "58f9cd7fc87acce6d31dc5cb572073a02412d7aa2a32631c3cc18303695b1583",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/nhiet-d.js",
+      "sourceSha256": "37560cdc8334dd26a5ad6e2433311a450f550575558e83d27e5416f7163ea937",
+      "bundledSha256": "37560cdc8334dd26a5ad6e2433311a450f550575558e83d27e5416f7163ea937",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/nhiet-e.js",
+      "sourceSha256": "406c21379cbca86e065f470f134edfce5b29c3c59e748fca606daf4fcc3cdf94",
+      "bundledSha256": "406c21379cbca86e065f470f134edfce5b29c3c59e748fca606daf4fcc3cdf94",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/nhiet-mem.js",
+      "sourceSha256": "b50dd9567f83880e9c95f253093ae0e5d901a455758e4631056c000235c7d5a7",
+      "bundledSha256": "b50dd9567f83880e9c95f253093ae0e5d901a455758e4631056c000235c7d5a7",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/on-a.js",
+      "sourceSha256": "acf5da82ac48fa33b377b1c835434663f84fe8149cfa3e7855d0fa2bab1f161b",
+      "bundledSha256": "acf5da82ac48fa33b377b1c835434663f84fe8149cfa3e7855d0fa2bab1f161b",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/on-b.js",
+      "sourceSha256": "36a30e92578a07e9670176f0832276e5e0f28cceb54a1d9bc725a2d40b43b836",
+      "bundledSha256": "36a30e92578a07e9670176f0832276e5e0f28cceb54a1d9bc725a2d40b43b836",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/on-c.js",
+      "sourceSha256": "cb9c9b897c6a1cfe3e692a3f2b4b4861da01056e9a120092bdb8bd32d911dde6",
+      "bundledSha256": "cb9c9b897c6a1cfe3e692a3f2b4b4861da01056e9a120092bdb8bd32d911dde6",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/on-core.js",
+      "sourceSha256": "039e10a0898684d10fec79d55df7dfdfe2cf126a9f188f9522074cda229b5ca8",
+      "bundledSha256": "039e10a0898684d10fec79d55df7dfdfe2cf126a9f188f9522074cda229b5ca8",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/on-d.js",
+      "sourceSha256": "ba4376f511bef779c03191a90cdb4d69fdf8c9015ad2bd0d38b7c73f640b5f49",
+      "bundledSha256": "ba4376f511bef779c03191a90cdb4d69fdf8c9015ad2bd0d38b7c73f640b5f49",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/on-e.js",
+      "sourceSha256": "29a27e4d43ac76a12f3ed88ee3b12090c0867ee81fc6ccfc73185164bfce9038",
+      "bundledSha256": "29a27e4d43ac76a12f3ed88ee3b12090c0867ee81fc6ccfc73185164bfce9038",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/on-f.js",
+      "sourceSha256": "e4eb1c983bf8d2bf0210f881804480fc3805a4d07b22119646297105539f8caf",
+      "bundledSha256": "e4eb1c983bf8d2bf0210f881804480fc3805a4d07b22119646297105539f8caf",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/on-g.js",
+      "sourceSha256": "ef77c0319ca475f5f7d0110907b2f117f90dcd12e7f0418b5320555a9a6a1eeb",
+      "bundledSha256": "ef77c0319ca475f5f7d0110907b2f117f90dcd12e7f0418b5320555a9a6a1eeb",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/on-h.js",
+      "sourceSha256": "82b2c3358a2c4ee698f24591a8b652b1c31608fe66916569c480297601790076",
+      "bundledSha256": "82b2c3358a2c4ee698f24591a8b652b1c31608fe66916569c480297601790076",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/on-i.js",
+      "sourceSha256": "c376be06e90f4fd77602c30d14fc96828c5fc0efe27a9fb6c44934fffdcd3c92",
+      "bundledSha256": "c376be06e90f4fd77602c30d14fc96828c5fc0efe27a9fb6c44934fffdcd3c92",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/on-j.js",
+      "sourceSha256": "5be7b648459623ad063adce4818760b131d89622e69c5429e485f8bf7c1cd999",
+      "bundledSha256": "5be7b648459623ad063adce4818760b131d89622e69c5429e485f8bf7c1cd999",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/on-k.js",
+      "sourceSha256": "edb7f318034cc9b642e2cb8917385572aab5d15531392b62fa04b99338273a00",
+      "bundledSha256": "edb7f318034cc9b642e2cb8917385572aab5d15531392b62fa04b99338273a00",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/on-kit.js",
+      "sourceSha256": "17dba4ecd20e561fd0a8982e090102a0f4901b931bf7df206dbb4b06122ee371",
+      "bundledSha256": "17dba4ecd20e561fd0a8982e090102a0f4901b931bf7df206dbb4b06122ee371",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/on-l.js",
+      "sourceSha256": "1f88e9182fae8cc63173873664fe2bb56e9f2ba694c0c812e38bb511caf09d9c",
+      "bundledSha256": "1f88e9182fae8cc63173873664fe2bb56e9f2ba694c0c812e38bb511caf09d9c",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/on-text.js",
+      "sourceSha256": "9af3ca83b1161b4b71c3f419a6702e93c391f9bef9545e63c8bdd0c0421f3606",
+      "bundledSha256": "9af3ca83b1161b4b71c3f419a6702e93c391f9bef9545e63c8bdd0c0421f3606",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/sd-a.js",
+      "sourceSha256": "798d05984a6c049367225a12d41af49169ff7076b8ccdbdaa18d160defb3acdf",
+      "bundledSha256": "798d05984a6c049367225a12d41af49169ff7076b8ccdbdaa18d160defb3acdf",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/sd-b.js",
+      "sourceSha256": "ec0701844f2c613d41965b50f016a6b6bcea80fe1f731f6d28a1c60b7a2cfab6",
+      "bundledSha256": "ec0701844f2c613d41965b50f016a6b6bcea80fe1f731f6d28a1c60b7a2cfab6",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/sd-c.js",
+      "sourceSha256": "2b4d6c4d183fca345a42e0c59cf0e9637506b245e8b96339e8f52969218ec1e0",
+      "bundledSha256": "2b4d6c4d183fca345a42e0c59cf0e9637506b245e8b96339e8f52969218ec1e0",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/sd-d.js",
+      "sourceSha256": "2fca3e591e2b120a4ba3e6d5c21ca1c9267d679c3ba21932c952c641be292d2b",
+      "bundledSha256": "2fca3e591e2b120a4ba3e6d5c21ca1c9267d679c3ba21932c952c641be292d2b",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/sd-e.js",
+      "sourceSha256": "8301597107ca26fff13d3ca8d6dda15042c35362497beca79d425a0e346157f7",
+      "bundledSha256": "8301597107ca26fff13d3ca8d6dda15042c35362497beca79d425a0e346157f7",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/sd-f.js",
+      "sourceSha256": "453c3edb7e2947a55f70bfee3dea482bfb499af11c2ea5d91c6c700ea75ba4c4",
+      "bundledSha256": "453c3edb7e2947a55f70bfee3dea482bfb499af11c2ea5d91c6c700ea75ba4c4",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/sd-g.js",
+      "sourceSha256": "a89c16e905cdc4ab145cb370a1f9055fd8ec35273b1812eb1713d2a16d1df256",
+      "bundledSha256": "a89c16e905cdc4ab145cb370a1f9055fd8ec35273b1812eb1713d2a16d1df256",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/sd-h.js",
+      "sourceSha256": "b85e6cf40227d4f7495802bef0725da1be59f7ec8623ee3300702d51642c4460",
+      "bundledSha256": "b85e6cf40227d4f7495802bef0725da1be59f7ec8623ee3300702d51642c4460",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/sd-i.js",
+      "sourceSha256": "b2450d73731e91d413fa3fc9d9968ac1ef5acba537926cd2fdcc415335f520c9",
+      "bundledSha256": "b2450d73731e91d413fa3fc9d9968ac1ef5acba537926cd2fdcc415335f520c9",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/sd-j.js",
+      "sourceSha256": "4a7d2ec89d703ff3b3a905b39c51ec3639068f4f41620621ddba59ebfae336c0",
+      "bundledSha256": "4a7d2ec89d703ff3b3a905b39c51ec3639068f4f41620621ddba59ebfae336c0",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/sd-k.js",
+      "sourceSha256": "2dae42025fb440b4354ca7ae6773d10054eb89755831f2d40124fd3b11514e39",
+      "bundledSha256": "2dae42025fb440b4354ca7ae6773d10054eb89755831f2d40124fd3b11514e39",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/sd-kit.js",
+      "sourceSha256": "6ad089b13cf499a15f60b6ca2a43f33ec9c894a896b19a0473a70fe294fbd199",
+      "bundledSha256": "6ad089b13cf499a15f60b6ca2a43f33ec9c894a896b19a0473a70fe294fbd199",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/sd-l.js",
+      "sourceSha256": "e5ccef6c9c6b32a32c049e6ac16cb1b8d4c65c233cbbe08e1d749d6e7ec1f868",
+      "bundledSha256": "e5ccef6c9c6b32a32c049e6ac16cb1b8d4c65c233cbbe08e1d749d6e7ec1f868",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/sd-sound.js",
+      "sourceSha256": "78aee8c0be76f359ce0daf0fb6694b949a2f8080d43acfebc3b26a566a37ac24",
+      "bundledSha256": "78aee8c0be76f359ce0daf0fb6694b949a2f8080d43acfebc3b26a566a37ac24",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/tu-a.js",
+      "sourceSha256": "758f3541edfaba3a9736196aecf4f4d0e5e0b38b621d66b8c3adcc8ca59bc469",
+      "bundledSha256": "758f3541edfaba3a9736196aecf4f4d0e5e0b38b621d66b8c3adcc8ca59bc469",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/tu-b.js",
+      "sourceSha256": "83891bd6b25162a08a81abad6d7b46c742954732ef2be1f4327ab8d40f9146b5",
+      "bundledSha256": "83891bd6b25162a08a81abad6d7b46c742954732ef2be1f4327ab8d40f9146b5",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/tu-c.js",
+      "sourceSha256": "8b2c57b59e3c4ab5fd7efe7f796c188ae045d631420dc55ec1e470234fa0da0d",
+      "bundledSha256": "8b2c57b59e3c4ab5fd7efe7f796c188ae045d631420dc55ec1e470234fa0da0d",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/tu-d.js",
+      "sourceSha256": "f70571d22771137cda10126055693271fb6484e2487292b177fdbbec62eead63",
+      "bundledSha256": "f70571d22771137cda10126055693271fb6484e2487292b177fdbbec62eead63",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/tu-e.js",
+      "sourceSha256": "1c54d7a769d4f87c3fa51f3d910bae08ddc739bf137c2d89d3becbb4f122312d",
+      "bundledSha256": "1c54d7a769d4f87c3fa51f3d910bae08ddc739bf137c2d89d3becbb4f122312d",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/tu-f.js",
+      "sourceSha256": "7e7c0f432fea8079744bce71c63d5901a757b6879a45b139bca1c716900d8906",
+      "bundledSha256": "7e7c0f432fea8079744bce71c63d5901a757b6879a45b139bca1c716900d8906",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/tu-g.js",
+      "sourceSha256": "93d3a0560e6195fcd045501acf28098ec5bbccb873947202bde3f82373b620bb",
+      "bundledSha256": "93d3a0560e6195fcd045501acf28098ec5bbccb873947202bde3f82373b620bb",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/tu-h.js",
+      "sourceSha256": "57c4122266b82f68c23259c8a00ed3c109adda7ffa3055a6aefbaad9901ea8b1",
+      "bundledSha256": "57c4122266b82f68c23259c8a00ed3c109adda7ffa3055a6aefbaad9901ea8b1",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/tu-i.js",
+      "sourceSha256": "5a2c48350849a53aa47fdd34e66925b1c6ee0f1e9d49b2c1d1f0d38ab4cb8cd2",
+      "bundledSha256": "5a2c48350849a53aa47fdd34e66925b1c6ee0f1e9d49b2c1d1f0d38ab4cb8cd2",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/tu-j.js",
+      "sourceSha256": "47062312461226bdf632c58d0cc4c3b668a8f0ed5abb3402533822fab19982fa",
+      "bundledSha256": "47062312461226bdf632c58d0cc4c3b668a8f0ed5abb3402533822fab19982fa",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/tu-k.js",
+      "sourceSha256": "4c0195fab3295ab2dfe82fadfe9181337d37bff44cf2200e493032d8cd558e2a",
+      "bundledSha256": "4c0195fab3295ab2dfe82fadfe9181337d37bff44cf2200e493032d8cd558e2a",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/vl-core.js",
+      "sourceSha256": "78c8fa60dc825064892be025f8422cd226e8e91a391b4458ddf67e5a75fae698",
+      "bundledSha256": "78c8fa60dc825064892be025f8422cd226e8e91a391b4458ddf67e5a75fae698",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/vl-kit.js",
+      "sourceSha256": "a8a9c9a6ccae851669cfb3e882599625452cca5c66eeb375e51ee79e02858564",
+      "bundledSha256": "a8a9c9a6ccae851669cfb3e882599625452cca5c66eeb375e51ee79e02858564",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/vl-lab.js",
+      "sourceSha256": "8970b398f5a222ab2337ac8b80c9064559ff710d51d38432fd21880cde268361",
+      "bundledSha256": "8970b398f5a222ab2337ac8b80c9064559ff710d51d38432fd21880cde268361",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/vl-math.js",
+      "sourceSha256": "bb91b9b767f6a213f0f4d00e3f44c267e734bdde50ac0da0e67a2b9e0bae9f91",
+      "bundledSha256": "bb91b9b767f6a213f0f4d00e3f44c267e734bdde50ac0da0e67a2b9e0bae9f91",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/vl-ui.js",
+      "sourceSha256": "7c92e780c871c52e40f3f60426a38892c2ac00842683f50dd9ac8fee2c9b3622",
+      "bundledSha256": "7c92e780c871c52e40f3f60426a38892c2ac00842683f50dd9ac8fee2c9b3622",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/xc-a.js",
+      "sourceSha256": "21d9fee94c2aefe8eba1b1520df8ea9b71106040b72510078a1b582abe38f29b",
+      "bundledSha256": "21d9fee94c2aefe8eba1b1520df8ea9b71106040b72510078a1b582abe38f29b",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/xc-b.js",
+      "sourceSha256": "fe12401b94da2d23d57255594fe592aef73972ef82f542e4768b13366a7e858a",
+      "bundledSha256": "fe12401b94da2d23d57255594fe592aef73972ef82f542e4768b13366a7e858a",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/xc-c.js",
+      "sourceSha256": "d0deb1d879410545ee487d78ace199820d6dd59807e6ee381fd73ca05a21f155",
+      "bundledSha256": "d0deb1d879410545ee487d78ace199820d6dd59807e6ee381fd73ca05a21f155",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/xc-d.js",
+      "sourceSha256": "c445c4fe044708101b1093b88326b712455469180e95a54e6f9ec6b3753bd787",
+      "bundledSha256": "c445c4fe044708101b1093b88326b712455469180e95a54e6f9ec6b3753bd787",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/xc-e.js",
+      "sourceSha256": "37bb05dd40ffa50653b776635647824c22756dd0a808d2d052724de58fcd5257",
+      "bundledSha256": "37bb05dd40ffa50653b776635647824c22756dd0a808d2d052724de58fcd5257",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/xc-f.js",
+      "sourceSha256": "47ae383554f1ae253431f678d089236de4fccc981dd04d8497ebc93df3e3d5fb",
+      "bundledSha256": "47ae383554f1ae253431f678d089236de4fccc981dd04d8497ebc93df3e3d5fb",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/xc-g.js",
+      "sourceSha256": "c07cee3b5406b2465ade4e4203a27e0f1ffe7b6eec8c0c3e1cf6b602cafdf18d",
+      "bundledSha256": "c07cee3b5406b2465ade4e4203a27e0f1ffe7b6eec8c0c3e1cf6b602cafdf18d",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/xc-h.js",
+      "sourceSha256": "46598af17d0d05ccc265e3fe72326dc8bb08f7c584ba0f9805a055aeff41eb1c",
+      "bundledSha256": "46598af17d0d05ccc265e3fe72326dc8bb08f7c584ba0f9805a055aeff41eb1c",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/xc-i.js",
+      "sourceSha256": "12979b9eed1e15ca7c4d3023a70779c2927ce00575d6335e5c95d8150d4fb374",
+      "bundledSha256": "12979b9eed1e15ca7c4d3023a70779c2927ce00575d6335e5c95d8150d4fb374",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/xc-j.js",
+      "sourceSha256": "e92cbd42c6c9c08ddce91b348249dfa8527687c053c08f096298ba6e426fd36b",
+      "bundledSha256": "e92cbd42c6c9c08ddce91b348249dfa8527687c053c08f096298ba6e426fd36b",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/xc-k.js",
+      "sourceSha256": "06be9da8a1a512a69a54a76b44119d9e2909264edd5985557f96d493be9f1520",
+      "bundledSha256": "06be9da8a1a512a69a54a76b44119d9e2909264edd5985557f96d493be9f1520",
+      "relocated": false
+    },
+    {
+      "file": "js/mon/vat-li/xc-kit.js",
+      "sourceSha256": "a0bfb2151b4f56310547494c606a495537da04a50a89a25c7f0e433d9ed7b2dc",
+      "bundledSha256": "a0bfb2151b4f56310547494c606a495537da04a50a89a25c7f0e433d9ed7b2dc",
+      "relocated": false
+    },
+    {
+      "file": "js/progress.js",
+      "sourceSha256": "059a30f24e9d8146eefc4f564d4d071609db4d04b69679e5555c51e66519d918",
+      "bundledSha256": "059a30f24e9d8146eefc4f564d4d071609db4d04b69679e5555c51e66519d918",
+      "relocated": false
+    },
+    {
+      "file": "js/settings.js",
+      "sourceSha256": "5a55c0795a34558e4fc5f3b34b3d1f2a0928610b53e2b6a2c4a2a30841a2f7c4",
+      "bundledSha256": "5a55c0795a34558e4fc5f3b34b3d1f2a0928610b53e2b6a2c4a2a30841a2f7c4",
+      "relocated": false
+    },
+    {
+      "file": "js/shelf/art-kit.js",
+      "sourceSha256": "a3138ca3dc7d545df8ba97f8ebb521d24bba444f47db2dea542c25a7c5ed0730",
+      "bundledSha256": "a3138ca3dc7d545df8ba97f8ebb521d24bba444f47db2dea542c25a7c5ed0730",
+      "relocated": false
+    },
+    {
+      "file": "js/shelf/art.js",
+      "sourceSha256": "534151c150826e6acd10e76a2a7b22167a711bce69b2c6ad17d92cbe529145ce",
+      "bundledSha256": "534151c150826e6acd10e76a2a7b22167a711bce69b2c6ad17d92cbe529145ce",
+      "relocated": false
+    },
+    {
+      "file": "js/shelf/cover-image.js",
+      "sourceSha256": "f8a2d3cad076e29159968a5859e2111ff2248bcab8abf2111c4b2c15a647d857",
+      "bundledSha256": "8af4429e1b11cd457f89d788f6e49de414a40be441720b2c5667e5aa4540ae5d",
+      "relocated": true
+    },
+    {
+      "file": "js/shelf/covers.js",
+      "sourceSha256": "9bb0d564588cb072b917af8f63cbec3b1a474b1b74f092572e653e0b8c4d0aa3",
+      "bundledSha256": "9bb0d564588cb072b917af8f63cbec3b1a474b1b74f092572e653e0b8c4d0aa3",
+      "relocated": false
+    },
+    {
+      "file": "js/shelf/shelf.js",
+      "sourceSha256": "0240cbd8db4dd4511c40f6e76fe61d130a04b7f4dd3b749d7fd620cf341b838f",
+      "bundledSha256": "0240cbd8db4dd4511c40f6e76fe61d130a04b7f4dd3b749d7fd620cf341b838f",
+      "relocated": false
+    },
+    {
+      "file": "js/study-timer.js",
+      "sourceSha256": "4afc3595af8faa7aa3d8a2ad4d7e53b72acb5d2369f6525090fa067fc3fc876a",
+      "bundledSha256": "4afc3595af8faa7aa3d8a2ad4d7e53b72acb5d2369f6525090fa067fc3fc876a",
+      "relocated": false
+    },
+    {
+      "file": "js/tour.js",
+      "sourceSha256": "533d224526a738e3c56b7e42d563d1a3c2e94a3e7f004897a315c337507b92e5",
+      "bundledSha256": "533d224526a738e3c56b7e42d563d1a3c2e94a3e7f004897a315c337507b92e5",
+      "relocated": false
+    },
+    {
+      "file": "public-api-snapshot.json",
+      "sourceSha256": "a5028af436ef0ba34f35dcdceb68d85111836aa93359a4e9c52372b3f914c6af",
+      "bundledSha256": "a5028af436ef0ba34f35dcdceb68d85111836aa93359a4e9c52372b3f914c6af",
+      "relocated": false
+    },
+    {
+      "file": "vendor/cover-fonts.css",
+      "sourceSha256": "717f3b195278745b76fc37f61eb6b7338e3741e64979c519f92cf3c19a02002e",
+      "bundledSha256": "717f3b195278745b76fc37f61eb6b7338e3741e64979c519f92cf3c19a02002e",
+      "relocated": false
+    },
+    {
+      "file": "vendor/fonts/00f6caeab0971b1a.woff2",
+      "sourceSha256": "7c7afb20d33e30ec38245187464419281115615db288f294414f49802396b612",
+      "bundledSha256": "7c7afb20d33e30ec38245187464419281115615db288f294414f49802396b612",
+      "relocated": false
+    },
+    {
+      "file": "vendor/fonts/0cc453356551d4ef.woff2",
+      "sourceSha256": "3937173d62f238179ca073aee632d53ebc088967ac841bf213211be05720881a",
+      "bundledSha256": "3937173d62f238179ca073aee632d53ebc088967ac841bf213211be05720881a",
+      "relocated": false
+    },
+    {
+      "file": "vendor/fonts/0fcd8ea342e5ca29.woff2",
+      "sourceSha256": "a1a6ebee6d69b2628ac102f55cb447135643a5401ae92eb77f4e2c6888dfce22",
+      "bundledSha256": "a1a6ebee6d69b2628ac102f55cb447135643a5401ae92eb77f4e2c6888dfce22",
+      "relocated": false
+    },
+    {
+      "file": "vendor/fonts/15cdfa1fd883cec2.woff2",
+      "sourceSha256": "dc085e2fba3414e5c5bf1e6172f921a9f81c5859946a4ed3d63c1e470d96a9e2",
+      "bundledSha256": "dc085e2fba3414e5c5bf1e6172f921a9f81c5859946a4ed3d63c1e470d96a9e2",
+      "relocated": false
+    },
+    {
+      "file": "vendor/fonts/165c8f213d6e9f54.woff2",
+      "sourceSha256": "5119ea51adaf6d65c7e0f25b19c57c09704e351468239bda59dfa65aa4eeeb3c",
+      "bundledSha256": "5119ea51adaf6d65c7e0f25b19c57c09704e351468239bda59dfa65aa4eeeb3c",
+      "relocated": false
+    },
+    {
+      "file": "vendor/fonts/192831e68d5da19b.woff2",
+      "sourceSha256": "03d1b589cff172e1a670b3573e731d3380bc326f80cf83b0d3504e3188e2e074",
+      "bundledSha256": "03d1b589cff172e1a670b3573e731d3380bc326f80cf83b0d3504e3188e2e074",
+      "relocated": false
+    },
+    {
+      "file": "vendor/fonts/1a73c4035678a7c8.woff2",
+      "sourceSha256": "994c7a14548e5aecafa029f612f02d06e719811fa1f436bb680e046d88069f93",
+      "bundledSha256": "994c7a14548e5aecafa029f612f02d06e719811fa1f436bb680e046d88069f93",
+      "relocated": false
+    },
+    {
+      "file": "vendor/fonts/1bb739ae2db5a161.woff2",
+      "sourceSha256": "725d78a558da7c48dd6753e4aa21bc40b4a5dc721c457e2b7d3ef782e8a9904b",
+      "bundledSha256": "725d78a558da7c48dd6753e4aa21bc40b4a5dc721c457e2b7d3ef782e8a9904b",
+      "relocated": false
+    },
+    {
+      "file": "vendor/fonts/1f09cf2cad8deace.woff2",
+      "sourceSha256": "9503dec2a7c532c8331e9600bcafea287a4fd208573b8668d85ab8d8de1863c7",
+      "bundledSha256": "9503dec2a7c532c8331e9600bcafea287a4fd208573b8668d85ab8d8de1863c7",
+      "relocated": false
+    },
+    {
+      "file": "vendor/fonts/228b73c690051efa.woff2",
+      "sourceSha256": "aed527cdc1e5f35b07be2c321d26508a03f9765b0e8c043fb7d52b1487cc4082",
+      "bundledSha256": "aed527cdc1e5f35b07be2c321d26508a03f9765b0e8c043fb7d52b1487cc4082",
+      "relocated": false
+    },
+    {
+      "file": "vendor/fonts/24af766ee9bbfc8b.woff2",
+      "sourceSha256": "86341610cbe907eecf461c9159c168d5efb52bb1a33963813a08f520555d8e66",
+      "bundledSha256": "86341610cbe907eecf461c9159c168d5efb52bb1a33963813a08f520555d8e66",
+      "relocated": false
+    },
+    {
+      "file": "vendor/fonts/38d7d7c69927c40b.woff2",
+      "sourceSha256": "2bf0dbb1a4a052fffcc447bdab56b12049ee804a8a0d1ee04f5e76a6ab89166a",
+      "bundledSha256": "2bf0dbb1a4a052fffcc447bdab56b12049ee804a8a0d1ee04f5e76a6ab89166a",
+      "relocated": false
+    },
+    {
+      "file": "vendor/fonts/39cfa85ed7f5b690.woff2",
+      "sourceSha256": "20cc75daeaaaa0fa8af2b616b2de2b2900f0ce14ae8e9faa47d272cedd93827f",
+      "bundledSha256": "20cc75daeaaaa0fa8af2b616b2de2b2900f0ce14ae8e9faa47d272cedd93827f",
+      "relocated": false
+    },
+    {
+      "file": "vendor/fonts/40a92576992b25e8.woff2",
+      "sourceSha256": "7b88e337afea323d51a3ec524b4da220f4913646eb590cab048feda319364390",
+      "bundledSha256": "7b88e337afea323d51a3ec524b4da220f4913646eb590cab048feda319364390",
+      "relocated": false
+    },
+    {
+      "file": "vendor/fonts/4c25826416358c17.woff2",
+      "sourceSha256": "b621f77d35f777023aa11ca524462d511b4b28a813adbc0e9d15a10fc61dfe4e",
+      "bundledSha256": "b621f77d35f777023aa11ca524462d511b4b28a813adbc0e9d15a10fc61dfe4e",
+      "relocated": false
+    },
+    {
+      "file": "vendor/fonts/4c691c5168abdc50.woff2",
+      "sourceSha256": "2654f8d1261a420fc81628122bee9d494b493227e3d7d9baa4238360b92b11d3",
+      "bundledSha256": "2654f8d1261a420fc81628122bee9d494b493227e3d7d9baa4238360b92b11d3",
+      "relocated": false
+    },
+    {
+      "file": "vendor/fonts/5197f20835e4808e.woff2",
+      "sourceSha256": "3c8f6fff51ec291e9dcab57994f23e1cae28b29aa764749bc7edadf9eaa36a26",
+      "bundledSha256": "3c8f6fff51ec291e9dcab57994f23e1cae28b29aa764749bc7edadf9eaa36a26",
+      "relocated": false
+    },
+    {
+      "file": "vendor/fonts/5a45a06a09e7e14c.woff2",
+      "sourceSha256": "54e3bd0c4a002b0f76bf9c758507fe9bb170f9e364ea4ecc85fc8b22819bca7e",
+      "bundledSha256": "54e3bd0c4a002b0f76bf9c758507fe9bb170f9e364ea4ecc85fc8b22819bca7e",
+      "relocated": false
+    },
+    {
+      "file": "vendor/fonts/603db177c94704c6.woff2",
+      "sourceSha256": "77fefe8ca19b9f69b5284832c519e0493127c1f091f0a8936884be7721c4e618",
+      "bundledSha256": "77fefe8ca19b9f69b5284832c519e0493127c1f091f0a8936884be7721c4e618",
+      "relocated": false
+    },
+    {
+      "file": "vendor/fonts/64e5c0faea31aeef.woff2",
+      "sourceSha256": "fc9cfb6ea12b3954789ab70d5cdec2644e75b0e084178c6e0ef9f14077142261",
+      "bundledSha256": "fc9cfb6ea12b3954789ab70d5cdec2644e75b0e084178c6e0ef9f14077142261",
+      "relocated": false
+    },
+    {
+      "file": "vendor/fonts/6b5e37b52d26eeac.woff2",
+      "sourceSha256": "62213be8a78b42f1e29d1452d91e2f8b3e745572a9dd98d3941e39fa00b37d76",
+      "bundledSha256": "62213be8a78b42f1e29d1452d91e2f8b3e745572a9dd98d3941e39fa00b37d76",
+      "relocated": false
+    },
+    {
+      "file": "vendor/fonts/75ae01a3afa6df44.woff2",
+      "sourceSha256": "46281456234014ceb2a79bff447245de0f76b8d803be0738972ed374c3206c5b",
+      "bundledSha256": "46281456234014ceb2a79bff447245de0f76b8d803be0738972ed374c3206c5b",
+      "relocated": false
+    },
+    {
+      "file": "vendor/fonts/7932b61e1016c9af.woff2",
+      "sourceSha256": "7c5d0871188c09339a6eb46948420ed9b11f3d06ea3ff1c5d1cf41b06a3504e7",
+      "bundledSha256": "7c5d0871188c09339a6eb46948420ed9b11f3d06ea3ff1c5d1cf41b06a3504e7",
+      "relocated": false
+    },
+    {
+      "file": "vendor/fonts/7aa16fae3e0a32bd.woff2",
+      "sourceSha256": "83735bbea54cc7c4e7ee2af3ede4c2bc5e421ba5bdef4cd3ea2ec8d25b5afaa8",
+      "bundledSha256": "83735bbea54cc7c4e7ee2af3ede4c2bc5e421ba5bdef4cd3ea2ec8d25b5afaa8",
+      "relocated": false
+    },
+    {
+      "file": "vendor/fonts/7cd1f28582bd3aa4.woff2",
+      "sourceSha256": "947d592eb7676914507ff68fc11fcf2cfdecd6ebaf0fa2af6047f66a63ea7d0f",
+      "bundledSha256": "947d592eb7676914507ff68fc11fcf2cfdecd6ebaf0fa2af6047f66a63ea7d0f",
+      "relocated": false
+    },
+    {
+      "file": "vendor/fonts/7fecf4f094b40b5d.woff2",
+      "sourceSha256": "85a2008e6d5f2381a076d36d38771957b118683d0fff3029844737aff6b96a10",
+      "bundledSha256": "85a2008e6d5f2381a076d36d38771957b118683d0fff3029844737aff6b96a10",
+      "relocated": false
+    },
+    {
+      "file": "vendor/fonts/86387710f50b0f08.woff2",
+      "sourceSha256": "5f1a1d9a04c6d2357e40cac182608acaf63e06800ef33e37a89d8e1b16366c95",
+      "bundledSha256": "5f1a1d9a04c6d2357e40cac182608acaf63e06800ef33e37a89d8e1b16366c95",
+      "relocated": false
+    },
+    {
+      "file": "vendor/fonts/8f59721c6d59cea4.woff2",
+      "sourceSha256": "815c54f4279b399a2afb93e99844e0ba6d9df2fc809eab372aa05e8b8d0847da",
+      "bundledSha256": "815c54f4279b399a2afb93e99844e0ba6d9df2fc809eab372aa05e8b8d0847da",
+      "relocated": false
+    },
+    {
+      "file": "vendor/fonts/9670553f7c1f2238.woff2",
+      "sourceSha256": "1252037b6f1d6e86c49f59cd4b2cc953413fcad1fc3659a55aacfb4ae5f42531",
+      "bundledSha256": "1252037b6f1d6e86c49f59cd4b2cc953413fcad1fc3659a55aacfb4ae5f42531",
+      "relocated": false
+    },
+    {
+      "file": "vendor/fonts/99e400330f36ae77.woff2",
+      "sourceSha256": "0a557721b1f8b36d3f3f84442689a71ca4a744300abcb46a1953f51bfc663b66",
+      "bundledSha256": "0a557721b1f8b36d3f3f84442689a71ca4a744300abcb46a1953f51bfc663b66",
+      "relocated": false
+    },
+    {
+      "file": "vendor/fonts/9a81d46fe497bb94.woff2",
+      "sourceSha256": "33d57e5bd840b03921568e08d2be1082d453e55f1ba55f421e41a1aa54e12601",
+      "bundledSha256": "33d57e5bd840b03921568e08d2be1082d453e55f1ba55f421e41a1aa54e12601",
+      "relocated": false
+    },
+    {
+      "file": "vendor/fonts/a4a19814300ef353.woff2",
+      "sourceSha256": "97658c6f9a384f29a3005c3d96e2a0d1c810192cf68979071c290f5a377a9f99",
+      "bundledSha256": "97658c6f9a384f29a3005c3d96e2a0d1c810192cf68979071c290f5a377a9f99",
+      "relocated": false
+    },
+    {
+      "file": "vendor/fonts/a82945146b6521cf.woff2",
+      "sourceSha256": "9bba92a871106008d89cc9734c218a3660b92ff647bdfb6879bf0440fba002c0",
+      "bundledSha256": "9bba92a871106008d89cc9734c218a3660b92ff647bdfb6879bf0440fba002c0",
+      "relocated": false
+    },
+    {
+      "file": "vendor/fonts/b19c2080652a3c2b.woff2",
+      "sourceSha256": "db5ff4db83e580426280e9337a58dc57d3a83784a1b03ad80914651594441d52",
+      "bundledSha256": "db5ff4db83e580426280e9337a58dc57d3a83784a1b03ad80914651594441d52",
+      "relocated": false
+    },
+    {
+      "file": "vendor/fonts/bb79741084edf992.woff2",
+      "sourceSha256": "cb6dbc88cb8ca618ba5c4b2a63daee33302320edef65946759f3fadf16f40fbf",
+      "bundledSha256": "cb6dbc88cb8ca618ba5c4b2a63daee33302320edef65946759f3fadf16f40fbf",
+      "relocated": false
+    },
+    {
+      "file": "vendor/fonts/c4064400db3750ce.woff2",
+      "sourceSha256": "c89b9cc0bc6262bd4f8d8494b6961601f3aefa829d08c2e3635f4d501d3a47c2",
+      "bundledSha256": "c89b9cc0bc6262bd4f8d8494b6961601f3aefa829d08c2e3635f4d501d3a47c2",
+      "relocated": false
+    },
+    {
+      "file": "vendor/fonts/c69d8181db48735e.woff2",
+      "sourceSha256": "88599e6f2f36551c98dd836df944179f0d4e31eefa620bb753c96069b53ac55a",
+      "bundledSha256": "88599e6f2f36551c98dd836df944179f0d4e31eefa620bb753c96069b53ac55a",
+      "relocated": false
+    },
+    {
+      "file": "vendor/fonts/cc213dd9a52f2956.woff2",
+      "sourceSha256": "4f58af2d1c3e28a9ba14c51c82db2751d78344b75bdcb34de24a1031ebe59da6",
+      "bundledSha256": "4f58af2d1c3e28a9ba14c51c82db2751d78344b75bdcb34de24a1031ebe59da6",
+      "relocated": false
+    },
+    {
+      "file": "vendor/fonts/cc27b30471250057.woff2",
+      "sourceSha256": "83c005d49d8a6a50474c73a5a36ac0468076e9c4a29da7bdb14995d80560a5be",
+      "bundledSha256": "83c005d49d8a6a50474c73a5a36ac0468076e9c4a29da7bdb14995d80560a5be",
+      "relocated": false
+    },
+    {
+      "file": "vendor/fonts/ccf0be0636649040.woff2",
+      "sourceSha256": "26b241d1d5f489c8a65c1a3c4cdcdb48dd114a9ed7e0c0180182191f087cbe96",
+      "bundledSha256": "26b241d1d5f489c8a65c1a3c4cdcdb48dd114a9ed7e0c0180182191f087cbe96",
+      "relocated": false
+    },
+    {
+      "file": "vendor/fonts/d06e93810e786380.woff2",
+      "sourceSha256": "587a3c846af1715e978339abd4e87db583609444e7ad6c97aa7f4c211b1c3dcc",
+      "bundledSha256": "587a3c846af1715e978339abd4e87db583609444e7ad6c97aa7f4c211b1c3dcc",
+      "relocated": false
+    },
+    {
+      "file": "vendor/fonts/d0a722dfe679d853.woff2",
+      "sourceSha256": "a193dd87699bd2e18ddf72dc271493ea82a23dad9f5c334d9f2a257b1e05fc30",
+      "bundledSha256": "a193dd87699bd2e18ddf72dc271493ea82a23dad9f5c334d9f2a257b1e05fc30",
+      "relocated": false
+    },
+    {
+      "file": "vendor/fonts/da6977c9fb2baab8.woff2",
+      "sourceSha256": "d22193c3a796fc7b77e5cd8a573435c6c1d5b8572c122f1ed339657426a76fe0",
+      "bundledSha256": "d22193c3a796fc7b77e5cd8a573435c6c1d5b8572c122f1ed339657426a76fe0",
+      "relocated": false
+    },
+    {
+      "file": "vendor/fonts/e15235478ef9f5ab.woff2",
+      "sourceSha256": "fd9beddaaec644945809da574cf1caf342073c7e4b46a2ea5bd136c8cf1a9eca",
+      "bundledSha256": "fd9beddaaec644945809da574cf1caf342073c7e4b46a2ea5bd136c8cf1a9eca",
+      "relocated": false
+    },
+    {
+      "file": "vendor/fonts/e73882aaa5e826e2.woff2",
+      "sourceSha256": "591373ce47708216fd4c9d60f841dcc12ff389d9772df092087cf81d09577e7d",
+      "bundledSha256": "591373ce47708216fd4c9d60f841dcc12ff389d9772df092087cf81d09577e7d",
+      "relocated": false
+    },
+    {
+      "file": "vendor/fonts/eb83d8d40af4411f.woff2",
+      "sourceSha256": "e17cfd15fb96909d64095015f958207063a0c07191da3512df7d560a781aebdf",
+      "bundledSha256": "e17cfd15fb96909d64095015f958207063a0c07191da3512df7d560a781aebdf",
+      "relocated": false
+    },
+    {
+      "file": "vendor/fonts/ee5c5d7524bf5c3d.woff2",
+      "sourceSha256": "fb6a5ed734c2fbe39794a1e11ea075c70676ed82b8e8cd57c175ebbb4af805c1",
+      "bundledSha256": "fb6a5ed734c2fbe39794a1e11ea075c70676ed82b8e8cd57c175ebbb4af805c1",
+      "relocated": false
+    },
+    {
+      "file": "vendor/fonts/f04022bb00b69557.woff2",
+      "sourceSha256": "9b3f4c4ff3adefd2476a2ac234ac3c72bea116c21a6f98dbe5d524c38b239c46",
+      "bundledSha256": "9b3f4c4ff3adefd2476a2ac234ac3c72bea116c21a6f98dbe5d524c38b239c46",
+      "relocated": false
+    },
+    {
+      "file": "vendor/fonts/fcce74a2c50797d0.woff2",
+      "sourceSha256": "f7a2811e471c2973a1179ce39da3ad6bb8082381aa8d1535ccfcbc3d6d78a052",
+      "bundledSha256": "f7a2811e471c2973a1179ce39da3ad6bb8082381aa8d1535ccfcbc3d6d78a052",
+      "relocated": false
+    },
+    {
+      "file": "vendor/fonts/fde06860540643bd.woff2",
+      "sourceSha256": "d4a6aba2cb4636b371991a197aed964f2308b7e3d5f5748bfe8d1b9af191f3a7",
+      "bundledSha256": "d4a6aba2cb4636b371991a197aed964f2308b7e3d5f5748bfe8d1b9af191f3a7",
+      "relocated": false
+    },
+    {
+      "file": "vendor/google-fonts.css",
+      "sourceSha256": "229df92e730a9398922303eff1ad8a9317df09e342739edf4729a6ad7985ba9c",
+      "bundledSha256": "1e27a634d4ca02ce70884e0ff205c14dccd6fda7f90110fbeac95cf6a1dca1d6",
+      "relocated": true
+    },
+    {
+      "file": "vendor/pyodide/pyodide-lock.json",
+      "sourceSha256": "cd50b49de944c579045e122fe8628b31f9ce446379f032f36c05e273d38766e0",
+      "bundledSha256": "cd50b49de944c579045e122fe8628b31f9ce446379f032f36c05e273d38766e0",
+      "relocated": false
+    },
+    {
+      "file": "vendor/pyodide/pyodide.asm.js",
+      "sourceSha256": "919560652ed3dad3707cb3a394785da1e046fb13dc0defa162058ff230cb7eed",
+      "bundledSha256": "919560652ed3dad3707cb3a394785da1e046fb13dc0defa162058ff230cb7eed",
+      "relocated": false
+    },
+    {
+      "file": "vendor/pyodide/pyodide.asm.wasm",
+      "sourceSha256": "b7e66a19427a55010ac3367c1b6c64b893f9826f783412945fdf0c3337f3bc94",
+      "bundledSha256": "b7e66a19427a55010ac3367c1b6c64b893f9826f783412945fdf0c3337f3bc94",
+      "relocated": false
+    },
+    {
+      "file": "vendor/pyodide/pyodide.js",
+      "sourceSha256": "c0069107621d5b942a659e737a12e774cc0451feaa2256f475d72e071d844ec7",
+      "bundledSha256": "c0069107621d5b942a659e737a12e774cc0451feaa2256f475d72e071d844ec7",
+      "relocated": false
+    },
+    {
+      "file": "vendor/pyodide/python_stdlib.zip",
+      "sourceSha256": "72894522b791858b9d613ac786b951d8b5094035dcf376313ea24a466810f336",
+      "bundledSha256": "72894522b791858b9d613ac786b951d8b5094035dcf376313ea24a466810f336",
+      "relocated": false
+    },
+    {
+      "file": "vendor/three/LICENSE",
+      "sourceSha256": "852e0e8699169bf9f6fdc6bda3e682d078dcbc738b5d33e74df594721bff271d",
+      "bundledSha256": "852e0e8699169bf9f6fdc6bda3e682d078dcbc738b5d33e74df594721bff271d",
+      "relocated": false
+    },
+    {
+      "file": "vendor/three/build/three.module.js",
+      "sourceSha256": "76dea8151bc9352aef3528b4262e249b2604f62543828328db978d060d61a495",
+      "bundledSha256": "76dea8151bc9352aef3528b4262e249b2604f62543828328db978d060d61a495",
+      "relocated": false
+    },
+    {
+      "file": "vendor/three/examples/jsm/controls/OrbitControls.js",
+      "sourceSha256": "5a44a9e86a2a0fb11933eed69bc2cd33c76a496854c1aed6ed776efa87d7b064",
+      "bundledSha256": "5a44a9e86a2a0fb11933eed69bc2cd33c76a496854c1aed6ed776efa87d7b064",
+      "relocated": false
+    },
+    {
+      "file": "vendor/three/examples/jsm/environments/RoomEnvironment.js",
+      "sourceSha256": "e21f41b7ef2016f2984a5d27850b42dffa797a6a194a138e288b06576d765a7b",
+      "bundledSha256": "e21f41b7ef2016f2984a5d27850b42dffa797a6a194a138e288b06576d765a7b",
+      "relocated": false
+    },
+    {
+      "file": "vendor/three/examples/jsm/geometries/RoundedBoxGeometry.js",
+      "sourceSha256": "d20aeaf7077c459a8d952d215738d7b44fba028440bb862d84b622a34f0c80bb",
+      "bundledSha256": "d20aeaf7077c459a8d952d215738d7b44fba028440bb862d84b622a34f0c80bb",
+      "relocated": false
+    },
+    {
+      "file": "vendor/three/examples/jsm/renderers/CSS3DRenderer.js",
+      "sourceSha256": "e776aad62e4988c78e684a40804cf1c61ccd0a04c9162afaeef5fd1b5f36fded",
+      "bundledSha256": "e776aad62e4988c78e684a40804cf1c61ccd0a04c9162afaeef5fd1b5f36fded",
+      "relocated": false
+    },
+    {
+      "file": "vendor/three/examples/jsm/utils/BufferGeometryUtils.js",
+      "sourceSha256": "9be041e96308775d00e2695cc607645b9a9b64fd7c0e759dd8f7c00a8d92becb",
+      "bundledSha256": "9be041e96308775d00e2695cc607645b9a9b64fd7c0e759dd8f7c00a8d92becb",
+      "relocated": false
+    }
+  ]
+}

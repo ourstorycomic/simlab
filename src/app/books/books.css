@@ -2203,3 +2203,7 @@
     scroll-behavior: auto;
   }
 }
+.native-physics-cover { width: min(78%, 264px); height: auto; box-shadow: 10px 16px 24px #142f4b40; transform: perspective(900px) rotateY(-9deg) rotateZ(-3deg); transition: transform .25s; }
+.shelf-cover-link:hover .native-physics-cover { transform: perspective(900px) rotateY(-3deg) rotateZ(-1deg) translateY(-4px); }
+.shelf-chapters > a { color: inherit; text-decoration: none; border-bottom: 1px solid #a5b9c8; }
+.shelf-chapters > a:hover { color: #174c74; border-color: currentColor; }

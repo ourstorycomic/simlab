@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vật lí 3D · SuperBook trong SimLab</title>
+  <meta name="description" content="Sách giáo khoa 3D ôn thi Tốt nghiệp THPT: lý thuyết đủ chương trình, mỗi trang một mô hình 3D tương tác và đề ôn tập theo cấu trúc mới. Tin học, Vật lí đọc ngay trên trình duyệt.">
+  <link rel="canonical" href="https://superbook3d.com/">
+  <meta name="theme-color" content="#1f3d5c">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="SuperBook">
+  <meta property="og:locale" content="vi_VN">
+  <meta property="og:title" content="SuperBook · Sách giáo khoa 3D ôn thi Tốt nghiệp THPT">
+  <meta property="og:description" content="Sách giáo khoa 3D ôn thi Tốt nghiệp THPT: lý thuyết đủ chương trình, mỗi trang một mô hình 3D tương tác và đề ôn tập theo cấu trúc mới. Tin học, Vật lí đọc ngay trên trình duyệt.">
+  <meta property="og:url" content="https://superbook3d.com/">
+  <meta property="og:image" content="https://superbook3d.com/css/logo/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://superbook3d.com/#org","name":"SuperBook","url":"https://superbook3d.com/","logo":"https://superbook3d.com/css/logo/apple.png"},{"@type":"WebSite","@id":"https://superbook3d.com/#site","name":"SuperBook","alternateName":"SuperBook 3D","url":"https://superbook3d.com/","inLanguage":"vi","publisher":{"@id":"https://superbook3d.com/#org"}}]}</script>
+  <link href="/native-physics-book/vendor/google-fonts.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="fonts/sach-xua/sach-xua.css">
+  <link rel="stylesheet" href="css/shelf.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "/native-physics-book/vendor/three/build/three.module.js",
+      "three/addons/": "/native-physics-book/vendor/three/examples/jsm/"
+    }
+  }
+  </script>
+  <link rel="icon" type="image/png" href="css/logo/favicon.png">
+  <link rel="apple-touch-icon" href="css/logo/apple.png">
+<link rel="stylesheet" href="native-embed.css">
+</head>
+<body class="simlab-reader">
+  <div class="native-source"><a href="/books" target="_top">← Thư viện SimLab</a><span>Vật lí · <a href="https://superbook3d.com/" target="_blank" rel="noopener noreferrer">SuperBook3D</a></span></div>
+  <div id="native-loading" class="native-loading" role="status">Đang mở sách Vật lí 3D…</div>
+  <div id="native-error" class="native-error" role="alert" hidden><h1>Chưa mở được sách 3D</h1><p></p><button type="button" onclick="location.reload()">Thử lại</button><a href="/books/physics?view=flat" target="_top">Mở bản đọc phẳng</a></div>
+  <noscript><p>Sách Vật lí 3D cần JavaScript. <a href="/books">Về thư viện SimLab</a></p></noscript>
+  <div id="stage-wrap" class="stage-wrap">
+    <canvas id="stage"></canvas>
+    <div id="css-layer" class="css-layer"></div>
+    <div class="side-cards">
+      <div id="stage-status" class="stage-status" hidden></div>
+      <div id="info-card" class="info-card" hidden></div>
+    </div>
+    <div id="stage-controls" class="stage-controls" hidden></div>
+    <div id="open-hint" class="open-hint">
+      <div class="open-sub">Chạm vào bìa sách để mở</div>
+      <button id="btn-open" class="pill primary">Mở sách</button>
+    </div>
+  </div>
+
+  <div id="flat-page" class="flat-page"></div>
+
+  <nav class="bar" id="bar">
+    <button id="btn-shelf" class="icon" title="Về kệ sách" aria-label="Về kệ sách">
+      <svg viewBox="0 0 24 24" width="18" height="18"><path d="M3 20h18M5 20V6h3v14M9.5 20V4h3v16M14.5 20.2l-1.3-12.4 2.9-.4 1.4 12.4M19 20V9" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round" stroke-linecap="round"/></svg>
+    </button>
+    <button id="btn-toc" class="icon" title="Mục lục" aria-label="Mục lục">
+      <svg viewBox="0 0 24 24" width="18" height="18"><path d="M4 6h16M4 12h16M4 18h10" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+    </button>
+    <button id="btn-prev" class="icon" title="Trang trước (←)" aria-label="Trang trước">
+      <svg viewBox="0 0 24 24" width="18" height="18"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="bar-title"><span id="bar-no"></span><span id="bar-title">Vật lí 3D</span></div>
+    <button id="btn-next" class="icon" title="Trang sau (→)" aria-label="Trang sau">
+      <svg viewBox="0 0 24 24" width="18" height="18"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <span class="sep"></span>
+    <button id="btn-view-text" class="icon" title="Phóng to trang chữ" aria-label="Phóng to trang chữ">
+      <svg viewBox="0 0 24 24" width="18" height="18"><path d="M5 5h14M5 10h14M5 15h9" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+    </button>
+    <button id="btn-view-model" class="icon" title="Phóng to mô hình" aria-label="Phóng to mô hình">
+      <svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z M12 12l8-4.5 M12 12v9 M12 12L4 7.5" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/></svg>
+    </button>
+    <button id="btn-view-book" class="icon" title="Xem cả cuốn sách" aria-label="Xem cả cuốn sách">
+      <svg viewBox="0 0 24 24" width="18" height="18"><path d="M3 6c3-1.5 6-1.5 9 0v13c-3-1.5-6-1.5-9 0z M21 6c-3-1.5-6-1.5-9 0v13c3-1.5 6-1.5 9 0z" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/></svg>
+    </button>
+    <button id="btn-sound" class="icon" title="Tắt âm thanh" aria-label="Âm thanh">
+      <svg viewBox="0 0 24 24" width="18" height="18"><path d="M4 9h4l5-4v14l-5-4H4z" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/><path class="wave" d="M16 9c1.3 1.6 1.3 4.4 0 6M18.5 6.5c2.7 3 2.7 8 0 11" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/><path class="mute" d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>
+    </button>
+  </nav>
+
+  <aside id="toc" class="toc" hidden>
+    <div class="toc-head">
+      <div>
+        <div class="toc-kicker">Mục lục</div>
+        <div class="toc-title">Vật lí 3D · Ôn thi Tốt nghiệp</div>
+      </div>
+      <button id="toc-close" class="icon" aria-label="Đóng">×</button>
+    </div>
+    <div id="toc-list"></div>
+  </aside>
+
+  <script type="module" src="native-reader.mjs"></script>
+</body>
+</html>
