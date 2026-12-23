@@ -581,7 +581,7 @@ export const SCIENCE_BOOKS: ScienceBook[] = [
         misconception:
           "Dung dịch không màu vẫn có các chất hòa tan. Màu trong không có nghĩa là nước tinh khiết.",
         action:
-          "Bấm Chạy để trộn; kéo mức phản ứng để quan sát từ đầu đến cuối.",
+          "Quan sát phản ứng tự diễn tiến; kéo mức phản ứng trong Khám phá để xem một trạng thái cụ thể.",
         control: control("Mức diễn tiến minh họa", "%", 0, 100, 5, 0),
         task: "Dừng ở 50% và tìm hạt trắng. Đọc phương trình ion để nhận ra ion khán giả.",
         hotspots: [
@@ -634,7 +634,8 @@ export const SCIENCE_BOOKS: ScienceBook[] = [
           "Kết tủa Cu(OH)₂ xanh lam là chất rắn khác với ion Cu²⁺ hòa tan.",
         misconception:
           "Đổi màu và tạo chất rắn là hai dấu hiệu khác nhau; cần quan sát cả trạng thái.",
-        action: "Chạy phản ứng, nhìn phần kết tủa xanh xuất hiện trong cốc.",
+        action:
+          "Quan sát kết tủa xanh tự xuất hiện trong cốc; chọn cấu trúc để đọc giải thích.",
         control: control("Mức diễn tiến minh họa", "%", 0, 100, 5, 0),
         task: "So sánh cốc trước và sau khi trộn; ghi cả màu và trạng thái.",
         hotspots: [
@@ -747,7 +748,7 @@ export const SCIENCE_BOOKS: ScienceBook[] = [
         misconception:
           "Sắt không biến thành nguyên tố đồng. Ion đồng trong dung dịch nhận electron và trở thành Cu.",
         action:
-          "Chạy mô hình, tìm lớp đồng trên thanh và so sánh màu dung dịch.",
+          "Quan sát mô hình tự chạy, tìm lớp đồng trên thanh và so sánh màu dung dịch.",
         control: control("Mức diễn tiến minh họa", "%", 0, 100, 5, 0),
         task: "Viết riêng quá trình nhường và nhận electron rồi đối chiếu số electron.",
         hotspots: [
@@ -1108,7 +1109,7 @@ export const SCIENCE_BOOKS: ScienceBook[] = [
           "Thông khí và trao đổi khí là hai quá trình liên quan nhưng khác nhau.",
         misconception:
           "Phổi không tự co cơ như tim; hoạt động cơ hô hấp làm đổi thể tích lồng ngực.",
-        action: "Chạy nhịp thở, xoay để thấy khí quản và hai phổi.",
+        action: "Nhịp thở tự chạy; xoay để thấy khí quản và hai phổi.",
         control: control("Nhịp minh họa", "lần/phút", 10, 24, 2, 14),
         task: "Nêu một khác biệt giữa không khí đi trong khí quản và O₂ đi qua màng phế nang.",
         hotspots: [

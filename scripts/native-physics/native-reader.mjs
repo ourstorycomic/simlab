@@ -1,6 +1,22 @@
 import { scopedBookStorage, archivedPhysicsAccess } from "./reader-storage.mjs";
 
 const channel = "simlab-native-physics";
+const requestedSubject = new URLSearchParams(location.search).get("subject");
+const subject = ["chemistry", "biology"].includes(requestedSubject)
+  ? requestedSubject
+  : "physics";
+const routeId = subject === "physics" ? "vat-li" : subject;
+const routeBase = `#/${routeId}/`;
+const subjectName = {
+  physics: "Vật lí",
+  chemistry: "Hóa học",
+  biology: "Sinh học",
+}[subject];
+let subjectBook;
+const loading = document.querySelector("#native-loading");
+if (loading) loading.textContent = `Đang mở sách ${subjectName} 3D…`;
+const flatLink = document.querySelector("#native-error a");
+if (flatLink) flatLink.href = `/books/${subject}?view=flat`;
 const send = (type, extra = {}) => {
   if (parent !== window)
     parent.postMessage({ channel, type, ...extra }, location.origin);
@@ -66,14 +82,23 @@ try {
       },
     });
   }
-  const response = await fetch("./public-api-snapshot.json");
-  if (!response.ok) throw new Error("Không tải được dữ liệu sách Vật lí.");
-  const access = archivedPhysicsAccess(await response.json());
+  let access = {
+    full: true,
+    preview: [],
+    price: 0,
+    loggedIn: false,
+    userId: "",
+  };
+  if (subject === "physics") {
+    const response = await fetch("./public-api-snapshot.json");
+    if (!response.ok) throw new Error("Không tải được dữ liệu sách Vật lí.");
+    access = archivedPhysicsAccess(await response.json());
+  }
   if (parent !== window) document.body.classList.add("simlab-hosted");
   try {
-    if (localStorage.getItem("simlabReaderUi") !== "2") {
+    if (localStorage.getItem("simlabReaderUi") !== "3") {
       localStorage.setItem("scenery", "desk");
-      localStorage.setItem("simlabReaderUi", "2");
+      localStorage.setItem("simlabReaderUi", "3");
     }
   } catch {
     /* keep reading without persistence */
@@ -98,22 +123,42 @@ try {
     }
     return originalFetch(input, init);
   };
-  if (!location.hash.startsWith("#/vat-li/"))
-    history.replaceState(null, "", "#/vat-li/");
-  const [{ startBook }, { default: physics }] = await Promise.all([
-    import("./js/main.js"),
-    import("./js/mon/vat-li/mon.js"),
-  ]);
-  book = await startBook(physics, access);
+  if (!location.hash.startsWith(routeBase))
+    history.replaceState(null, "", routeBase);
+  const { startBook } = await import("./js/main.js");
+  subjectBook =
+    subject === "physics"
+      ? (await import("./js/mon/vat-li/mon.js")).default
+      : await (
+          await import("./science-book.mjs")
+        ).loadScienceSubject(subject, send);
+  book = await startBook(subjectBook, access);
   const stage = window.__stage;
-  const [{ installSimlabScene }, { installPageDrag }] = await Promise.all([
+  const [
+    { installSimlabScene },
+    { installPageDrag },
+    { installReaderInteractions },
+    { applySimlabCover },
+    { installBookInteractions },
+    { installReaderView },
+    { installReaderAutoplay },
+  ] = await Promise.all([
     import("./simlab-scene.mjs"),
     import("./page-drag.mjs"),
+    import("./reader-interactions.mjs"),
+    import("./book-cover.mjs"),
+    import("./book-interactions.mjs"),
+    import("./reader-view.mjs"),
+    import("./reader-autoplay.mjs"),
   ]);
-  installSimlabScene(stage);
+  installSimlabScene(stage, subject);
+  applySimlabCover(stage, subject);
+  installBookInteractions(stage, send);
+  installReaderView(stage);
+  installReaderAutoplay(stage);
   // The host has navigation above/below the iframe. A short desktop frame must
   // not be mistaken for a landscape phone, or the physical book disappears.
-  stage.mq = window.matchMedia(
+  stage.mq = (parent !== window ? parent : window).matchMedia(
     "(max-width: 820px), (pointer: coarse) and (max-height: 520px) and (orientation: landscape)",
   );
   stage.mq.addEventListener("change", () => stage.applyLayout());
@@ -138,10 +183,13 @@ try {
   };
   stage.applyLayout();
   stage.setView("closed", 0);
+  installReaderInteractions(stage, parent !== window ? send : null);
   installPageDrag(stage);
   let lastReported = "";
   const report = () => {
-    const parts = location.hash.match(/^#\/vat-li\/([\w-]+)\/(\d+)$/);
+    const parts = location.hash
+      .slice(routeBase.length)
+      .match(/^([\w-]+)\/(\d+)$/);
     if (!parts || !stage.leaf?.textContent || lastReported === location.hash)
       return;
     const copy = stage.leaf.cloneNode(true);
@@ -190,6 +238,7 @@ try {
     lastReported = location.hash;
     send("page", {
       chapter: parts[1],
+      subject,
       page: Number(parts[2]),
       title: document.querySelector("#bar-title").textContent,
       blocks,
@@ -211,11 +260,19 @@ try {
       return;
     const data = event.data;
     const click = (id) => document.querySelector(id)?.click();
+    if (data.action === "study" && subject !== "physics")
+      subjectBook.applyStudy(data.progress);
     if (data.action === "previous") click("#btn-prev");
     if (data.action === "next") click("#btn-next");
     if (data.action === "open") click("#btn-open");
     if (data.action === "settings")
       document.querySelector(".settings-btn")?.click();
+    if (data.action === "reader-layout") stage.applyReaderView(data);
+    if (data.action === "close-info") stage.hideInfo();
+    if (data.action === "resize") {
+      if (data.active === true) stage.readerResizing = true;
+      else stage.finishReaderResize();
+    }
     if (
       data.action === "view" &&
       ["book", "model", "text"].includes(data.view)
@@ -251,18 +308,18 @@ try {
       data.page > 0 &&
       data.page <= 14
     )
-      location.hash = `#/vat-li/${data.chapter}/${data.page}`;
+      location.hash = `${routeBase}${data.chapter}/${data.page}`;
   });
   const route = () => {
     // Original settings progress links use the short chapter hash.
-    if (!location.hash.startsWith("#/vat-li/")) {
-      location.replace("#/vat-li/" + location.hash.replace(/^#\/?/, ""));
+    if (!location.hash.startsWith(routeBase)) {
+      location.replace(routeBase + location.hash.replace(/^#\/?/, ""));
       return;
     }
-    const rest = location.hash.slice("#/vat-li/".length);
+    const rest = location.hash.slice(routeBase.length);
     if (rest && !rest.startsWith("muc-luc/")) {
       try {
-        localStorage.setItem("lastPage:vat-li", rest);
+        localStorage.setItem(`lastPage:${routeId}`, rest);
       } catch {
         /* optional persistence */
       }

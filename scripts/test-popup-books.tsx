@@ -20,6 +20,8 @@ import {
   popupCameraFrame,
 } from "../src/lib/books/popupBook";
 import BookPaper from "../src/components/books/BookPaper";
+import BookContents from "../src/components/books/BookContents";
+import { emptyBookProgress } from "../src/lib/books/progress";
 
 for (const book of SCIENCE_BOOKS) {
   const spreads = bookSpreads(book);
@@ -83,6 +85,47 @@ for (const book of SCIENCE_BOOKS) {
   assert.equal(bookSpreadIndex(book, "missing", -3), 0);
   assert.equal(bookSpreadIndex(book, book.lessons[0].id, 50), 5);
   assert.equal(bookSpreadIndex(book, undefined, NaN), 0);
+  const quizCopies = renderToStaticMarkup(
+    <>
+      <BookPaper
+        spread={spreads[5]}
+        state={emptyLessonProgress()}
+        onUpdate={() => {}}
+        onTurn={() => {}}
+      />
+      <BookPaper
+        spread={spreads[5]}
+        state={emptyLessonProgress()}
+        onUpdate={() => {}}
+        onTurn={() => {}}
+      />
+    </>,
+  );
+  assert.equal(
+    new Set(
+      Array.from(quizCopies.matchAll(/name="([^"]+)"/g), (match) => match[1]),
+    ).size,
+    4,
+    "paper, sidebar and dialog must not share browser radio groups",
+  );
+  const contents = renderToStaticMarkup(
+    <BookContents
+      book={book}
+      progress={emptyBookProgress()}
+      lessonId={book.lessons[0].id}
+      leaf={3}
+      query=""
+      onQuery={() => {}}
+      onSelect={() => {}}
+    />,
+  );
+  assert.equal((contents.match(/aria-current="step"/g) || []).length, 1);
+  assert.ok(
+    BOOK_SPREAD_TITLES.every((title) =>
+      contents.includes(title.replace(/&/g, "&amp;")),
+    ),
+    "open contents exposes every spread of the selected lesson",
+  );
   const bookData = new Map<string, string>();
   const storage = {
     getItem: (key: string) => bookData.get(key) || null,

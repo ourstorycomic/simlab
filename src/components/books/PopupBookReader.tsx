@@ -8,23 +8,18 @@ import {
   ArrowRight,
   BookOpen,
   Bookmark,
-  Check,
   ChevronLeft,
   ChevronRight,
   ExternalLink,
   List,
-  Maximize2,
-  Minimize2,
   Minus,
   Pause,
   Play,
   Plus,
   RotateCcw,
-  Search,
   StickyNote,
 } from "lucide-react";
 import type { ScienceBook } from "@/lib/books/catalog";
-import { normalizeBookSearch } from "@/lib/books/catalog";
 import {
   bookSpreads,
   bookSpreadIndex,
@@ -46,11 +41,14 @@ import Modal from "@/components/workspace/Modal";
 import { WorkspaceGuide } from "@/components/workspace/GuideProvider";
 import { guides } from "@/lib/guideCatalog";
 import BookPaper from "./BookPaper";
+import BookContents from "./BookContents";
+import BookFullscreenButton from "./BookFullscreenButton";
 import { BookFigure } from "./BookFigure";
 import { useBookProgress } from "./useBookProgress";
 import type { BookTurn } from "./PopupBookStage";
 
 const BookStage = dynamic(() => import("./PopupBookStage"), { ssr: false });
+const MobileBookScene = dynamic(() => import("./BookScene"), { ssr: false });
 const ReactionVideo = dynamic(
   () => import("@/components/RealReactionVideoModal"),
   { ssr: false },
@@ -85,10 +83,15 @@ export default function PopupBookReader({
     bookSpreadIndex(book, requestedLesson, Number(requestedPage || 1) - 1),
   );
   const [initialized, setInitialized] = useState(false),
-    [open, setOpen] = useState(!!requestedLesson),
+    [open, setOpen] = useState(true),
     [stageReady, setStageReady] = useState(false),
     [failed, setFailed] = useState(false),
     [focus, setFocus] = useState(false);
+  const [compact, setCompact] = useState(false);
+  const [panel, setPanel] = useState<"contents" | "reading" | "help">(
+    "contents",
+  );
+  const [readingOpen, setReadingOpen] = useState(false);
   const [cameraView, setCameraView] = useState<BookCameraView>("whole"),
     [turn, setTurn] = useState<BookTurn | null>(null),
     [tocOpen, setTocOpen] = useState(false),
@@ -161,8 +164,20 @@ export default function PopupBookReader({
     setZoom(1);
   }, [lesson.id, lesson.control.value]);
   useEffect(() => {
-    const media = window.matchMedia("(max-width: 760px)");
-    if (media.matches) setCameraView("text");
+    const media = window.matchMedia("(max-width: 820px)");
+    const sync = () => {
+      setCompact(media.matches);
+      setStageReady(false);
+      setFailed(false);
+      if (currentTurn.current) {
+        setIndex(currentTurn.current.to.index);
+        currentTurn.current = null;
+        setTurn(null);
+      }
+    };
+    sync();
+    media.addEventListener("change", sync);
+    return () => media.removeEventListener("change", sync);
   }, []);
   const updateLesson = useCallback(
     (patch: Partial<LessonProgress>) =>
@@ -185,7 +200,7 @@ export default function PopupBookReader({
       setIndex(target);
       if (history)
         window.history.pushState(
-          {},
+          window.history.state,
           "",
           `/books/${book.id}?lesson=${next.lesson.id}&page=${next.leaf + 1}`,
         );
@@ -206,6 +221,7 @@ export default function PopupBookReader({
       setPlaying(false);
       if (
         !stageReady ||
+        compact ||
         failed ||
         window.matchMedia("(prefers-reduced-motion: reduce)").matches
       ) {
@@ -221,7 +237,7 @@ export default function PopupBookReader({
       currentTurn.current = request;
       setTurn(request);
     },
-    [open, spreads, stageReady, failed, commitIndex],
+    [open, spreads, stageReady, failed, compact, commitIndex],
   );
   const midTurn = useCallback(
     (token: number) => {
@@ -238,9 +254,9 @@ export default function PopupBookReader({
         title.current?.focus({ preventScroll: true });
     }
   }, []);
-  const selectLesson = (id: string) => {
+  const selectLesson = (id: string, leaf = 0) => {
     if (currentTurn.current) return;
-    commitIndex(bookSpreadIndex(book, id));
+    commitIndex(bookSpreadIndex(book, id, leaf));
     setTocOpen(false);
     setOpen(true);
   };
@@ -306,20 +322,142 @@ export default function PopupBookReader({
     setPlaying((v) => !v);
   };
   const resetModel = () => {
+    if (failed) {
+      setFailed(false);
+      setStageReady(false);
+    }
     setPlaying(false);
     setValue(lesson.control.value);
     setZoom(1);
     setSelected(0);
     setStageRevision((v) => v + 1);
   };
+  const panelContent = (
+    <div className="science-reader-scroll">
+      {panel === "contents" && (
+        <BookContents
+          book={book}
+          progress={progress}
+          lessonId={lesson.id}
+          leaf={spread.leaf}
+          query={query}
+          onQuery={setQuery}
+          onSelect={selectLesson}
+        />
+      )}
+      {panel === "reading" && (
+        <div className="science-readable-paper">
+          <BookPaper
+            spread={spread}
+            state={state}
+            onUpdate={updateLesson}
+            onTurn={turnPage}
+          />
+        </div>
+      )}
+      {panel === "help" && (
+        <div className="science-book-help">
+          <h2>Bắt đầu trong ba bước</h2>
+          <ol>
+            <li>
+              <b>Chọn bài.</b> Mở một chủ đề và chọn trang ở mục lục.
+            </li>
+            <li>
+              <b>Thử trên mô hình.</b> Kéo để xoay; chọn Chạy hoặc kéo thanh
+              thông số. Các chấm số mở thông tin cấu trúc.
+            </li>
+            <li>
+              <b>Đọc và tự kiểm tra.</b> Chọn Bài đọc, lật tới trang cuối để trả
+              lời câu hỏi. Tiến độ và ghi chú tự lưu trên trình duyệt này.
+            </li>
+          </ol>
+          <p>
+            Dùng phím ← → để lật trang. Trên điện thoại, chạm Bài đọc để mở chữ
+            cỡ lớn; dùng Toàn màn hình để mở rộng khung mô hình.
+          </p>
+        </div>
+      )}
+      {open && panel !== "contents" && (
+        <div className="popup-parts-bar">
+          <div role="group" aria-label="Các phần của mô hình">
+            {lesson.hotspots.map((point, i) => (
+              <button
+                key={point.label}
+                aria-pressed={selected === i}
+                onClick={() => setSelected(i)}
+              >
+                <span>{i + 1}</span>
+                {point.label}
+              </button>
+            ))}
+          </div>
+          <p aria-live="polite">{lesson.hotspots[selected].description}</p>
+        </div>
+      )}
+      <div className="popup-resources">
+        <details className="popup-lesson-summary" open>
+          <summary>Kiến thức & nguồn của bài</summary>
+          <strong>{lesson.formula}</strong>
+          <p>{lesson.formulaNote}</p>
+          <a href={lesson.source.url} target="_blank" rel="noopener noreferrer">
+            {lesson.source.title}
+            <ExternalLink size={12} />
+          </a>
+          <Link href={lesson.lab.href}>
+            {lesson.lab.label}
+            <ArrowRight size={14} />
+          </Link>
+        </details>
+        <div>
+          <button
+            className="book-button"
+            aria-pressed={state.bookmark}
+            onClick={() => updateLesson({ bookmark: !state.bookmark })}
+          >
+            <Bookmark size={15} />
+            {state.bookmark ? "Đã đánh dấu" : "Đánh dấu"}
+          </button>
+          <button className="book-button" onClick={() => setNotesOpen(true)}>
+            <StickyNote size={15} />
+            Ghi chú
+          </button>
+          {video && (
+            <button
+              className="popup-video-link"
+              onClick={() => setVideoOpen(true)}
+            >
+              {poster && (
+                <Image
+                  src={poster.src}
+                  width={86}
+                  height={50}
+                  alt="Khung hình video phản ứng"
+                  unoptimized
+                  loading="lazy"
+                />
+              )}
+              <span>
+                <Play size={14} />
+                Video đối chiếu
+              </span>
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
   return (
     <div
-      className={`popup-reader subject-${book.id} ${focus ? "is-focused" : ""}`}
+      className={`popup-reader science-book-workspace subject-${book.id} ${focus ? "is-focused" : ""} ${compact ? "is-compact" : ""}`}
     >
       {!focus && <WorkspaceNavbar currentSubject="books" />}
       <WorkspaceGuide guide={guides.popupBook} />
       <header className="popup-reader-header">
-        <Link href="/books" className="popup-back">
+        <Link
+          href="/books"
+          className="popup-back"
+          aria-label="Về thư viện sách"
+        >
           <ArrowLeft size={17} />
           <span>Kệ sách</span>
         </Link>
@@ -331,6 +469,16 @@ export default function PopupBookReader({
         </div>
         <div className="popup-header-actions">
           <button
+            className="book-button science-read-button"
+            onClick={() => {
+              setPanel("reading");
+              setReadingOpen(true);
+            }}
+          >
+            <BookOpen size={16} />
+            Bài đọc
+          </button>
+          <button
             className="book-button"
             onClick={() => setTocOpen(true)}
             disabled={!!turn}
@@ -338,14 +486,7 @@ export default function PopupBookReader({
             <List size={16} />
             Mục lục
           </button>
-          <button
-            className="book-icon-button"
-            title="Chế độ tập trung"
-            aria-label={focus ? "Thoát chế độ tập trung" : "Đọc tập trung"}
-            onClick={() => setFocus(!focus)}
-          >
-            {focus ? <Minimize2 size={17} /> : <Maximize2 size={17} />}
-          </button>
+          <BookFullscreenButton onChange={setFocus} />
         </div>
       </header>
       <main id="book-reading-content" className="popup-main">
@@ -396,38 +537,55 @@ export default function PopupBookReader({
         >
           {!failed && (
             <PopupBoundary onFailure={failStage}>
-              <BookStage
-                modelRevision={stageRevision}
-                book={book}
-                spread={spread}
-                state={state}
-                onUpdate={updateLesson}
-                onTurn={turnPage}
-                open={open}
-                cameraView={cameraView}
-                value={value}
-                playing={playing}
-                selected={selected}
-                onSelect={setSelected}
-                zoom={zoom}
-                turn={turn}
-                onMidTurn={midTurn}
-                onTurnDone={finishTurn}
-                onReady={readyStage}
-                onGraphicsFailure={failStage}
-              />
+              {compact ? (
+                <MobileBookScene
+                  key={lesson.id}
+                  lesson={lesson}
+                  value={value}
+                  playing={playing && open}
+                  selected={selected}
+                  onSelect={setSelected}
+                  view={stageRevision}
+                  zoom={zoom}
+                  onReady={readyStage}
+                  onGraphicsFailure={failStage}
+                />
+              ) : (
+                <BookStage
+                  modelRevision={stageRevision}
+                  book={book}
+                  spread={spread}
+                  state={state}
+                  onUpdate={updateLesson}
+                  onTurn={turnPage}
+                  open={open}
+                  cameraView={cameraView}
+                  value={value}
+                  playing={playing}
+                  selected={selected}
+                  onSelect={setSelected}
+                  zoom={zoom}
+                  turn={turn}
+                  onMidTurn={midTurn}
+                  onTurnDone={finishTurn}
+                  onReady={readyStage}
+                  onGraphicsFailure={failStage}
+                />
+              )}
             </PopupBoundary>
           )}
           {!stageReady && (
             <div className={`popup-desk-fallback ${open ? "is-reading" : ""}`}>
               {open ? (
                 <>
-                  <BookPaper
-                    spread={spread}
-                    state={state}
-                    onUpdate={updateLesson}
-                    onTurn={turnPage}
-                  />
+                  {!compact && (
+                    <BookPaper
+                      spread={spread}
+                      state={state}
+                      onUpdate={updateLesson}
+                      onTurn={turnPage}
+                    />
+                  )}
                   <div className="popup-fallback-figure">
                     <BookFigure scene={lesson.scene} value={value} />
                   </div>
@@ -481,7 +639,9 @@ export default function PopupBookReader({
             {failed
               ? "Chưa mở được 3D · Bạn vẫn có thể đọc và làm bài trên trang sách"
               : open
-                ? "Kéo ngang mô hình để xoay · Dùng phím ← → hoặc nút góc giấy để lật"
+                ? compact
+                  ? "Kéo để xoay · Chụm hai ngón để thu phóng · Bài đọc ở phía trên"
+                  : "Kéo ngang mô hình để xoay · Dùng phím ← → hoặc nút góc giấy để lật"
                 : stageReady
                   ? "Bìa cứng · Gáy sách · Trang giấy · Mô hình tương tác"
                   : "Đang chuẩn bị cuốn sách 3D…"}
@@ -558,88 +718,64 @@ export default function PopupBookReader({
             <strong>{reading.value}</strong>
           </div>
         </section>
-        {open && (
-          <div className="popup-parts-bar">
-            <div role="group" aria-label="Các phần của mô hình">
-              {lesson.hotspots.map((point, i) => (
-                <button
-                  key={point.label}
-                  aria-pressed={selected === i}
-                  onClick={() => setSelected(i)}
-                >
-                  <span>{i + 1}</span>
-                  {point.label}
-                </button>
-              ))}
-            </div>
-            <p aria-live="polite">{lesson.hotspots[selected].description}</p>
-          </div>
-        )}
-        <div className="popup-resources">
-          <details className="popup-lesson-summary">
-            <summary>Kiến thức & nguồn của bài</summary>
-            <strong>{lesson.formula}</strong>
-            <p>{lesson.formulaNote}</p>
-            <a
-              href={lesson.source.url}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {lesson.source.title}
-              <ExternalLink size={12} />
-            </a>
-            <Link href={lesson.lab.href}>
-              {lesson.lab.label}
-              <ArrowRight size={14} />
-            </Link>
-          </details>
-          <div>
-            <button
-              className="book-button"
-              aria-pressed={state.bookmark}
-              onClick={() => updateLesson({ bookmark: !state.bookmark })}
-            >
-              <Bookmark size={15} />
-              {state.bookmark ? "Đã đánh dấu" : "Đánh dấu"}
-            </button>
-            <button className="book-button" onClick={() => setNotesOpen(true)}>
-              <StickyNote size={15} />
-              Ghi chú
-            </button>
-            {video && (
+        <aside
+          className="science-reader-sidebar"
+          aria-label="Mục lục và bài đọc"
+        >
+          <div
+            className="science-reader-tabs"
+            role="group"
+            aria-label="Thông tin sách"
+          >
+            {(
+              [
+                { id: "contents", label: "Chọn bài" },
+                { id: "reading", label: "Bài đọc" },
+                { id: "help", label: "Cách dùng" },
+              ] as const
+            ).map((tab) => (
               <button
-                className="popup-video-link"
-                onClick={() => setVideoOpen(true)}
+                key={tab.id}
+                aria-pressed={panel === tab.id}
+                onClick={() => setPanel(tab.id)}
               >
-                {poster && (
-                  <Image
-                    src={poster.src}
-                    width={86}
-                    height={50}
-                    alt="Khung hình video phản ứng"
-                    unoptimized
-                    loading="lazy"
-                  />
-                )}
-                <span>
-                  <Play size={14} />
-                  Video đối chiếu
-                </span>
+                {tab.label}
               </button>
-            )}
+            ))}
           </div>
-        </div>
+          {panelContent}
+          <div className="science-reader-credit">
+            SimLab · {completed}/{book.lessons.length} bài hoàn thành
+          </div>
+        </aside>
       </main>
       <footer className="popup-turn-controls">
+        <nav className="science-mobile-panels" aria-label="Mục lục và bài đọc">
+          <button className="book-button" onClick={() => setTocOpen(true)}>
+            <List size={16} />
+            Chọn bài
+          </button>
+          <button
+            className="book-button"
+            onClick={() => {
+              setPanel("reading");
+              setReadingOpen(true);
+            }}
+          >
+            <BookOpen size={16} />
+            Bài đọc
+          </button>
+        </nav>
         <button
           className="book-button"
+          aria-label="Trang trước"
           disabled={!open || index === 0 || !!turn}
           onClick={() => turnPage(-1)}
         >
           <ChevronLeft size={17} />
           <span>Trang trước</span>
         </button>
-        <div aria-live="polite">
+        <div className="science-page-count" aria-live="polite">
           <span>
             TRANG{" "}
             <b>
@@ -655,6 +791,7 @@ export default function PopupBookReader({
         </div>
         <button
           className="book-button book-button-primary"
+          aria-label="Lật trang tiếp theo"
           disabled={!open || index === spreads.length - 1 || !!turn}
           onClick={() => turnPage(1)}
         >
@@ -678,66 +815,62 @@ export default function PopupBookReader({
           description="Chọn bài để mở tới đúng trang trong sách."
           onClose={() => setTocOpen(false)}
         >
-          <div className="popup-toc">
-            <label>
-              <Search size={17} />
-              <input
-                type="search"
-                aria-label="Tìm bài trong sách"
-                placeholder="Tìm bài, công thức…"
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-              />
-            </label>
-            {book.chapters.map((chapter, chapterIndex) => (
-              <section key={chapter}>
-                <h3>
-                  {String(chapterIndex + 1).padStart(2, "0")} / {chapter}
-                </h3>
-                {book.lessons
-                  .filter(
-                    (item) =>
-                      item.chapter === chapter &&
-                      normalizeBookSearch(
-                        `${item.title} ${item.formula}`,
-                      ).includes(normalizeBookSearch(query)),
-                  )
-                  .map((item) => (
-                    <button
-                      key={item.id}
-                      aria-current={item.id === lesson.id ? "page" : undefined}
-                      onClick={() => selectLesson(item.id)}
-                    >
-                      <span>
-                        {progress.lessons[item.id]?.completed ? (
-                          <Check size={15} />
-                        ) : (
-                          String(book.lessons.indexOf(item) + 1).padStart(
-                            2,
-                            "0",
-                          )
-                        )}
-                      </span>
-                      <span>
-                        {item.title}
-                        <small>
-                          Trang{" "}
-                          {book.lessons.indexOf(item) *
-                            BOOK_SPREAD_TITLES.length *
-                            2 +
-                            1}
-                          –
-                          {(book.lessons.indexOf(item) + 1) *
-                            BOOK_SPREAD_TITLES.length *
-                            2}{" "}
-                          · Lớp {item.grade}
-                        </small>
-                      </span>
-                      <ChevronRight size={16} />
-                    </button>
-                  ))}
-              </section>
+          <BookContents
+            book={book}
+            progress={progress}
+            lessonId={lesson.id}
+            leaf={spread.leaf}
+            query={query}
+            onQuery={setQuery}
+            onSelect={selectLesson}
+          />
+        </Modal>
+      )}
+      {readingOpen && (
+        <Modal
+          title={`Bài đọc · ${lesson.title}`}
+          description="Chọn trang ở mục lục hoặc vuốt ngang phần bài đọc để lật trang."
+          onClose={() => setReadingOpen(false)}
+        >
+          <div
+            className="science-reader-tabs"
+            role="group"
+            aria-label="Thông tin sách"
+          >
+            {(
+              [
+                { id: "reading", label: "Bài đọc" },
+                { id: "help", label: "Cách dùng" },
+              ] as const
+            ).map((tab) => (
+              <button
+                key={tab.id}
+                aria-pressed={panel === tab.id}
+                onClick={() => setPanel(tab.id)}
+              >
+                {tab.label}
+              </button>
             ))}
+          </div>
+          {panelContent}
+          <div className="science-dialog-navigation">
+            <button
+              className="book-button"
+              disabled={index === 0}
+              onClick={() => turnPage(-1)}
+            >
+              <ChevronLeft size={16} />
+              Trước
+            </button>
+            <span>{BOOK_SPREAD_TITLES[spread.leaf]}</span>
+            <button
+              className="book-button"
+              disabled={index === spreads.length - 1}
+              onClick={() => turnPage(1)}
+            >
+              Tiếp
+              <ChevronRight size={16} />
+            </button>
           </div>
         </Modal>
       )}

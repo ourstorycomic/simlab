@@ -5,6 +5,7 @@ import {
   NATIVE_PHYSICS_CHAPTERS,
   nativePhysicsReaderUrl,
 } from "../src/lib/books/nativePhysics";
+import { nativeBookReaderUrl } from "../src/lib/books/nativeScience";
 const origin = process.env.SIMLAB_TEST_URL || "http://127.0.0.1:3001";
 async function main() {
   for (const book of SCIENCE_BOOKS.filter((b) => b.id !== "physics")) {
@@ -14,13 +15,17 @@ async function main() {
       );
       assert.equal(response.status, 200, lesson.id);
       const html = await response.text();
-      assert.match(html, /class="popup-reader /);
+      assert.match(html, /class="native-physics-book workspace /);
       assert.ok(
         html.includes(lesson.title) && html.includes(lesson.formula),
         lesson.id,
       );
-      assert.equal(html.match(/<h1[^>]*>(.*?)<\/h1>/)?.[1], lesson.title);
-      assert.ok(html.includes('aria-current="page"'));
+      assert.ok(html.includes('aria-label="Thông tin sách"'));
+      assert.ok(
+        html.includes(
+          `src="${nativeBookReaderUrl(book, undefined, undefined, lesson.id).replace(/&/g, "&amp;")}"`,
+        ),
+      );
       assert.ok(
         html.includes('href="' + lesson.lab.href.replace(/&/g, "&amp;") + '"'),
         `lab bridge: ${lesson.id}`,
@@ -30,6 +35,17 @@ async function main() {
           (await fetch(`${origin}${lesson.model}`, { method: "HEAD" })).status,
           200,
         );
+      for (let page = 1; page <= 6; page++) {
+        const result = await fetch(
+          `${origin}/books/${book.id}?lesson=${lesson.id}&page=${page}`,
+        );
+        assert.equal(result.status, 200);
+        assert.ok(
+          (await result.text()).includes(
+            `src="${nativeBookReaderUrl(book, undefined, String(page), lesson.id).replace(/&/g, "&amp;")}"`,
+          ),
+        );
+      }
     }
   }
   const native = await fetch(`${origin}/books/physics`);
@@ -74,7 +90,26 @@ async function main() {
     "native-embed.css",
     "simlab-scene.mjs",
     "page-drag.mjs",
+    "reader-interactions.mjs",
+    "reader-observations.mjs",
+    "reader-view.mjs",
+    "reader-autoplay.mjs",
+    "reader-control-dock.mjs",
+    "desk-decor.mjs",
+    "science-activities.mjs",
+    "activity-kit.mjs",
+    "activity-shapes.mjs",
+    "chemistry-activities.mjs",
+    "biology-activities.mjs",
+    "book-cover.mjs",
+    "book-interactions.mjs",
     "physics-cover.svg",
+    "science-book.mjs",
+    "science-models.mjs",
+    "science-catalog.json",
+    "vendor/science/loaders/GLTFLoader.js",
+    "vendor/science/utils/BufferGeometryUtils.js",
+    "vendor/science/meshopt_decoder.module.js",
     ...manifest.entries.map((e: { file: string }) => e.file),
   ];
   let cursor = 0;
@@ -117,11 +152,12 @@ async function main() {
   for (const book of SCIENCE_BOOKS)
     assert.ok(library.includes(`/books/${book.id}`));
   assert.ok(
-    library.includes("physics-cover.svg") && library.includes("SuperBook3D"),
+    library.includes("science-book-cover cover-physics") &&
+      library.includes("SuperBook3D"),
   );
   assert.equal((await fetch(`${origin}/books/missing`)).status, 404);
   console.log(
-    `PASS books HTTP: full-viewport original Physics, all 95 spread deep links, ${resources.length} static resources with module MIME types, 12 Chemistry/Biology lessons, flat reader, attribution and invalid-link recovery.`,
+    `PASS books HTTP: shared native book engine, 95 Physics + 72 Chemistry/Biology spread deep links, ${resources.length} static resources with module MIME types, 12 Chemistry/Biology lessons, flat reader, attribution and invalid-link recovery.`,
   );
 }
 main().catch((error) => {

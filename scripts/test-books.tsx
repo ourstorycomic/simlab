@@ -29,6 +29,46 @@ import { PHYSICS_2D_LESSONS } from "../src/lib/physics2dCatalog";
 import { BookCover } from "../src/components/books/BookFigure";
 import * as THREE from "three";
 import { bookSceneBounds, frameBookScene } from "../src/lib/books/framing";
+import {
+  nativeBookModelOptions,
+  nativeBookReaderUrl,
+} from "../src/lib/books/nativeScience";
+import BookModelGallery from "../src/components/books/BookModelGallery";
+
+for (const subject of SCIENCE_BOOKS) {
+  const options = nativeBookModelOptions(subject);
+  assert.equal(options.length, subject.id === "physics" ? 95 : 36);
+  assert.equal(
+    new Set(options.map((option) => option.id)).size,
+    options.length,
+  );
+  for (const option of options) {
+    const target = nativeBookReaderUrl(
+      subject,
+      option.chapter,
+      String(option.page),
+    );
+    assert.ok(target.endsWith(`/${option.chapter}/${option.page}`));
+  }
+  const gallery = renderToStaticMarkup(
+    <BookModelGallery
+      options={options}
+      activeId={options[1].id}
+      disabled={false}
+      onSelect={() => {}}
+    />,
+  );
+  assert.equal(
+    (gallery.match(/aria-pressed="true"/g) || []).length,
+    1,
+    "only the current model is selected",
+  );
+  for (const option of options)
+    assert.ok(
+      gallery.includes(option.title.replaceAll("&", "&amp;")),
+      `${option.id}: discoverable model title`,
+    );
+}
 
 assert.deepEqual(
   SCIENCE_BOOKS.map((book) => book.id),

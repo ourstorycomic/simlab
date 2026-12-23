@@ -1,0 +1,2298 @@
+{
+  "spreads": [
+    "Đặt câu hỏi",
+    "Khám phá quy luật",
+    "Lý giải hiện tượng",
+    "Ghi nhớ",
+    "Quan sát & kết nối",
+    "Tự kiểm tra"
+  ],
+  "books": [
+    {
+      "id": "chemistry",
+      "title": "Hóa học",
+      "subtitle": "Đọc dấu hiệu, hiểu bản chất",
+      "description": "Đi từ cấu tạo vi mô đến màu sắc và kết tủa trên bàn thực hành. Mỗi hiện tượng có một lời giải.",
+      "color": "#b74321",
+      "edition": "02",
+      "chapters": [
+        "Thế giới vi mô",
+        "Dấu hiệu phản ứng",
+        "Trao đổi & chuyển hóa"
+      ],
+      "lessons": [
+        {
+          "id": "nguyen-tu",
+          "chapter": "Thế giới vi mô",
+          "title": "Nguyên tử: nhỏ nhưng có cấu trúc",
+          "grade": 10,
+          "minutes": 7,
+          "scene": "atom",
+          "question": "Điều gì quyết định đó là nguyên tố nào?",
+          "goal": "Phân biệt proton, neutron và electron bằng điện tích và vị trí.",
+          "paragraphs": [
+            "Nguyên tử gồm hạt nhân chứa proton mang điện dương và neutron không mang điện, cùng các electron mang điện âm ở vùng không gian xung quanh. Số proton Z xác định nguyên tố; nguyên tử trung hòa có số electron bằng Z.",
+            "Các nguyên tử cùng Z nhưng khác số neutron là đồng vị. Mô hình cho đổi giữa carbon-12, nitrogen-14 và oxygen-16. Vòng electron là ký hiệu lớp electron để dễ đếm, không phải quỹ đạo tròn thực. Kích thước hạt nhân và electron đã được phóng đại rất nhiều để nhìn thấy."
+          ],
+          "formula": "Z = số proton ; A = số proton + số neutron",
+          "formulaNote": "C-12: 6p, 6n, 6e · N-14: 7p, 7n, 7e · O-16: 8p, 8n, 8e, đều là nguyên tử trung hòa.",
+          "takeaway": "Đổi số proton là đổi nguyên tố. Đổi neutron của cùng nguyên tố tạo đồng vị.",
+          "misconception": "Electron không phải viên bi chạy trên đường tròn xác định như hành tinh.",
+          "action": "Đổi Z để xem số hạt trong ba nguyên tử trung hòa.",
+          "control": {
+            "label": "Số proton Z",
+            "unit": "",
+            "min": 6,
+            "max": 8,
+            "step": 1,
+            "value": 6
+          },
+          "task": "Chọn Z = 8. Đếm electron và đối chiếu với oxygen trung hòa.",
+          "hotspots": [
+            {
+              "label": "Hạt nhân",
+              "description": "Chứa proton và neutron; chiếm phần lớn khối lượng nguyên tử."
+            },
+            {
+              "label": "Lớp electron",
+              "description": "Vòng chỉ là sơ đồ đếm electron, không phải quỹ đạo cơ học thực."
+            }
+          ],
+          "quiz": [
+            {
+              "question": "Đại lượng xác định nguyên tố là…",
+              "options": [
+                "Số neutron",
+                "Số proton",
+                "Kích thước mô hình"
+              ],
+              "correct": 1,
+              "explanation": "Mỗi nguyên tố có số proton Z riêng."
+            },
+            {
+              "question": "Nguyên tử oxygen trung hòa Z = 8 có…",
+              "options": [
+                "8 electron",
+                "16 electron",
+                "4 electron"
+              ],
+              "correct": 0,
+              "explanation": "Trung hòa điện: số electron bằng số proton."
+            }
+          ],
+          "source": {
+            "title": "OpenStax · Chemistry 2e",
+            "url": "https://openstax.org/books/chemistry-2e/pages/2-2-evolution-of-atomic-theory"
+          },
+          "lab": {
+            "label": "Khám phá kho hóa chất",
+            "href": "/lab"
+          },
+          "activities": [
+            {
+              "id": "nguyen-tu/1",
+              "kind": "specimen-atom",
+              "title": "Bên trong một nguyên tử",
+              "prompt": "Đổi Z rồi đếm số proton và electron.",
+              "why": "Xoay để quan sát tiêu bản. Các trang sau mở những mô hình và nhiệm vụ khác của cùng bài."
+            },
+            {
+              "id": "nguyen-tu/2",
+              "kind": "nucleus",
+              "title": "Xưởng lắp hạt nhân",
+              "prompt": "Kéo hạt neutron để dựng carbon-14.",
+              "why": "Carbon luôn có 6 proton; thêm neutron đổi số khối nhưng không đổi nguyên tố.",
+              "control": {
+                "label": "Số neutron",
+                "min": 6,
+                "max": 8,
+                "value": 6,
+                "step": 1,
+                "unit": ""
+              },
+              "target": 8
+            },
+            {
+              "id": "nguyen-tu/3",
+              "kind": "electron-shells",
+              "title": "Điền các lớp electron",
+              "prompt": "Chạm lớp electron để làm oxygen trung hòa.",
+              "why": "Oxygen có 8 proton. Nguyên tử trung hòa có 8 electron; sơ đồ lớp trong bài là 2, 6, không phải quỹ đạo thật.",
+              "control": {
+                "label": "Electron",
+                "min": 0,
+                "max": 10,
+                "value": 0,
+                "step": 1,
+                "unit": ""
+              },
+              "target": 8
+            },
+            {
+              "id": "nguyen-tu/4",
+              "kind": "isotopes",
+              "title": "Ba đồng vị, cùng một nguyên tố",
+              "prompt": "Chọn carbon-13 trong ba hạt nhân.",
+              "why": "Carbon-12, carbon-13 và carbon-14 đều có Z = 6; số neutron lần lượt là 6, 7 và 8.",
+              "choices": [
+                {
+                  "id": "0",
+                  "label": "Carbon-12",
+                  "value": 0
+                },
+                {
+                  "id": "1",
+                  "label": "Carbon-13",
+                  "value": 1
+                },
+                {
+                  "id": "2",
+                  "label": "Carbon-14",
+                  "value": 2
+                }
+              ],
+              "correct": [
+                "1"
+              ]
+            },
+            {
+              "id": "nguyen-tu/5",
+              "kind": "ionization",
+              "title": "Điện tích thay đổi thế nào?",
+              "prompt": "Lấy bớt một electron để tạo Na⁺.",
+              "why": "Sodium có 11 proton. Mất một electron tạo Na⁺ với 10 electron; hạt nhân vẫn là sodium.",
+              "control": {
+                "label": "Electron",
+                "min": 10,
+                "max": 12,
+                "value": 11,
+                "step": 1,
+                "unit": ""
+              },
+              "target": 10
+            },
+            {
+              "id": "nguyen-tu/6",
+              "kind": "particle-quiz",
+              "title": "Nhận diện hạt bằng điện tích",
+              "prompt": "Chạm hạt không mang điện.",
+              "why": "Proton mang điện dương, neutron trung hòa, electron mang điện âm. Kích thước trong mô hình đã được phóng đại.",
+              "choices": [
+                {
+                  "id": "0",
+                  "label": "Proton",
+                  "value": 0
+                },
+                {
+                  "id": "1",
+                  "label": "Neutron",
+                  "value": 1
+                },
+                {
+                  "id": "2",
+                  "label": "Electron",
+                  "value": 2
+                }
+              ],
+              "correct": [
+                "1"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "phan-tu-nuoc",
+          "chapter": "Thế giới vi mô",
+          "title": "Vì sao phân tử nước có góc?",
+          "grade": 10,
+          "minutes": 6,
+          "scene": "water",
+          "question": "H₂O có phải ba nguyên tử nằm trên một đường thẳng?",
+          "goal": "Nhận biết hình học phân tử và tính phân cực của nước.",
+          "paragraphs": [
+            "Trong một phân tử nước, oxygen liên kết với hai hydrogen. Hai cặp electron không liên kết trên oxygen góp phần làm phân tử có dạng gấp khúc; góc H–O–H gần 104,5°. Quả cầu và thanh nối trong hình là cách ký hiệu nguyên tử và liên kết.",
+            "Oxygen hút electron liên kết mạnh hơn hydrogen, tạo đầu oxygen mang điện tích riêng phần âm và hai đầu hydrogen mang điện tích riêng phần dương. Hình dạng gấp khúc khiến các moment lưỡng cực không triệt tiêu, nên phân tử nước phân cực. Liên kết O–H trong phân tử khác với liên kết hydrogen giữa các phân tử."
+          ],
+          "formula": "H₂O · góc H–O–H ≈ 104,5°",
+          "formulaNote": "Quy ước màu: oxygen đỏ, hydrogen trắng. Kích thước quả cầu dùng để minh họa, không phải ranh giới cứng của nguyên tử.",
+          "takeaway": "Hình học gấp khúc và độ âm điện tạo nên tính phân cực của phân tử nước.",
+          "misconception": "Hydrogen trong một phân tử liên kết cộng hóa trị với oxygen, không phải liên kết hydrogen.",
+          "action": "Xoay mô hình hoặc tăng khoảng cách các phân tử để phân biệt từng liên kết.",
+          "control": {
+            "label": "Khoảng cách minh họa",
+            "unit": "×",
+            "min": 1,
+            "max": 2,
+            "step": 0.1,
+            "value": 1
+          },
+          "task": "Xoay để nhìn góc giữa hai liên kết O–H, rồi chọn oxygen.",
+          "hotspots": [
+            {
+              "label": "Oxygen · O",
+              "description": "Đầu âm một phần δ−; có hai cặp electron không liên kết."
+            },
+            {
+              "label": "Hydrogen · H",
+              "description": "Hai nguyên tử H tạo liên kết cộng hóa trị phân cực với O, mang δ+ một phần."
+            }
+          ],
+          "quiz": [
+            {
+              "question": "Phân tử nước có dạng…",
+              "options": [
+                "Thẳng",
+                "Gấp khúc",
+                "Tam giác đều"
+              ],
+              "correct": 1,
+              "explanation": "Góc H–O–H khoảng 104,5° nên phân tử gấp khúc."
+            },
+            {
+              "question": "Vì sao nước phân cực?",
+              "options": [
+                "Chỉ vì có màu đỏ trong mô hình",
+                "Liên kết phân cực và hình dạng không triệt tiêu moment lưỡng cực",
+                "Vì phân tử mang điện tích tổng âm"
+              ],
+              "correct": 1,
+              "explanation": "H₂O trung hòa nhưng có phân bố điện tích không đều."
+            }
+          ],
+          "source": {
+            "title": "OpenStax · Chemistry 2e",
+            "url": "https://openstax.org/books/chemistry-2e/pages/7-6-molecular-structure-and-polarity"
+          },
+          "lab": {
+            "label": "Xem các chất trong lab",
+            "href": "/lab"
+          },
+          "activities": [
+            {
+              "id": "phan-tu-nuoc/1",
+              "kind": "specimen-water",
+              "title": "Nhìn phân tử nước trong không gian",
+              "prompt": "Xoay để nhìn rõ hai liên kết O–H.",
+              "why": "Xoay để quan sát tiêu bản. Các trang sau mở những mô hình và nhiệm vụ khác của cùng bài."
+            },
+            {
+              "id": "phan-tu-nuoc/2",
+              "kind": "water-angle",
+              "title": "Dựng góc H–O–H",
+              "prompt": "Kéo nguyên tử H tới góc gần 104,5°.",
+              "why": "Đây là dụng cụ dựng hình. Nước ở trạng thái thông thường có góc gần 104,5°; việc kéo không mô tả một phân tử bền ở mọi góc.",
+              "control": {
+                "label": "Góc H–O–H",
+                "min": 80,
+                "max": 180,
+                "value": 150,
+                "step": 0.5,
+                "unit": "°"
+              },
+              "target": 104.5
+            },
+            {
+              "id": "phan-tu-nuoc/3",
+              "kind": "lone-pairs",
+              "title": "Các miền electron quanh oxygen",
+              "prompt": "Mở hai cặp electron không liên kết.",
+              "why": "Oxygen trong H₂O có hai cặp electron liên kết và hai cặp không liên kết. Các miền được vẽ theo quy ước, không phải ảnh chụp electron.",
+              "control": {
+                "label": "Cặp không liên kết",
+                "min": 0,
+                "max": 2,
+                "value": 0,
+                "step": 1,
+                "unit": ""
+              },
+              "target": 2
+            },
+            {
+              "id": "phan-tu-nuoc/4",
+              "kind": "dipole",
+              "title": "Vì sao moment không triệt tiêu?",
+              "prompt": "Đổi góc và so sánh hai mũi tên với tổng của chúng.",
+              "why": "Trong mô hình hai vector có độ lớn bằng nhau, tổng bằng 2μ cos(θ/2). Khi thẳng 180°, chúng triệt tiêu; hình gấp khúc của nước cho tổng khác không.",
+              "control": {
+                "label": "Góc giữa hai liên kết",
+                "min": 90,
+                "max": 180,
+                "value": 104.5,
+                "step": 0.5,
+                "unit": "°"
+              }
+            },
+            {
+              "id": "phan-tu-nuoc/5",
+              "kind": "hydrogen-network",
+              "title": "Một mạng liên kết giữa các phân tử",
+              "prompt": "Kéo tách cụm nước; phân biệt thanh liền và nét đứt.",
+              "why": "Thanh liền ký hiệu liên kết cộng hóa trị O–H trong phân tử; nét đứt ký hiệu tương tác hydrogen giữa các phân tử. Khoảng cách chỉ minh họa.",
+              "control": {
+                "label": "Tách các phân tử",
+                "min": 0,
+                "max": 1,
+                "value": 0,
+                "step": 0.05,
+                "unit": "×"
+              }
+            },
+            {
+              "id": "phan-tu-nuoc/6",
+              "kind": "bond-quiz",
+              "title": "Tìm đúng loại liên kết",
+              "prompt": "Chạm vào liên kết hydrogen giữa hai phân tử.",
+              "why": "Liên kết hydrogen của ví dụ nối H ở một phân tử với vùng O ở phân tử khác; nó khác liên kết O–H bên trong phân tử.",
+              "choices": [
+                {
+                  "id": "0",
+                  "label": "O–H trong phân tử",
+                  "value": 0
+                },
+                {
+                  "id": "1",
+                  "label": "Giữa hai phân tử",
+                  "value": 1
+                }
+              ],
+              "correct": [
+                "1"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ket-tua-trang",
+          "chapter": "Dấu hiệu phản ứng",
+          "title": "Hai dung dịch trong, một chất rắn trắng",
+          "grade": 10,
+          "minutes": 7,
+          "scene": "silver",
+          "question": "Trộn hai dung dịch trong suốt có thể tạo chất rắn không?",
+          "goal": "Liên hệ kết tủa AgCl với sự kết hợp của ion trong dung dịch.",
+          "paragraphs": [
+            "Dung dịch AgNO₃ chứa ion Ag⁺ và NO₃⁻; dung dịch NaCl chứa Na⁺ và Cl⁻. Khi gặp nhau với nồng độ thích hợp, Ag⁺ và Cl⁻ tạo bạc chloride ít tan. Những hạt rắn rất nhỏ phân tán làm dung dịch đục trắng rồi có thể lắng.",
+            "Na⁺ và NO₃⁻ vẫn ở trong dung dịch và là ion khán giả trong phản ứng này. Phương trình ion rút gọn giúp tập trung vào sự biến đổi thật. Lượng kết tủa bị giới hạn bởi lượng ion phản ứng; hiệu ứng trong mô hình là định tính, không dùng để xác định khối lượng thật."
+          ],
+          "formula": "Ag⁺(aq) + Cl⁻(aq) → AgCl(s)↓",
+          "formulaNote": "AgNO₃ + NaCl → AgCl↓ + NaNO₃. Minh họa dung dịch nước; không tái hiện tác dụng ánh sáng lâu dài lên AgCl.",
+          "takeaway": "Chất rắn mới là AgCl, không phải mọi ion trong cốc đều biến thành kết tủa.",
+          "misconception": "Dung dịch không màu vẫn có các chất hòa tan. Màu trong không có nghĩa là nước tinh khiết.",
+          "action": "Quan sát phản ứng tự diễn tiến; kéo mức phản ứng trong Khám phá để xem một trạng thái cụ thể.",
+          "control": {
+            "label": "Mức diễn tiến minh họa",
+            "unit": "%",
+            "min": 0,
+            "max": 100,
+            "step": 5,
+            "value": 0
+          },
+          "task": "Dừng ở 50% và tìm hạt trắng. Đọc phương trình ion để nhận ra ion khán giả.",
+          "hotspots": [
+            {
+              "label": "Dung dịch ban đầu",
+              "description": "Các ion hòa tan không nhìn được bằng mắt thường."
+            },
+            {
+              "label": "AgCl · kết tủa trắng",
+              "description": "Chất rắn ít tan mới xuất hiện, có thể phân tán rồi lắng trong dung dịch."
+            }
+          ],
+          "quiz": [
+            {
+              "question": "Chất rắn trắng tạo thành là…",
+              "options": [
+                "NaNO₃",
+                "AgCl",
+                "NaCl luôn kết tủa"
+              ],
+              "correct": 1,
+              "explanation": "Ag⁺ kết hợp Cl⁻ tạo AgCl ít tan."
+            },
+            {
+              "question": "Ion khán giả ở đây là…",
+              "options": [
+                "Ag⁺ và Cl⁻",
+                "Na⁺ và NO₃⁻",
+                "Chỉ Ag⁺"
+              ],
+              "correct": 1,
+              "explanation": "Na⁺ và NO₃⁻ không đổi trước và sau phản ứng ion rút gọn."
+            }
+          ],
+          "source": {
+            "title": "OpenStax · Chemistry 2e",
+            "url": "https://openstax.org/books/chemistry-2e/pages/4-2-classifying-chemical-reactions"
+          },
+          "lab": {
+            "label": "Thử phản ứng trong lab",
+            "href": "/lab?experiment=exp-agno3-nacl"
+          },
+          "videoPair": [
+            "agno3",
+            "nacl"
+          ],
+          "activities": [
+            {
+              "id": "ket-tua-trang/1",
+              "kind": "specimen-silver",
+              "title": "Hai dung dịch trước và sau khi trộn",
+              "prompt": "Quan sát diễn tiến tự chạy để nhận ra chất rắn mới.",
+              "why": "Xoay để quan sát tiêu bản. Các trang sau mở những mô hình và nhiệm vụ khác của cùng bài."
+            },
+            {
+              "id": "ket-tua-trang/2",
+              "kind": "silver-ions",
+              "title": "Phóng vào hai dung dịch",
+              "prompt": "Chạm một loại ion để theo dõi nó.",
+              "why": "AgNO₃ và NaCl phân li trong nước. Các quả cầu chỉ biểu diễn loại ion và vị trí tương đối, không phải màu hoặc kích thước thật.",
+              "choices": [
+                {
+                  "id": "0",
+                  "label": "Ag⁺",
+                  "value": 0
+                },
+                {
+                  "id": "1",
+                  "label": "NO₃⁻",
+                  "value": 1
+                },
+                {
+                  "id": "2",
+                  "label": "Na⁺",
+                  "value": 2
+                },
+                {
+                  "id": "3",
+                  "label": "Cl⁻",
+                  "value": 3
+                }
+              ]
+            },
+            {
+              "id": "ket-tua-trang/3",
+              "kind": "silver-cluster",
+              "title": "Từ ion đến cụm AgCl",
+              "prompt": "Kéo để ghép các cặp Ag⁺ và Cl⁻.",
+              "why": "AgCl có tỉ lệ ion 1:1. Cụm phóng đại là sơ đồ đếm thành phần, không biểu diễn ô mạng tinh thể chuẩn.",
+              "control": {
+                "label": "Cặp AgCl",
+                "min": 0,
+                "max": 8,
+                "value": 0,
+                "step": 1,
+                "unit": ""
+              },
+              "target": 8
+            },
+            {
+              "id": "ket-tua-trang/4",
+              "kind": "silver-limiting",
+              "title": "Chất nào hết trước?",
+              "prompt": "Thêm Cl⁻; tìm lúc 6 Ag⁺ vừa được dùng hết.",
+              "why": "Với 6 đơn vị Ag⁺ ban đầu, số đơn vị AgCl tạo thành là min(6, số Cl⁻). Cl⁻ thêm quá 6 sẽ còn dư trong sơ đồ.",
+              "control": {
+                "label": "Đơn vị Cl⁻",
+                "min": 0,
+                "max": 10,
+                "value": 2,
+                "step": 1,
+                "unit": ""
+              },
+              "target": 6
+            },
+            {
+              "id": "ket-tua-trang/5",
+              "kind": "filtration",
+              "title": "Chất rắn nằm đâu sau lọc?",
+              "prompt": "Kéo để cho hỗn hợp đi qua giấy lọc.",
+              "why": "Trong mô hình lọc lý tưởng, AgCl rắn được giữ trên giấy; nước và các ion hòa tan đi vào dịch lọc. Không mô phỏng kích thước lỗ lọc thực.",
+              "control": {
+                "label": "Hỗn hợp đã lọc",
+                "min": 0,
+                "max": 1,
+                "value": 0,
+                "step": 0.05,
+                "unit": "phần"
+              }
+            },
+            {
+              "id": "ket-tua-trang/6",
+              "kind": "spectator-silver",
+              "title": "Săn ion khán giả",
+              "prompt": "Chọn cả hai ion không bị biến đổi.",
+              "why": "Na⁺ và NO₃⁻ không thay đổi trong phương trình ion rút gọn Ag⁺ + Cl⁻ → AgCl.",
+              "choices": [
+                {
+                  "id": "0",
+                  "label": "Ag⁺",
+                  "value": 0
+                },
+                {
+                  "id": "1",
+                  "label": "Cl⁻",
+                  "value": 1
+                },
+                {
+                  "id": "2",
+                  "label": "Na⁺",
+                  "value": 2
+                },
+                {
+                  "id": "3",
+                  "label": "NO₃⁻",
+                  "value": 3
+                }
+              ],
+              "correct": [
+                "2",
+                "3"
+              ]
+            }
+          ],
+          "video": {
+            "title": "So sánh kết tủa bạc cromat và bạc clorua",
+            "poster": "/experiment-posters/cdc4bb0cc2bf.jpg"
+          }
+        },
+        {
+          "id": "ket-tua-xanh",
+          "chapter": "Dấu hiệu phản ứng",
+          "title": "Màu xanh đến từ đâu?",
+          "grade": 10,
+          "minutes": 6,
+          "scene": "copper",
+          "question": "Màu dung dịch xanh và kết tủa xanh có cùng trạng thái không?",
+          "goal": "Phân biệt dung dịch CuSO₄ với kết tủa Cu(OH)₂.",
+          "paragraphs": [
+            "Dung dịch đồng(II) sulfate có màu xanh do các dạng ion đồng(II) hydrat hóa. Khi thêm dung dịch NaOH với lượng thích hợp, Cu²⁺ kết hợp OH⁻ tạo đồng(II) hydroxide, một chất rắn màu xanh lam.",
+            "Màu xanh của dung dịch ban đầu không tự nó chứng minh có kết tủa. Dấu hiệu quan trọng là chất rắn mới xuất hiện và làm hỗn hợp đục. Nếu đun nóng Cu(OH)₂ có thể phân hủy thành CuO đen và nước; bài này chỉ xét trộn ở nhiệt độ phòng, không có bước đun."
+          ],
+          "formula": "Cu²⁺(aq) + 2OH⁻(aq) → Cu(OH)₂(s)↓",
+          "formulaNote": "CuSO₄ + 2NaOH → Cu(OH)₂↓ + Na₂SO₄. Hiệu ứng định tính; không hiển thị cân bằng độ tan hay động học thực.",
+          "takeaway": "Kết tủa Cu(OH)₂ xanh lam là chất rắn khác với ion Cu²⁺ hòa tan.",
+          "misconception": "Đổi màu và tạo chất rắn là hai dấu hiệu khác nhau; cần quan sát cả trạng thái.",
+          "action": "Quan sát kết tủa xanh tự xuất hiện trong cốc; chọn cấu trúc để đọc giải thích.",
+          "control": {
+            "label": "Mức diễn tiến minh họa",
+            "unit": "%",
+            "min": 0,
+            "max": 100,
+            "step": 5,
+            "value": 0
+          },
+          "task": "So sánh cốc trước và sau khi trộn; ghi cả màu và trạng thái.",
+          "hotspots": [
+            {
+              "label": "Ion Cu²⁺",
+              "description": "Ion đồng(II) hydrat hóa góp phần tạo màu xanh cho dung dịch ban đầu."
+            },
+            {
+              "label": "Cu(OH)₂",
+              "description": "Kết tủa xanh lam tạo ra khi Cu²⁺ gặp đủ OH⁻ trong điều kiện của bài."
+            }
+          ],
+          "quiz": [
+            {
+              "question": "Cu(OH)₂ mới tạo là…",
+              "options": [
+                "Khí xanh",
+                "Chất rắn xanh lam",
+                "Dung dịch không màu"
+              ],
+              "correct": 1,
+              "explanation": "Cu(OH)₂ ít tan, xuất hiện dạng kết tủa xanh lam."
+            },
+            {
+              "question": "Một Cu²⁺ cần bao nhiêu OH⁻?",
+              "options": [
+                "1",
+                "2",
+                "4"
+              ],
+              "correct": 1,
+              "explanation": "Hai OH⁻ cân bằng điện tích +2 của Cu²⁺."
+            }
+          ],
+          "source": {
+            "title": "OpenStax · Chemistry 2e",
+            "url": "https://openstax.org/books/chemistry-2e/pages/4-2-classifying-chemical-reactions"
+          },
+          "lab": {
+            "label": "Thử phản ứng trong lab",
+            "href": "/lab?experiment=exp-cuso4-naoh"
+          },
+          "videoPair": [
+            "cuso4",
+            "naoh"
+          ],
+          "activities": [
+            {
+              "id": "ket-tua-xanh/1",
+              "kind": "specimen-copper",
+              "title": "Dung dịch xanh có phải kết tủa?",
+              "prompt": "Quan sát cả màu lẫn trạng thái khi mô hình tự chuyển động.",
+              "why": "Xoay để quan sát tiêu bản. Các trang sau mở những mô hình và nhiệm vụ khác của cùng bài."
+            },
+            {
+              "id": "ket-tua-xanh/2",
+              "kind": "hydration",
+              "title": "Vỏ nước quanh ion Cu²⁺",
+              "prompt": "Chạm phân tử nước trong vỏ hydrat hóa.",
+              "why": "Ion Cu²⁺ trong nước được hydrat hóa. Sáu phân tử nước trong hình là mô hình phối trí đơn giản; hình học và kích thước đã được quy ước.",
+              "choices": [
+                {
+                  "id": "0",
+                  "label": "Cu²⁺ ở giữa",
+                  "value": 0
+                },
+                {
+                  "id": "1",
+                  "label": "Nước phối trí",
+                  "value": 1
+                }
+              ],
+              "correct": [
+                "1"
+              ]
+            },
+            {
+              "id": "ket-tua-xanh/3",
+              "kind": "copper-ratio",
+              "title": "Một Cu²⁺ cần mấy OH⁻?",
+              "prompt": "Ghép đủ OH⁻ cho 4 ion Cu²⁺.",
+              "why": "Mỗi Cu²⁺ cần 2 OH⁻ để tạo một đơn vị Cu(OH)₂. Với 4 Cu²⁺, cần 8 OH⁻ theo phương trình ion.",
+              "control": {
+                "label": "Đơn vị OH⁻",
+                "min": 0,
+                "max": 10,
+                "value": 0,
+                "step": 1,
+                "unit": ""
+              },
+              "target": 8
+            },
+            {
+              "id": "ket-tua-xanh/4",
+              "kind": "suspension",
+              "title": "Nhìn chất rắn lơ lửng",
+              "prompt": "Kéo lượng hạt rắn và nhìn chùm sáng minh họa.",
+              "why": "Hạt Cu(OH)₂ phân tán có thể làm hỗn hợp đục. Chùm sáng chỉ minh họa tán xạ; không phải phép đo kích thước hạt hay nồng độ.",
+              "control": {
+                "label": "Hạt rắn minh họa",
+                "min": 0,
+                "max": 16,
+                "value": 0,
+                "step": 1,
+                "unit": ""
+              }
+            },
+            {
+              "id": "ket-tua-xanh/5",
+              "kind": "settling",
+              "title": "Lắng xuống không phải hòa tan",
+              "prompt": "Kéo để quan sát hạt rắn đi xuống đáy.",
+              "why": "Khi các hạt lắng, chất rắn vẫn còn. Hòa tan là quá trình khác. Tốc độ lắng và kích thước hạt trong hình không theo số đo thực.",
+              "control": {
+                "label": "Diễn tiến lắng",
+                "min": 0,
+                "max": 1,
+                "value": 0,
+                "step": 0.05,
+                "unit": "phần"
+              }
+            },
+            {
+              "id": "ket-tua-xanh/6",
+              "kind": "copper-state-quiz",
+              "title": "Màu giống, trạng thái khác",
+              "prompt": "Chọn hình biểu diễn Cu(OH)₂ rắn.",
+              "why": "Ion đồng(II) hydrat hóa trong dung dịch khác với chất rắn Cu(OH)₂ mới tạo; màu xanh không đủ để kết luận trạng thái.",
+              "choices": [
+                {
+                  "id": "0",
+                  "label": "Ion hydrat hóa",
+                  "value": 0
+                },
+                {
+                  "id": "1",
+                  "label": "Cụm Cu(OH)₂ rắn",
+                  "value": 1
+                }
+              ],
+              "correct": [
+                "1"
+              ]
+            }
+          ],
+          "video": {
+            "title": "CuSO₄ + NaOH",
+            "poster": "https://i.ytimg.com/vi/S6qzhiY_j50/hqdefault.jpg"
+          }
+        },
+        {
+          "id": "trung-hoa",
+          "chapter": "Trao đổi & chuyển hóa",
+          "title": "Axit gặp bazơ: điều gì còn lại?",
+          "grade": 11,
+          "minutes": 7,
+          "scene": "neutralization",
+          "question": "Thêm bazơ vào axit thì pH có tăng đều theo đường thẳng không?",
+          "goal": "Giải thích phản ứng trung hòa axit mạnh–bazơ mạnh trong mô hình loãng.",
+          "paragraphs": [
+            "Trong dung dịch loãng, HCl và NaOH phân li mạnh. Ion H₃O⁺ phản ứng với OH⁻ tạo nước, còn Na⁺ và Cl⁻ ở lại dung dịch. Khi lượng axit và bazơ vừa đủ, dung dịch chỉ chứa muối của axit mạnh và bazơ mạnh trong mô hình lý tưởng.",
+            "Bài lấy 10 mL HCl 0,01 M và thêm NaOH 0,01 M ở 25°C. Điểm tương đương nằm tại 10 mL bazơ; pH xấp xỉ 7. Trước và sau điểm đó, lượng ion dư quyết định pH, nên pH không biến thiên tuyến tính theo thể tích. Màu trong cốc chỉ là thang pH minh họa, không phải màu tự nhiên của dung dịch."
+          ],
+          "formula": "H₃O⁺ + OH⁻ → 2H₂O",
+          "formulaNote": "HCl + NaOH → NaCl + H₂O. Dung dịch lý tưởng, bỏ qua hoạt độ, dùng Kᵥ = 10⁻¹⁴ ở 25°C.",
+          "takeaway": "Trung hòa phụ thuộc số mol; cùng thể tích chỉ vừa đủ khi cùng nồng độ mol.",
+          "misconception": "Không phải mọi phản ứng axit–bazơ đều có pH = 7 tại điểm tương đương.",
+          "action": "Thêm NaOH bằng thanh thể tích; tìm bước nhảy pH quanh 10 mL.",
+          "control": {
+            "label": "NaOH đã thêm",
+            "unit": "mL",
+            "min": 0,
+            "max": 20,
+            "step": 0.5,
+            "value": 0
+          },
+          "task": "Đọc pH tại 0 mL, 10 mL và 20 mL NaOH.",
+          "hotspots": [
+            {
+              "label": "Axit ban đầu",
+              "description": "10 mL HCl 0,01 M, tương ứng 0,0001 mol HCl."
+            },
+            {
+              "label": "Điểm tương đương",
+              "description": "10 mL NaOH 0,01 M cung cấp số mol OH⁻ bằng số mol axit ban đầu."
+            }
+          ],
+          "quiz": [
+            {
+              "question": "Với dữ kiện của bài, điểm tương đương tại…",
+              "options": [
+                "5 mL",
+                "10 mL",
+                "20 mL"
+              ],
+              "correct": 1,
+              "explanation": "Hai dung dịch cùng nồng độ 0,01 M nên cần cùng thể tích."
+            },
+            {
+              "question": "Màu thang pH trong mô hình là…",
+              "options": [
+                "Màu tự nhiên của HCl",
+                "Mã màu minh họa pH",
+                "Luôn là màu của mọi chất chỉ thị"
+              ],
+              "correct": 1,
+              "explanation": "Mỗi chất chỉ thị thật có khoảng chuyển màu riêng; dung dịch không tự mang màu đó."
+            }
+          ],
+          "source": {
+            "title": "OpenStax · Chemistry 2e",
+            "url": "https://openstax.org/books/chemistry-2e/pages/4-2-classifying-chemical-reactions"
+          },
+          "lab": {
+            "label": "Thử HCl và NaOH trong lab",
+            "href": "/lab?first=hcl&second=naoh"
+          },
+          "videoPair": [
+            "hcl",
+            "naoh"
+          ],
+          "activities": [
+            {
+              "id": "trung-hoa/1",
+              "kind": "specimen-neutralization",
+              "title": "Axit và bazơ trên bàn thực hành",
+              "prompt": "Đọc pH khi thay đổi thể tích NaOH.",
+              "why": "Xoay để quan sát tiêu bản. Các trang sau mở những mô hình và nhiệm vụ khác của cùng bài."
+            },
+            {
+              "id": "trung-hoa/2",
+              "kind": "burette",
+              "title": "Một giọt từ buret",
+              "prompt": "Kéo van hoặc chạm van để thêm 0,5 mL mỗi lần.",
+              "why": "10 mL HCl 0,01 M được chuẩn độ bằng NaOH 0,01 M ở 25°C. Các giọt là ký hiệu thao tác, không phải thể tích của một giọt thật.",
+              "control": {
+                "label": "NaOH đã thêm",
+                "min": 0,
+                "max": 20,
+                "value": 0,
+                "step": 0.1,
+                "unit": "mL"
+              },
+              "target": 10
+            },
+            {
+              "id": "trung-hoa/3",
+              "kind": "neutral-ions",
+              "title": "Hai ion tạo thành nước",
+              "prompt": "Ghép OH⁻ với 6 đơn vị H₃O⁺.",
+              "why": "Theo H₃O⁺ + OH⁻ → 2H₂O, mỗi cặp tạo hai phân tử nước. Na⁺ và Cl⁻ là ion khán giả.",
+              "control": {
+                "label": "Đơn vị OH⁻",
+                "min": 0,
+                "max": 9,
+                "value": 0,
+                "step": 1,
+                "unit": ""
+              },
+              "target": 6
+            },
+            {
+              "id": "trung-hoa/4",
+              "kind": "titration-plot",
+              "title": "Dò bước nhảy trên đồ thị pH",
+              "prompt": "Kéo đầu dò tới điểm tương đương.",
+              "why": "pH được tính từ lượng ion dư và sự tự ion hóa của nước, với Kᵥ = 10⁻¹⁴. Đây là axit mạnh–bazơ mạnh lý tưởng, không đại diện mọi chuẩn độ.",
+              "control": {
+                "label": "Thể tích NaOH",
+                "min": 0,
+                "max": 20,
+                "value": 0,
+                "step": 0.1,
+                "unit": "mL"
+              },
+              "target": 10
+            },
+            {
+              "id": "trung-hoa/5",
+              "kind": "mole-cylinders",
+              "title": "Cùng thể tích đã đủ chưa?",
+              "prompt": "Đổi nồng độ NaOH và đọc thể tích vừa đủ.",
+              "why": "Cần 0,1 mmol OH⁻ để trung hòa lượng HCl của bài. Khi nồng độ NaOH gấp đôi, thể tích vừa đủ giảm một nửa.",
+              "choices": [
+                {
+                  "id": "0",
+                  "label": "0,005 M",
+                  "value": 0.005
+                },
+                {
+                  "id": "1",
+                  "label": "0,010 M",
+                  "value": 0.01
+                },
+                {
+                  "id": "2",
+                  "label": "0,020 M",
+                  "value": 0.02
+                }
+              ]
+            },
+            {
+              "id": "trung-hoa/6",
+              "kind": "ph-wells",
+              "title": "Tìm mẫu trung tính",
+              "prompt": "Chạm từng giếng để đọc pH rồi chọn mẫu trung tính.",
+              "why": "Ba mẫu lý tưởng có pH lần lượt 2, 7 và 12 ở 25°C. Thang màu là mã hóa, không phải màu tự nhiên của các dung dịch.",
+              "choices": [
+                {
+                  "id": "0",
+                  "label": "Mẫu A",
+                  "value": 0
+                },
+                {
+                  "id": "1",
+                  "label": "Mẫu B",
+                  "value": 1
+                },
+                {
+                  "id": "2",
+                  "label": "Mẫu C",
+                  "value": 2
+                }
+              ],
+              "correct": [
+                "1"
+              ]
+            }
+          ],
+          "video": {
+            "title": "Trung hòa HCl và NaOH có phenolphtalein",
+            "poster": "/experiment-posters/b7c7382f1db8.jpg"
+          }
+        },
+        {
+          "id": "sat-va-dong",
+          "chapter": "Trao đổi & chuyển hóa",
+          "title": "Lớp đồng mới trên thanh sắt",
+          "grade": 10,
+          "minutes": 7,
+          "scene": "redox",
+          "question": "Thanh sắt có thể tạo ra lớp phủ màu đỏ nâu không?",
+          "goal": "Theo dấu electron trong phản ứng thế giữa Fe và Cu²⁺.",
+          "paragraphs": [
+            "Khi sắt tiếp xúc với dung dịch đồng(II) sulfate trong điều kiện phù hợp, sắt bị oxi hóa thành Fe²⁺ và Cu²⁺ bị khử thành đồng kim loại. Đồng có thể bám thành lớp đỏ nâu trên bề mặt sắt, đồng thời màu xanh dung dịch giảm khi Cu²⁺ bị tiêu thụ.",
+            "Hai quá trình luôn diễn ra cùng nhau: Fe nhường hai electron, còn Cu²⁺ nhận hai electron. Sulfate là ion khán giả trong phương trình ion rút gọn. Tốc độ và hình dạng lớp bám thực phụ thuộc bề mặt, nồng độ và thời gian; hình trong sách là minh họa diễn tiến, không phải đồng hồ phản ứng."
+          ],
+          "formula": "Fe(s) + Cu²⁺(aq) → Fe²⁺(aq) + Cu(s)",
+          "formulaNote": "Fe + CuSO₄ → FeSO₄ + Cu. Sắt sạch, dung dịch nước, nhiệt độ phòng; mô hình định tính.",
+          "takeaway": "Fe bị oxi hóa, Cu²⁺ bị khử; đồng đỏ nâu là sản phẩm mới.",
+          "misconception": "Sắt không biến thành nguyên tố đồng. Ion đồng trong dung dịch nhận electron và trở thành Cu.",
+          "action": "Quan sát mô hình tự chạy, tìm lớp đồng trên thanh và so sánh màu dung dịch.",
+          "control": {
+            "label": "Mức diễn tiến minh họa",
+            "unit": "%",
+            "min": 0,
+            "max": 100,
+            "step": 5,
+            "value": 0
+          },
+          "task": "Viết riêng quá trình nhường và nhận electron rồi đối chiếu số electron.",
+          "hotspots": [
+            {
+              "label": "Thanh sắt · Fe",
+              "description": "Fe → Fe²⁺ + 2e⁻: sắt nhường electron, bị oxi hóa."
+            },
+            {
+              "label": "Đồng mới · Cu",
+              "description": "Cu²⁺ + 2e⁻ → Cu: ion đồng nhận electron, bị khử."
+            }
+          ],
+          "quiz": [
+            {
+              "question": "Chất nhường electron là…",
+              "options": [
+                "Fe",
+                "Cu²⁺",
+                "SO₄²⁻"
+              ],
+              "correct": 0,
+              "explanation": "Fe → Fe²⁺ + 2e⁻."
+            },
+            {
+              "question": "Lớp đồng đỏ nâu đến từ…",
+              "options": [
+                "Sắt biến thành đồng",
+                "Cu²⁺ trong dung dịch nhận electron",
+                "Sulfate chuyển thành đồng"
+              ],
+              "correct": 1,
+              "explanation": "Số nguyên tử từng nguyên tố được bảo toàn; Cu²⁺ bị khử thành Cu."
+            }
+          ],
+          "source": {
+            "title": "OpenStax · Chemistry 2e",
+            "url": "https://openstax.org/books/chemistry-2e/pages/4-2-classifying-chemical-reactions"
+          },
+          "lab": {
+            "label": "Thử phản ứng trong lab",
+            "href": "/lab?experiment=exp-fe-cuso4"
+          },
+          "videoPair": [
+            "fe",
+            "cuso4"
+          ],
+          "activities": [
+            {
+              "id": "sat-va-dong/1",
+              "kind": "specimen-redox",
+              "title": "Một lớp đồng mới trên sắt",
+              "prompt": "Theo dõi lớp phủ và màu dung dịch.",
+              "why": "Xoay để quan sát tiêu bản. Các trang sau mở những mô hình và nhiệm vụ khác của cùng bài."
+            },
+            {
+              "id": "sat-va-dong/2",
+              "kind": "metal-surface",
+              "title": "Phóng to mặt tiếp xúc",
+              "prompt": "Kéo để thấy Fe rời bề mặt và Cu bám lại.",
+              "why": "Fe bị oxi hóa thành Fe²⁺; Cu²⁺ nhận electron tạo Cu kim loại. Vị trí hạt và diễn tiến chỉ có tính minh họa.",
+              "control": {
+                "label": "Đơn vị đã phản ứng",
+                "min": 0,
+                "max": 4,
+                "value": 0,
+                "step": 1,
+                "unit": ""
+              }
+            },
+            {
+              "id": "sat-va-dong/3",
+              "kind": "electron-transfer",
+              "title": "Chuyển đúng hai electron",
+              "prompt": "Chạm electron hoặc kéo để chuyển đủ hai hạt.",
+              "why": "Fe → Fe²⁺ + 2e⁻ và Cu²⁺ + 2e⁻ → Cu là hai bán phản ứng ghép cặp. Electron không biến mất hay được tạo từ hư không.",
+              "control": {
+                "label": "Electron đã chuyển",
+                "min": 0,
+                "max": 2,
+                "value": 0,
+                "step": 1,
+                "unit": ""
+              },
+              "target": 2
+            },
+            {
+              "id": "sat-va-dong/4",
+              "kind": "spectator-redox",
+              "title": "Ion nào chỉ đứng ngoài?",
+              "prompt": "Chọn ion không đổi trong phản ứng thế.",
+              "why": "SO₄²⁻ là ion khán giả trong phương trình ion rút gọn của Fe với CuSO₄.",
+              "choices": [
+                {
+                  "id": "0",
+                  "label": "Fe",
+                  "value": 0
+                },
+                {
+                  "id": "1",
+                  "label": "Cu²⁺",
+                  "value": 1
+                },
+                {
+                  "id": "2",
+                  "label": "SO₄²⁻",
+                  "value": 2
+                }
+              ],
+              "correct": [
+                "2"
+              ]
+            },
+            {
+              "id": "sat-va-dong/5",
+              "kind": "metal-comparison",
+              "title": "Ba thanh kim loại, một dung dịch",
+              "prompt": "Chọn từng thanh để so sánh hiện tượng.",
+              "why": "Trong điều kiện dung dịch của ví dụ, Zn và Fe có thể đẩy Cu²⁺ thành Cu; thanh Cu trong chính dung dịch CuSO₄ không có phản ứng thế thuần này.",
+              "choices": [
+                {
+                  "id": "0",
+                  "label": "Zn",
+                  "value": 0
+                },
+                {
+                  "id": "1",
+                  "label": "Fe",
+                  "value": 1
+                },
+                {
+                  "id": "2",
+                  "label": "Cu",
+                  "value": 2
+                }
+              ]
+            },
+            {
+              "id": "sat-va-dong/6",
+              "kind": "redox-ledger",
+              "title": "Theo dấu nguyên tử trước và sau",
+              "prompt": "Kéo để phản ứng hết 4 đơn vị Cu²⁺.",
+              "why": "Số nguyên tử Fe và Cu của hệ được bảo toàn. Nguyên tử đổi dạng tồn tại; Fe không biến thành nguyên tố Cu.",
+              "control": {
+                "label": "Đơn vị phản ứng",
+                "min": 0,
+                "max": 4,
+                "value": 0,
+                "step": 1,
+                "unit": ""
+              },
+              "target": 4
+            }
+          ],
+          "video": {
+            "title": "Sắt và dung dịch đồng(II) sunfat",
+            "poster": "/experiment-posters/51511852f637.jpg"
+          }
+        }
+      ]
+    },
+    {
+      "id": "biology",
+      "title": "Sinh học",
+      "subtitle": "Đi vào thế giới sống",
+      "description": "Một chuyến đi từ tế bào đến cơ thể. Xoay mô hình, tìm cấu trúc và nối chúng với chức năng.",
+      "color": "#107b56",
+      "edition": "03",
+      "chapters": [
+        "Bên trong tế bào",
+        "Sự sống vận hành",
+        "Cơ thể kết nối"
+      ],
+      "lessons": [
+        {
+          "id": "te-bao-thuc-vat",
+          "chapter": "Bên trong tế bào",
+          "title": "Một tế bào, nhiều công việc",
+          "grade": 10,
+          "minutes": 8,
+          "scene": "plant",
+          "model": "/models/plant-cell-v2.glb",
+          "question": "Vì sao tế bào lá vừa có lục lạp vừa có ti thể?",
+          "goal": "Nối cấu trúc tế bào thực vật với chức năng của các bào quan.",
+          "paragraphs": [
+            "Tế bào thực vật là tế bào nhân thực: DNA chủ yếu nằm trong nhân có màng bao. Màng sinh chất điều hòa trao đổi; thành tế bào chứa cellulose góp phần nâng đỡ. Không bào trung tâm lớn dự trữ chất và tham gia tạo sức trương.",
+            "Lục lạp ở các tế bào quang hợp thu nhận năng lượng ánh sáng để tổng hợp chất hữu cơ. Ti thể tham gia hô hấp tế bào tạo ATP cho hoạt động sống. Hai bào quan có chức năng khác nhau và cùng có thể tồn tại trong một tế bào lá; nhiều tế bào rễ không có lục lạp."
+          ],
+          "formula": "Cấu trúc → chức năng → hoạt động sống",
+          "formulaNote": "Mô hình cắt mở, màu quy ước và kích thước bào quan phục vụ quan sát; không phải ảnh hiển vi theo đúng tỉ lệ.",
+          "takeaway": "Thành tế bào, lục lạp và không bào lớn giúp nhận ra một tế bào thực vật điển hình.",
+          "misconception": "Thực vật vẫn hô hấp cả ngày lẫn đêm; quang hợp không thay thế hô hấp.",
+          "action": "Kéo một ngón hoặc chuột để xoay; chọn tên cấu trúc bên dưới.",
+          "control": {
+            "label": "Độ phóng đại",
+            "unit": "×",
+            "min": 0.8,
+            "max": 1.5,
+            "step": 0.1,
+            "value": 1
+          },
+          "task": "Tìm lục lạp và phân biệt chức năng với ti thể.",
+          "hotspots": [
+            {
+              "label": "Lục lạp",
+              "description": "Quang hợp: chuyển năng lượng ánh sáng thành năng lượng hóa học trong chất hữu cơ.",
+              "position": [
+                -0.3945,
+                0.062,
+                -0.6366
+              ]
+            },
+            {
+              "label": "Nhân tế bào",
+              "description": "Chứa phần lớn DNA, tham gia điều hòa hoạt động tế bào.",
+              "position": [
+                0.2191,
+                0.0982,
+                0.2222
+              ]
+            },
+            {
+              "label": "Không bào",
+              "description": "Chứa dịch bào, dự trữ và góp phần duy trì sức trương.",
+              "position": [
+                -0.189,
+                0.115,
+                -0.0902
+              ]
+            }
+          ],
+          "quiz": [
+            {
+              "question": "Lục lạp có vai trò chính là…",
+              "options": [
+                "Quang hợp",
+                "Bơm máu",
+                "Thay thế toàn bộ ti thể"
+              ],
+              "correct": 0,
+              "explanation": "Lục lạp là bào quan quang hợp ở tế bào thực vật quang hợp."
+            },
+            {
+              "question": "Tế bào thực vật có hô hấp không?",
+              "options": [
+                "Chỉ ban đêm",
+                "Có, cả ngày lẫn đêm",
+                "Không"
+              ],
+              "correct": 1,
+              "explanation": "Hô hấp cung cấp ATP; thực vật cần quá trình này cả khi có ánh sáng."
+            }
+          ],
+          "source": {
+            "title": "OpenStax · Biology 2e",
+            "url": "https://openstax.org/books/biology-2e/pages/4-3-eukaryotic-cells"
+          },
+          "lab": {
+            "label": "Khám phá đầy đủ tế bào",
+            "href": "/biology"
+          },
+          "activities": [
+            {
+              "id": "te-bao-thuc-vat/1",
+              "kind": "specimen-plant",
+              "title": "Tiêu bản tế bào thực vật",
+              "prompt": "Xoay tiêu bản và chạm các cấu trúc.",
+              "why": "Xoay để quan sát tiêu bản. Các trang sau mở những mô hình và nhiệm vụ khác của cùng bài."
+            },
+            {
+              "id": "te-bao-thuc-vat/2",
+              "kind": "cell-layers",
+              "title": "Tách các lớp của tế bào",
+              "prompt": "Kéo tách để phân biệt thành, màng và phần bên trong.",
+              "why": "Thành tế bào nằm ngoài màng sinh chất. Sơ đồ tách lớp dùng để đọc vị trí; các phần không rời nhau như vậy ở tế bào sống.",
+              "control": {
+                "label": "Tách lớp",
+                "min": 0,
+                "max": 1,
+                "value": 0,
+                "step": 0.05,
+                "unit": "×"
+              }
+            },
+            {
+              "id": "te-bao-thuc-vat/3",
+              "kind": "chloroplast",
+              "title": "Mở một lục lạp",
+              "prompt": "Kéo vỏ ngoài để thấy các chồng thylakoid.",
+              "why": "Lục lạp có hệ màng thylakoid trong chất nền. Vị trí và màu của cấu trúc được đơn giản hóa để học.",
+              "control": {
+                "label": "Mở vỏ",
+                "min": 0,
+                "max": 1,
+                "value": 0,
+                "step": 0.05,
+                "unit": "×"
+              }
+            },
+            {
+              "id": "te-bao-thuc-vat/4",
+              "kind": "vacuole",
+              "title": "Không bào và sức trương",
+              "prompt": "Thay lượng nước tương đối để so sánh hình dạng.",
+              "why": "Nước vào làm không bào lớn và góp phần tạo sức trương lên thành. Đây là sơ đồ định tính, không tính áp suất tế bào thực.",
+              "control": {
+                "label": "Nước tương đối",
+                "min": 0.3,
+                "max": 1,
+                "value": 0.6,
+                "step": 0.05,
+                "unit": "×"
+              }
+            },
+            {
+              "id": "te-bao-thuc-vat/5",
+              "kind": "plant-traffic",
+              "title": "Một chuyến đi của protein tiết",
+              "prompt": "Chạm đúng thứ tự: lưới nội chất → Golgi → túi tiết.",
+              "why": "Một số protein tiết được tổng hợp qua hệ lưới nội chất, xử lý và phân loại tại Golgi rồi vận chuyển bằng túi; không phải mọi protein đều đi tuyến này.",
+              "choices": [
+                {
+                  "id": "0",
+                  "label": "Lưới nội chất",
+                  "value": 0
+                },
+                {
+                  "id": "1",
+                  "label": "Golgi",
+                  "value": 1
+                },
+                {
+                  "id": "2",
+                  "label": "Túi tiết",
+                  "value": 2
+                }
+              ],
+              "sequence": [
+                "0",
+                "1",
+                "2"
+              ]
+            },
+            {
+              "id": "te-bao-thuc-vat/6",
+              "kind": "plant-organelle-quiz",
+              "title": "Tìm nơi quang hợp",
+              "prompt": "Chọn đúng bào quan trong ba mẫu phóng to.",
+              "why": "Lục lạp thực hiện quang hợp ở tế bào lá điển hình. Ty thể và nhân có chức năng khác.",
+              "choices": [
+                {
+                  "id": "0",
+                  "label": "Nhân",
+                  "value": 0
+                },
+                {
+                  "id": "1",
+                  "label": "Lục lạp",
+                  "value": 1
+                },
+                {
+                  "id": "2",
+                  "label": "Ty thể",
+                  "value": 2
+                }
+              ],
+              "correct": [
+                "1"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "te-bao-dong-vat",
+          "chapter": "Bên trong tế bào",
+          "title": "Tế bào động vật khác ở đâu?",
+          "grade": 10,
+          "minutes": 7,
+          "scene": "animal",
+          "model": "/models/animal-cell-v2.glb",
+          "question": "Thiếu thành cellulose thì tế bào có còn màng không?",
+          "goal": "So sánh tế bào động vật và thực vật bằng đặc điểm cấu trúc.",
+          "paragraphs": [
+            "Tế bào động vật điển hình có màng sinh chất, tế bào chất, nhân và nhiều bào quan có màng. Ti thể tạo phần lớn ATP trong hô hấp hiếu khí; ribosome tổng hợp protein. Tế bào không có thành cellulose bao ngoài như tế bào thực vật.",
+            "Lưới nội chất và bộ máy Golgi phối hợp tổng hợp, biến đổi và vận chuyển nhiều sản phẩm. Không phải mọi tế bào động vật có hình cầu hay đủ mọi bào quan: hồng cầu trưởng thành ở người là ví dụ chuyên hóa mất nhân. Mô hình ở đây là tế bào nhân thực động vật tổng quát."
+          ],
+          "formula": "Màng sinh chất ≠ thành tế bào",
+          "formulaNote": "Mô hình tổng quát, cắt mở và tô màu quy ước. Phóng đại chỉ đổi cách nhìn, không thay đổi kích thước sinh học thật.",
+          "takeaway": "Cả tế bào động vật và thực vật đều có màng sinh chất; thành cellulose không phải đặc điểm của tế bào động vật.",
+          "misconception": "Không có thành tế bào không có nghĩa là không có lớp ranh giới chọn lọc với môi trường.",
+          "action": "Xoay và phóng đại mô hình; chọn cấu trúc để đọc chức năng.",
+          "control": {
+            "label": "Độ phóng đại",
+            "unit": "×",
+            "min": 0.8,
+            "max": 1.5,
+            "step": 0.1,
+            "value": 1
+          },
+          "task": "Chọn nhân, màng và ti thể. Tìm đặc điểm chung với tế bào thực vật.",
+          "hotspots": [
+            {
+              "label": "Màng sinh chất",
+              "description": "Ranh giới có tính thấm chọn lọc, tham gia trao đổi và nhận tín hiệu.",
+              "position": [
+                -0.205,
+                0.0551,
+                0.9236
+              ]
+            },
+            {
+              "label": "Ti thể",
+              "description": "Bào quan quan trọng của hô hấp hiếu khí, tạo nhiều ATP.",
+              "position": [
+                -0.4249,
+                0.0985,
+                -0.3806
+              ]
+            },
+            {
+              "label": "Bộ máy Golgi",
+              "description": "Biến đổi, phân loại và đóng gói nhiều protein, lipid để vận chuyển.",
+              "position": [
+                -0.0251,
+                0.1503,
+                0.5397
+              ]
+            }
+          ],
+          "quiz": [
+            {
+              "question": "Cấu trúc có ở cả hai loại tế bào điển hình là…",
+              "options": [
+                "Thành cellulose",
+                "Lục lạp",
+                "Màng sinh chất"
+              ],
+              "correct": 2,
+              "explanation": "Màng sinh chất hiện diện ở tế bào động vật và thực vật."
+            },
+            {
+              "question": "Mô hình này mô tả…",
+              "options": [
+                "Mọi tế bào động vật đều giống hệt",
+                "Một tế bào tổng quát, có ngoại lệ chuyên hóa",
+                "Một vi khuẩn"
+              ],
+              "correct": 1,
+              "explanation": "Tế bào chuyên hóa có cấu trúc khác nhau, ví dụ hồng cầu trưởng thành ở người mất nhân."
+            }
+          ],
+          "source": {
+            "title": "OpenStax · Biology 2e",
+            "url": "https://openstax.org/books/biology-2e/pages/4-3-eukaryotic-cells"
+          },
+          "lab": {
+            "label": "So sánh các loại tế bào",
+            "href": "/biology"
+          },
+          "activities": [
+            {
+              "id": "te-bao-dong-vat/1",
+              "kind": "specimen-animal",
+              "title": "Tiêu bản tế bào động vật",
+              "prompt": "Xoay và chọn cấu trúc để đọc chức năng.",
+              "why": "Xoay để quan sát tiêu bản. Các trang sau mở những mô hình và nhiệm vụ khác của cùng bài."
+            },
+            {
+              "id": "te-bao-dong-vat/2",
+              "kind": "lipid-membrane",
+              "title": "Cắt qua màng sinh chất",
+              "prompt": "Chọn O₂ hoặc đại phân tử để thử đi qua lớp lipid.",
+              "why": "Phân tử nhỏ không phân cực như O₂ có thể khuếch tán qua lớp lipid. Đại phân tử không tự đi xuyên qua lõi lipid; hình không mô phỏng mọi cơ chế vận chuyển.",
+              "choices": [
+                {
+                  "id": "0",
+                  "label": "O₂",
+                  "value": 0
+                },
+                {
+                  "id": "1",
+                  "label": "Đại phân tử",
+                  "value": 1
+                }
+              ]
+            },
+            {
+              "id": "te-bao-dong-vat/3",
+              "kind": "mitochondrion",
+              "title": "Khám phá màng gấp nếp",
+              "prompt": "Kéo mở ty thể để nhìn màng trong và các mào.",
+              "why": "Màng trong ty thể có các nếp gấp gọi là mào. Ty thể tham gia chuyển hóa năng lượng, không tự tạo năng lượng từ hư không.",
+              "control": {
+                "label": "Mở màng ngoài",
+                "min": 0,
+                "max": 1,
+                "value": 0,
+                "step": 0.05,
+                "unit": "×"
+              }
+            },
+            {
+              "id": "te-bao-dong-vat/4",
+              "kind": "nuclear-pore",
+              "title": "Một cổng trên màng nhân",
+              "prompt": "Kéo để theo dõi RNA qua lỗ nhân.",
+              "why": "RNA có thể được vận chuyển qua phức hợp lỗ nhân; DNA nhiễm sắc thể được giữ trong nhân. Hình vận chuyển là sơ đồ, không mô tả đầy đủ cơ chế chọn lọc.",
+              "control": {
+                "label": "RNA đi qua lỗ",
+                "min": 0,
+                "max": 1,
+                "value": 0,
+                "step": 0.05,
+                "unit": "phần"
+              }
+            },
+            {
+              "id": "te-bao-dong-vat/5",
+              "kind": "golgi",
+              "title": "Xưởng phân loại và đóng gói",
+              "prompt": "Chạm chồng Golgi rồi chạm túi vận chuyển.",
+              "why": "Golgi xử lý, phân loại và đóng gói nhiều sản phẩm được chuyển tới nó. Túi vận chuyển giúp đưa chúng tới các đích thích hợp.",
+              "choices": [
+                {
+                  "id": "0",
+                  "label": "Chồng Golgi",
+                  "value": 0
+                },
+                {
+                  "id": "1",
+                  "label": "Túi vận chuyển",
+                  "value": 1
+                }
+              ],
+              "sequence": [
+                "0",
+                "1"
+              ]
+            },
+            {
+              "id": "te-bao-dong-vat/6",
+              "kind": "cell-comparison",
+              "title": "Hai tế bào đặt cạnh nhau",
+              "prompt": "Chọn cấu trúc có ở tế bào lá điển hình nhưng không ở tế bào động vật.",
+              "why": "Thành cellulose và lục lạp là những đặc điểm của tế bào lá trong ví dụ; không phải mọi tế bào thực vật đều có lục lạp.",
+              "choices": [
+                {
+                  "id": "0",
+                  "label": "Màng sinh chất",
+                  "value": 0
+                },
+                {
+                  "id": "1",
+                  "label": "Thành và lục lạp",
+                  "value": 1
+                }
+              ],
+              "correct": [
+                "1"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "tham-thau",
+          "chapter": "Sự sống vận hành",
+          "title": "Nước đi qua màng theo hướng nào?",
+          "grade": 10,
+          "minutes": 7,
+          "scene": "osmosis",
+          "question": "Ngăn nào sẽ nhận nước qua màng chọn lọc?",
+          "goal": "Dự đoán chiều thẩm thấu khi chất tan không đi qua màng.",
+          "paragraphs": [
+            "Thẩm thấu là sự di chuyển thuần của nước qua màng có tính thấm chọn lọc. Ở điều kiện áp suất như nhau, nước có xu hướng đi từ phía ít chất tan hiệu dụng hơn sang phía nhiều chất tan hiệu dụng hơn, nếu chất tan đó không xuyên qua màng.",
+            "Mô hình giữ phía trái ở 1 đơn vị nồng độ và cho thay nồng độ phía phải. Mũi tên mô tả chiều dòng nước thuần ban đầu, không nói rằng mọi phân tử nước chỉ chuyển một chiều. Khi cân bằng, phân tử vẫn chuyển động; chênh lệch áp suất có thể cân bằng chênh lệch thế nước."
+          ],
+          "formula": "Nước: phía nhược trương → phía ưu trương",
+          "formulaNote": "Cùng nhiệt độ, áp suất ban đầu bằng nhau; chất tan không qua màng. Nồng độ dùng đơn vị tương đối, không dùng chẩn đoán y học.",
+          "takeaway": "Cần biết tính thấm của màng và chất tan để dự đoán dòng nước thuần.",
+          "misconception": "Ở trạng thái cân bằng, chuyển động phân tử không dừng; chỉ không còn dòng thuần.",
+          "action": "Đổi nồng độ phía phải và nhìn hướng mũi tên nước.",
+          "control": {
+            "label": "Nồng độ phía phải",
+            "unit": "đv",
+            "min": 0.5,
+            "max": 2,
+            "step": 0.5,
+            "value": 2
+          },
+          "task": "Đặt bên phải lần lượt 0,5; 1; 2. Khi nào không có dòng thuần ban đầu?",
+          "hotspots": [
+            {
+              "label": "Màng chọn lọc",
+              "description": "Trong bài, nước đi qua nhưng chất tan được giữ lại."
+            },
+            {
+              "label": "Dòng nước thuần",
+              "description": "Chênh lệch giữa hai dòng ngược chiều; tại cân bằng, dòng thuần bằng 0."
+            }
+          ],
+          "quiz": [
+            {
+              "question": "Cùng áp suất, nước thuần hướng tới phía…",
+              "options": [
+                "Nhiều chất tan không qua màng hơn",
+                "Luôn bên trái",
+                "Ít chất tan hơn"
+              ],
+              "correct": 0,
+              "explanation": "Nước có xu hướng đi về phía ưu trương trong điều kiện đã nêu."
+            },
+            {
+              "question": "Cân bằng thẩm thấu nghĩa là…",
+              "options": [
+                "Mọi phân tử đứng yên",
+                "Không có dòng nước thuần",
+                "Màng biến mất"
+              ],
+              "correct": 1,
+              "explanation": "Phân tử vẫn trao đổi hai chiều, nhưng hai dòng cân bằng nhau."
+            }
+          ],
+          "source": {
+            "title": "OpenStax · Biology 2e",
+            "url": "https://openstax.org/books/biology-2e/pages/5-2-passive-transport"
+          },
+          "lab": {
+            "label": "Quan sát cấu trúc màng",
+            "href": "/biology"
+          },
+          "activities": [
+            {
+              "id": "tham-thau/1",
+              "kind": "specimen-osmosis",
+              "title": "Hai phía của một màng",
+              "prompt": "Đổi nồng độ và theo hướng nước thuần.",
+              "why": "Xoay để quan sát tiêu bản. Các trang sau mở những mô hình và nhiệm vụ khác của cùng bài."
+            },
+            {
+              "id": "tham-thau/2",
+              "kind": "water-channel",
+              "title": "Ai qua được màng trong bài?",
+              "prompt": "Chạm nước hoặc chất tan để thử đi qua.",
+              "why": "Mô hình của bài cho nước đi qua màng và giữ chất tan lại. Đây là điều kiện đặt ra cho ví dụ thẩm thấu, không phải mọi loại màng.",
+              "choices": [
+                {
+                  "id": "0",
+                  "label": "Nước",
+                  "value": 0
+                },
+                {
+                  "id": "1",
+                  "label": "Chất tan",
+                  "value": 1
+                }
+              ],
+              "correct": [
+                "0"
+              ]
+            },
+            {
+              "id": "tham-thau/3",
+              "kind": "u-tube",
+              "title": "Khi cột nước dâng lên",
+              "prompt": "Tăng chênh lệch mức nước và xem lực đối kháng.",
+              "why": "Chênh lệch áp suất thủy tĩnh có thể cân bằng xu hướng thẩm thấu. Độ cao trong sơ đồ chỉ là tương đối, không dùng để suy ra áp suất thực.",
+              "control": {
+                "label": "Mức chênh tương đối",
+                "min": 0,
+                "max": 1,
+                "value": 0,
+                "step": 0.05,
+                "unit": "×"
+              }
+            },
+            {
+              "id": "tham-thau/4",
+              "kind": "animal-tonicity",
+              "title": "Một tế bào trong ba môi trường",
+              "prompt": "Chọn môi trường và quan sát tế bào đổi thể tích.",
+              "why": "Tế bào động vật có thể co trong môi trường ưu trương và trương trong môi trường nhược trương. Mô hình dừng trước hiện tượng ly giải.",
+              "choices": [
+                {
+                  "id": "0",
+                  "label": "Nhược trương",
+                  "value": 0
+                },
+                {
+                  "id": "1",
+                  "label": "Đẳng trương",
+                  "value": 1
+                },
+                {
+                  "id": "2",
+                  "label": "Ưu trương",
+                  "value": 2
+                }
+              ]
+            },
+            {
+              "id": "tham-thau/5",
+              "kind": "plasmolysis",
+              "title": "Co nguyên sinh khác co cả thành",
+              "prompt": "Tăng độ ưu trương và nhìn khoảng hở bên trong thành.",
+              "why": "Khi mất nước, khối nguyên sinh có thể co và tách khỏi thành. Thành tương đối cứng không co cùng mức với phần nguyên sinh trong sơ đồ.",
+              "control": {
+                "label": "Ưu trương tương đối",
+                "min": 0,
+                "max": 1,
+                "value": 0,
+                "step": 0.05,
+                "unit": "×"
+              }
+            },
+            {
+              "id": "tham-thau/6",
+              "kind": "dynamic-equilibrium",
+              "title": "Cân bằng có phải đứng yên?",
+              "prompt": "Quan sát hai dòng đang chuyển động rồi chọn kết luận đúng.",
+              "why": "Ở cân bằng động vẫn có trao đổi nước hai chiều; hai dòng cân bằng nên dòng thuần bằng không.",
+              "choices": [
+                {
+                  "id": "0",
+                  "label": "Phân tử đứng yên",
+                  "value": 0
+                },
+                {
+                  "id": "1",
+                  "label": "Vẫn trao đổi hai chiều",
+                  "value": 1
+                }
+              ],
+              "correct": [
+                "1"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "quang-hop",
+          "chapter": "Sự sống vận hành",
+          "title": "Ánh sáng thành năng lượng hóa học",
+          "grade": 11,
+          "minutes": 8,
+          "scene": "photosynthesis",
+          "model": "/models/plant-cell-v2.glb",
+          "question": "Khối lượng khô của cây đến chủ yếu từ đâu?",
+          "goal": "Theo dấu carbon và phân biệt chuyển hóa năng lượng với tạo ra năng lượng.",
+          "paragraphs": [
+            "Ở thực vật, quang hợp sử dụng năng lượng ánh sáng để tổng hợp chất hữu cơ từ CO₂ và nước. Lục lạp là nơi diễn ra quá trình này. Carbon trong chất hữu cơ đến từ CO₂; oxygen được giải phóng trong quang hợp có nguồn gốc từ nước.",
+            "Pha phụ thuộc ánh sáng tạo ATP và NADPH, còn chu trình Calvin sử dụng chúng để cố định carbon. Phương trình tổng quát là cách tóm tắt nhiều bước, không phải một va chạm đơn giản. Bật ánh sáng trong mô hình chỉ đánh dấu điều kiện cần; không mô phỏng tốc độ thật hay mọi yếu tố giới hạn như CO₂ và nhiệt độ."
+          ],
+          "formula": "6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂ (ánh sáng)",
+          "formulaNote": "Phương trình tổng quát giản lược. Sản phẩm trực tiếp của chu trình Calvin là đường 3 carbon, sau đó dùng tổng hợp các chất hữu cơ.",
+          "takeaway": "Quang hợp chuyển năng lượng ánh sáng thành năng lượng hóa học; carbon hữu cơ đến từ CO₂.",
+          "misconception": "Khoáng từ đất rất cần thiết nhưng không cung cấp phần lớn carbon trong sinh khối cây.",
+          "action": "Đổi mức ánh sáng minh họa và chọn lục lạp để đọc vai trò.",
+          "control": {
+            "label": "Ánh sáng minh họa",
+            "unit": "%",
+            "min": 0,
+            "max": 100,
+            "step": 10,
+            "value": 70
+          },
+          "task": "Tắt ánh sáng rồi bật lại. Phân biệt điều kiện quang hợp với tốc độ quang hợp thật.",
+          "hotspots": [
+            {
+              "label": "Lục lạp",
+              "description": "Chứa hệ thống màng thylakoid cho phản ứng ánh sáng và chất nền cho chu trình Calvin.",
+              "position": [
+                -0.3945,
+                0.062,
+                -0.6366
+              ]
+            },
+            {
+              "label": "Carbon từ CO₂",
+              "description": "Carbon được cố định rồi dùng tổng hợp carbohydrate và nhiều chất hữu cơ khác.",
+              "position": [
+                0.2191,
+                0.0982,
+                0.2222
+              ]
+            }
+          ],
+          "quiz": [
+            {
+              "question": "Carbon trong đường của cây chủ yếu đến từ…",
+              "options": [
+                "CO₂",
+                "Hạt đất",
+                "O₂"
+              ],
+              "correct": 0,
+              "explanation": "Quang hợp cố định carbon từ CO₂."
+            },
+            {
+              "question": "O₂ giải phóng trong quang hợp có nguồn gốc từ…",
+              "options": [
+                "Nước",
+                "Glucose",
+                "Nitrogen"
+              ],
+              "correct": 0,
+              "explanation": "Quá trình quang phân li nước giải phóng oxygen."
+            }
+          ],
+          "source": {
+            "title": "OpenStax · Biology 2e",
+            "url": "https://openstax.org/books/biology-2e/pages/8-1-overview-of-photosynthesis"
+          },
+          "lab": {
+            "label": "Tìm lục lạp trong tế bào",
+            "href": "/biology"
+          },
+          "activities": [
+            {
+              "id": "quang-hop/1",
+              "kind": "leaf-chamber",
+              "title": "Một chiếc lá nhận gì?",
+              "prompt": "Chạm ánh sáng, CO₂ và nước để xem đường vào lá.",
+              "why": "Lá quang hợp nhận năng lượng ánh sáng và sử dụng carbon từ CO₂ cùng nước. Sơ đồ giản lược các đường vận chuyển.",
+              "choices": [
+                {
+                  "id": "0",
+                  "label": "Ánh sáng",
+                  "value": 0
+                },
+                {
+                  "id": "1",
+                  "label": "CO₂",
+                  "value": 1
+                },
+                {
+                  "id": "2",
+                  "label": "Nước",
+                  "value": 2
+                }
+              ]
+            },
+            {
+              "id": "quang-hop/2",
+              "kind": "light-reaction",
+              "title": "Trên màng thylakoid",
+              "prompt": "Chạm photon để bắt đầu dòng năng lượng minh họa.",
+              "why": "Phản ứng phụ thuộc ánh sáng ở màng thylakoid dùng năng lượng ánh sáng; sự phân li nước góp phần cung cấp electron và giải phóng O₂. ATP, NADPH mang năng lượng và khả năng khử tới các quá trình khác.",
+              "control": {
+                "label": "Ánh sáng tương đối",
+                "min": 0,
+                "max": 1,
+                "value": 0,
+                "step": 0.1,
+                "unit": "×"
+              },
+              "target": 1
+            },
+            {
+              "id": "quang-hop/3",
+              "kind": "calvin",
+              "title": "Một vòng cố định carbon",
+              "prompt": "Chạm đúng ba chặng của sơ đồ Calvin.",
+              "why": "Sơ đồ chỉ nêu cố định CO₂, khử và tái sinh chất nhận CO₂. Sản phẩm đường 3 carbon có thể được dùng để tổng hợp các chất hữu cơ.",
+              "choices": [
+                {
+                  "id": "0",
+                  "label": "Cố định CO₂",
+                  "value": 0
+                },
+                {
+                  "id": "1",
+                  "label": "Khử",
+                  "value": 1
+                },
+                {
+                  "id": "2",
+                  "label": "Tái sinh",
+                  "value": 2
+                }
+              ],
+              "sequence": [
+                "0",
+                "1",
+                "2"
+              ]
+            },
+            {
+              "id": "quang-hop/4",
+              "kind": "oxygen-tracer",
+              "title": "Oxygen thoát ra đến từ đâu?",
+              "prompt": "Chạm nguồn chứa oxygen được giải phóng thành O₂.",
+              "why": "O₂ giải phóng trong quang hợp có nguồn gốc từ nước. Màu nguyên tử dùng để theo dấu, không phải màu tự nhiên.",
+              "choices": [
+                {
+                  "id": "0",
+                  "label": "Nước",
+                  "value": 0
+                },
+                {
+                  "id": "1",
+                  "label": "CO₂",
+                  "value": 1
+                }
+              ],
+              "correct": [
+                "0"
+              ]
+            },
+            {
+              "id": "quang-hop/5",
+              "kind": "limiting-light",
+              "title": "Có ánh sáng đã đủ chưa?",
+              "prompt": "Tăng ánh sáng khi nguồn CO₂ còn ít.",
+              "why": "Min(ánh sáng, CO₂) ở đây là mô hình minh họa yếu tố giới hạn, không phải phương trình tốc độ quang hợp thực. Nhiệt độ và nhiều yếu tố khác được giữ ngoài mô hình.",
+              "control": {
+                "label": "Ánh sáng tương đối",
+                "min": 0,
+                "max": 100,
+                "value": 20,
+                "step": 5,
+                "unit": "đv"
+              },
+              "choices": [
+                {
+                  "id": "0",
+                  "label": "CO₂ ít",
+                  "value": 20
+                },
+                {
+                  "id": "1",
+                  "label": "CO₂ dồi dào",
+                  "value": 100
+                }
+              ]
+            },
+            {
+              "id": "quang-hop/6",
+              "kind": "carbon-tracer",
+              "title": "Carbon nào đi vào chất hữu cơ?",
+              "prompt": "Chọn nguồn carbon để hoàn thiện khung đường.",
+              "why": "Carbon trong chất hữu cơ của quang hợp được cố định từ CO₂; nước và khoáng có các vai trò thiết yếu khác.",
+              "choices": [
+                {
+                  "id": "0",
+                  "label": "CO₂",
+                  "value": 0
+                },
+                {
+                  "id": "1",
+                  "label": "Nước",
+                  "value": 1
+                },
+                {
+                  "id": "2",
+                  "label": "Khoáng đất",
+                  "value": 2
+                }
+              ],
+              "correct": [
+                "0"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "trai-tim",
+          "chapter": "Cơ thể kết nối",
+          "title": "Hai vòng tuần hoàn, một nhịp tim",
+          "grade": 11,
+          "minutes": 8,
+          "scene": "heart",
+          "model": "/models/heart.glb",
+          "question": "Máu đến phổi và đi nuôi cơ thể có cùng xuất phát điểm không?",
+          "goal": "Theo đường máu qua hai nửa tim và giải thích vai trò của van.",
+          "paragraphs": [
+            "Tim người có hai tâm nhĩ và hai tâm thất. Máu nghèo oxygen từ cơ thể về tâm nhĩ phải, xuống tâm thất phải rồi theo động mạch phổi tới phổi. Máu giàu oxygen từ phổi theo tĩnh mạch phổi về tâm nhĩ trái, xuống tâm thất trái rồi vào động mạch chủ.",
+            "Van tim mở và đóng theo chênh lệch áp suất, giúp duy trì dòng một chiều. Thành tâm thất trái dày hơn vì phải tạo áp lực cho vòng tuần hoàn hệ thống. Nhịp co giãn của mô hình chỉ là minh họa đồng bộ toàn khối, không mô tả chính xác từng pha cơ học hay dùng để chẩn đoán."
+          ],
+          "formula": "Tim phải → phổi → tim trái → cơ thể → tim phải",
+          "formulaNote": "Hướng trái/phải là theo cơ thể người có tim. Màu đỏ/xanh nếu dùng là mã hóa mức oxygen, máu người không có màu xanh.",
+          "takeaway": "Động mạch đưa máu rời tim; tĩnh mạch đưa máu về tim, không phân loại chỉ bằng lượng oxygen.",
+          "misconception": "Động mạch phổi mang máu nghèo oxygen, tĩnh mạch phổi mang máu giàu oxygen.",
+          "action": "Xoay tim, thay nhịp minh họa và chọn đường tuần hoàn.",
+          "control": {
+            "label": "Nhịp minh họa",
+            "unit": "lần/phút",
+            "min": 50,
+            "max": 110,
+            "step": 10,
+            "value": 70
+          },
+          "task": "Nói lại đường đi của máu từ tâm thất phải đến tâm nhĩ trái.",
+          "hotspots": [
+            {
+              "label": "Vòng tuần hoàn phổi",
+              "description": "Tâm thất phải → động mạch phổi → phổi → tĩnh mạch phổi → tâm nhĩ trái."
+            },
+            {
+              "label": "Vòng tuần hoàn hệ thống",
+              "description": "Tâm thất trái → động mạch chủ → các mô → tĩnh mạch chủ → tâm nhĩ phải."
+            }
+          ],
+          "quiz": [
+            {
+              "question": "Máu từ tâm thất phải được bơm tới…",
+              "options": [
+                "Phổi",
+                "Động mạch chủ",
+                "Dạ dày trực tiếp"
+              ],
+              "correct": 0,
+              "explanation": "Tâm thất phải bơm vào động mạch phổi."
+            },
+            {
+              "question": "Động mạch được định nghĩa là mạch…",
+              "options": [
+                "Luôn mang máu giàu oxygen",
+                "Mang máu rời tim",
+                "Luôn có màu đỏ trong cơ thể"
+              ],
+              "correct": 1,
+              "explanation": "Hướng dòng máu so với tim là tiêu chí phân loại."
+            }
+          ],
+          "source": {
+            "title": "OpenStax · Biology 2e",
+            "url": "https://openstax.org/books/biology-2e/pages/40-3-mammalian-heart-and-blood-vessels"
+          },
+          "lab": {
+            "label": "Khám phá tim và hệ cơ quan",
+            "href": "/biology?mode=organs&organ=heart"
+          },
+          "activities": [
+            {
+              "id": "trai-tim/1",
+              "kind": "specimen-heart",
+              "title": "Cầm xoay tiêu bản tim",
+              "prompt": "Nhìn tim từ nhiều phía và chọn đường tuần hoàn.",
+              "why": "Xoay để quan sát tiêu bản. Các trang sau mở những mô hình và nhiệm vụ khác của cùng bài."
+            },
+            {
+              "id": "trai-tim/2",
+              "kind": "heart-route",
+              "title": "Đưa máu đi đúng tuyến",
+              "prompt": "Chạm: nhĩ phải → thất phải → phổi → nhĩ trái → thất trái → cơ thể.",
+              "why": "Hướng trái/phải theo cơ thể người. Đỏ và xanh chỉ mã hóa mức oxygen; máu người không có màu xanh.",
+              "choices": [
+                {
+                  "id": "0",
+                  "label": "Nhĩ phải",
+                  "value": 0
+                },
+                {
+                  "id": "1",
+                  "label": "Thất phải",
+                  "value": 1
+                },
+                {
+                  "id": "2",
+                  "label": "Phổi",
+                  "value": 2
+                },
+                {
+                  "id": "3",
+                  "label": "Nhĩ trái",
+                  "value": 3
+                },
+                {
+                  "id": "4",
+                  "label": "Thất trái",
+                  "value": 4
+                },
+                {
+                  "id": "5",
+                  "label": "Cơ thể",
+                  "value": 5
+                }
+              ],
+              "sequence": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4",
+                "5"
+              ]
+            },
+            {
+              "id": "trai-tim/3",
+              "kind": "valve",
+              "title": "Một chiếc van mở theo áp suất",
+              "prompt": "Kéo đổi chiều chênh lệch áp suất để thử van.",
+              "why": "Van tim đóng/mở theo chênh lệch áp suất, giúp hạn chế dòng ngược. Đây là cơ cấu minh họa, không phải mô hình bệnh lý hay phép đo cá nhân.",
+              "control": {
+                "label": "Chênh áp tương đối",
+                "min": -1,
+                "max": 1,
+                "value": 1,
+                "step": 0.1,
+                "unit": "đv"
+              }
+            },
+            {
+              "id": "trai-tim/4",
+              "kind": "double-circuit",
+              "title": "Hai vòng mắc nối tiếp",
+              "prompt": "Kéo hạt đánh dấu đi qua vòng phổi và vòng cơ thể.",
+              "why": "Tim phải đưa máu qua phổi rồi về tim trái; tim trái đưa máu qua cơ thể rồi về tim phải. Hai vòng phối hợp trong một hệ kín.",
+              "control": {
+                "label": "Vị trí trong tuyến",
+                "min": 0,
+                "max": 1,
+                "value": 0,
+                "step": 0.01,
+                "unit": "vòng"
+              }
+            },
+            {
+              "id": "trai-tim/5",
+              "kind": "cardiac-phases",
+              "title": "Ba trạng thái của chu kỳ tim",
+              "prompt": "Chọn pha và xem trạng thái co giãn, các van.",
+              "why": "Các pha nhĩ co, thất co và giãn chung được đơn giản hóa. Trạng thái van phụ thuộc áp suất; sơ đồ không mô tả chi tiết các khoảng đẳng tích.",
+              "choices": [
+                {
+                  "id": "0",
+                  "label": "Nhĩ co",
+                  "value": 0
+                },
+                {
+                  "id": "1",
+                  "label": "Thất co",
+                  "value": 1
+                },
+                {
+                  "id": "2",
+                  "label": "Giãn chung",
+                  "value": 2
+                }
+              ]
+            },
+            {
+              "id": "trai-tim/6",
+              "kind": "vessel-quiz",
+              "title": "Tên mạch không chỉ do oxygen",
+              "prompt": "Chọn động mạch mang máu nghèo oxygen tới phổi.",
+              "why": "Động mạch phổi đưa máu rời tâm thất phải và mang máu nghèo oxygen; tĩnh mạch phổi đưa máu giàu oxygen về tim.",
+              "choices": [
+                {
+                  "id": "0",
+                  "label": "Động mạch chủ",
+                  "value": 0
+                },
+                {
+                  "id": "1",
+                  "label": "Động mạch phổi",
+                  "value": 1
+                },
+                {
+                  "id": "2",
+                  "label": "Tĩnh mạch phổi",
+                  "value": 2
+                }
+              ],
+              "correct": [
+                "1"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "hoi-tho",
+          "chapter": "Cơ thể kết nối",
+          "title": "Một hơi thở đi đến đâu?",
+          "grade": 11,
+          "minutes": 7,
+          "scene": "lungs",
+          "model": "/models/lungs.glb",
+          "question": "Không khí đi vào phổi đã có nghĩa là oxygen vào máu chưa?",
+          "goal": "Phân biệt thông khí và trao đổi khí tại phế nang.",
+          "paragraphs": [
+            "Không khí đi qua đường dẫn khí đến phế nang. Khi hít vào, cơ hoành co làm tăng thể tích lồng ngực, giảm áp suất trong phổi so với ngoài và khí đi vào. Thở ra lúc nghỉ chủ yếu do cơ hít vào giãn và tính đàn hồi của phổi–lồng ngực.",
+            "Tại màng phế nang–mao mạch mỏng, O₂ khuếch tán từ phế nang vào máu theo chênh lệch áp suất riêng phần; CO₂ đi theo chiều ngược lại. Thông khí đưa khí đến bề mặt trao đổi, còn khuếch tán đưa các khí qua màng. Mô hình co giãn phổi là định tính, không mô tả dung tích thật."
+          ],
+          "formula": "Phế nang ⇄ mao mạch: khuếch tán O₂ và CO₂",
+          "formulaNote": "Nhịp chỉ điều khiển hoạt ảnh. Không dùng mô hình để suy ra thông số sức khỏe hay cơ học hô hấp cá nhân.",
+          "takeaway": "Thông khí và trao đổi khí là hai quá trình liên quan nhưng khác nhau.",
+          "misconception": "Phổi không tự co cơ như tim; hoạt động cơ hô hấp làm đổi thể tích lồng ngực.",
+          "action": "Nhịp thở tự chạy; xoay để thấy khí quản và hai phổi.",
+          "control": {
+            "label": "Nhịp minh họa",
+            "unit": "lần/phút",
+            "min": 10,
+            "max": 24,
+            "step": 2,
+            "value": 14
+          },
+          "task": "Nêu một khác biệt giữa không khí đi trong khí quản và O₂ đi qua màng phế nang.",
+          "hotspots": [
+            {
+              "label": "Đường dẫn khí",
+              "description": "Khí quản phân thành phế quản, tiếp tục chia nhánh tới vùng trao đổi khí."
+            },
+            {
+              "label": "Trao đổi tại phế nang",
+              "description": "O₂ và CO₂ khuếch tán theo chênh lệch áp suất riêng phần qua màng mỏng."
+            }
+          ],
+          "quiz": [
+            {
+              "question": "O₂ từ phế nang vào máu nhờ…",
+              "options": [
+                "Khuếch tán",
+                "Van tim kéo khí",
+                "Tế bào đất vận chuyển"
+              ],
+              "correct": 0,
+              "explanation": "Chênh lệch áp suất riêng phần dẫn đến khuếch tán qua màng."
+            },
+            {
+              "question": "Khi hít vào bình thường, cơ hoành…",
+              "options": [
+                "Co, góp phần tăng thể tích lồng ngực",
+                "Biến mất",
+                "Luôn đẩy máu vào tim"
+              ],
+              "correct": 0,
+              "explanation": "Cơ hoành co làm tăng thể tích, giúp giảm áp suất trong phổi."
+            }
+          ],
+          "source": {
+            "title": "OpenStax · Biology 2e",
+            "url": "https://openstax.org/books/biology-2e/pages/39-1-systems-of-gas-exchange"
+          },
+          "lab": {
+            "label": "Xem mô hình cơ quan",
+            "href": "/biology?mode=organs&organ=lungs"
+          },
+          "activities": [
+            {
+              "id": "hoi-tho/1",
+              "kind": "specimen-lungs",
+              "title": "Nhìn hai phổi và khí quản",
+              "prompt": "Xoay tiêu bản để thấy đường dẫn khí.",
+              "why": "Xoay để quan sát tiêu bản. Các trang sau mở những mô hình và nhiệm vụ khác của cùng bài."
+            },
+            {
+              "id": "hoi-tho/2",
+              "kind": "airway",
+              "title": "Đi theo cây phế quản",
+              "prompt": "Chạm lần lượt từ khí quản đến phế nang.",
+              "why": "Đường dẫn khí chia nhánh tới vùng trao đổi khí. Cây trong hình rút gọn rất nhiều nhánh của phổi thật.",
+              "choices": [
+                {
+                  "id": "0",
+                  "label": "Khí quản",
+                  "value": 0
+                },
+                {
+                  "id": "1",
+                  "label": "Phế quản",
+                  "value": 1
+                },
+                {
+                  "id": "2",
+                  "label": "Tiểu phế quản",
+                  "value": 2
+                },
+                {
+                  "id": "3",
+                  "label": "Phế nang",
+                  "value": 3
+                }
+              ],
+              "sequence": [
+                "0",
+                "1",
+                "2",
+                "3"
+              ]
+            },
+            {
+              "id": "hoi-tho/3",
+              "kind": "diaphragm",
+              "title": "Kéo cơ hoành trong mô hình bình chuông",
+              "prompt": "Kéo màng dưới xuống và quan sát bóng phổi nở.",
+              "why": "Mô hình bình chuông minh họa tăng thể tích khoang làm giảm áp suất và khí đi vào. Cơ thể thật không phải một bình cứng kín hoàn toàn.",
+              "control": {
+                "label": "Kéo màng xuống",
+                "min": 0,
+                "max": 1,
+                "value": 0,
+                "step": 0.05,
+                "unit": "×"
+              }
+            },
+            {
+              "id": "hoi-tho/4",
+              "kind": "alveolar-diffusion",
+              "title": "Cắt qua phế nang–mao mạch",
+              "prompt": "Chạm O₂ rồi CO₂ để theo dõi hai chiều khuếch tán.",
+              "why": "Ở điều kiện sinh lý của ví dụ, O₂ đi từ phế nang vào máu và CO₂ đi ngược lại theo chênh lệch áp suất riêng phần. Vị trí hạt là ký hiệu.",
+              "choices": [
+                {
+                  "id": "0",
+                  "label": "O₂ vào máu",
+                  "value": 0
+                },
+                {
+                  "id": "1",
+                  "label": "CO₂ vào phế nang",
+                  "value": 1
+                }
+              ]
+            },
+            {
+              "id": "hoi-tho/5",
+              "kind": "alveolar-area",
+              "title": "Nhiều túi nhỏ giúp điều gì?",
+              "prompt": "Thêm phế nang và so sánh tổng diện tích minh họa.",
+              "why": "Với các túi cầu cùng bán kính trong sơ đồ, tổng diện tích tăng theo số túi. Phế nang thật không phải các quả cầu tách rời; mô hình không tính khả năng trao đổi khí của người.",
+              "control": {
+                "label": "Túi cầu minh họa",
+                "min": 1,
+                "max": 8,
+                "value": 1,
+                "step": 1,
+                "unit": ""
+              }
+            },
+            {
+              "id": "hoi-tho/6",
+              "kind": "breathing-quiz",
+              "title": "Thông khí khác khuếch tán",
+              "prompt": "Chọn mô hình O₂ đi qua màng vào máu.",
+              "why": "Không khí đi trong đường dẫn khí là thông khí; phân tử khí qua màng phế nang–mao mạch là trao đổi nhờ khuếch tán.",
+              "choices": [
+                {
+                  "id": "0",
+                  "label": "Khí trong đường dẫn",
+                  "value": 0
+                },
+                {
+                  "id": "1",
+                  "label": "O₂ qua màng",
+                  "value": 1
+                }
+              ],
+              "correct": [
+                "1"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

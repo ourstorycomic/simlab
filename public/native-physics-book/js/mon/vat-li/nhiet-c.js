@@ -746,7 +746,7 @@ function scene16(ctx) {
   });
 
   const initialStatus = () => ctx.status(`<div class="st-op">Chất lỏng ${fix(st.m * 1000, 0)} g ở ${fix(DE16.t0, 0)} °C, oát kế ${fix(st.P)} W</div>
-    Bấm Đun để đo trong ${fix(DE16.t, 0)} s (tua nhanh). Đọc oát kế, đồng hồ, cân và nhiệt kế rồi tính c từ bảng số.`);
+    Bấm Đun để đo trong ${fix(DE16.t, 0)} s theo thời gian thực. Đọc oát kế, đồng hồ, cân và nhiệt kế rồi tính c từ bảng số.`);
   function updateSetup() {
     st.time = 0;
     render();
@@ -770,7 +770,7 @@ function scene16(ctx) {
     try {
       await ctx.sleep(640);
       if (!ctx.alive) return;
-      await ctx.tween(7600, (k) => {
+      await ctx.tween(DE16.t * 1000, (k) => {
         st.time = DE16.t * k;
         const tick = Math.floor(st.time / 60);
         if (tick > lastTick && tick < DE16.t / 60) fx.tick({ vol: 0.45 });

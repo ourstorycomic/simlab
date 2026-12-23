@@ -534,14 +534,16 @@
     {
       "file": "js/mon/vat-li/nhiet-c.js",
       "sourceSha256": "58f9cd7fc87acce6d31dc5cb572073a02412d7aa2a32631c3cc18303695b1583",
-      "bundledSha256": "58f9cd7fc87acce6d31dc5cb572073a02412d7aa2a32631c3cc18303695b1583",
-      "relocated": false
+      "bundledSha256": "07b8dd190b325c15abc5658fab68eca9f7ea145d16f99580262dfa761f3543cd",
+      "relocated": false,
+      "adjustment": "SimLab realtime heating (1x)"
     },
     {
       "file": "js/mon/vat-li/nhiet-d.js",
       "sourceSha256": "37560cdc8334dd26a5ad6e2433311a450f550575558e83d27e5416f7163ea937",
-      "bundledSha256": "37560cdc8334dd26a5ad6e2433311a450f550575558e83d27e5416f7163ea937",
-      "relocated": false
+      "bundledSha256": "34faa6de62add36c441b74cb3c5c930917447c3225cf0d7fd7d256d2d4b803cc",
+      "relocated": false,
+      "adjustment": "SimLab realtime heating (1x)"
     },
     {
       "file": "js/mon/vat-li/nhiet-e.js",

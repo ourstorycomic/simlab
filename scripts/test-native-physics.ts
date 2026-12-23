@@ -3,6 +3,7 @@ import { readFileSync, existsSync } from "node:fs";
 import path from "node:path";
 import { createHash } from "node:crypto";
 import ts from "typescript";
+import { pathToFileURL } from "node:url";
 import {
   NATIVE_PHYSICS_CHAPTERS,
   NATIVE_PHYSICS_SPREADS,
@@ -10,6 +11,10 @@ import {
 } from "../src/lib/books/nativePhysics";
 
 async function main() {
+  const { physicsTimingOverride } = await import(
+    pathToFileURL(path.resolve("scripts/native-physics/physics-overrides.mjs"))
+      .href
+  );
   const base = path.resolve("public/native-physics-book");
   const read = (name: string) => readFileSync(path.join(base, name), "utf8");
   const manifest = JSON.parse(read("UPSTREAM.json"));
@@ -35,11 +40,30 @@ async function main() {
         "js/engine/city-vat-li.js",
       ].includes(entry.file)
     ) {
-      assert.equal(
-        entry.sourceSha256,
-        entry.bundledSha256,
-        `original chapter/model/engine unchanged: ${entry.file}`,
-      );
+      if (
+        ["js/mon/vat-li/nhiet-c.js", "js/mon/vat-li/nhiet-d.js"].includes(
+          entry.file,
+        )
+      ) {
+        if (existsSync("superbook3d-local"))
+          assert.equal(
+            read(entry.file),
+            physicsTimingOverride(
+              entry.file,
+              readFileSync(
+                path.resolve("superbook3d-local", entry.file),
+                "utf8",
+              ),
+            ),
+            "only explicit realtime timing overrides apply",
+          );
+        assert.equal(entry.adjustment, "SimLab realtime heating (1x)");
+      } else
+        assert.equal(
+          entry.sourceSha256,
+          entry.bundledSha256,
+          `original chapter/model/engine unchanged: ${entry.file}`,
+        );
     }
   }
   assert.equal(NATIVE_PHYSICS_CHAPTERS.length, 8);

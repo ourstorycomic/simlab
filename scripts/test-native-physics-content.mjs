@@ -6,6 +6,27 @@ import { fileURLToPath } from "node:url";
 // Evaluate the real archived ESM graph with its bundled Three 0.160. This is
 // a content/import regression check, not a browser or GPU rendering test.
 const base = new URL("../public/native-physics-book/", import.meta.url);
+const heating = await readFile(
+  new URL("js/mon/vat-li/nhiet-d.js", base),
+  "utf8",
+);
+assert.match(
+  heating,
+  /const rate = 1;/,
+  "one simulation second per active second",
+);
+assert.ok(!heating.includes("tua nhanh"));
+assert.ok(
+  !heating.includes("pause = 0.75;"),
+  "no hidden pause at phase boundaries",
+);
+assert.match(heating, /ctx\.tween\(DE18\.t \* 1000,/);
+const calorimetry = await readFile(
+  new URL("js/mon/vat-li/nhiet-c.js", base),
+  "utf8",
+);
+assert.match(calorimetry, /ctx\.tween\(DE16\.t \* 1000,/);
+assert.ok(!calorimetry.includes("s (tua nhanh)"));
 const localStorage = { getItem: () => null, setItem() {}, removeItem() {} };
 const context = createContext({
   console,

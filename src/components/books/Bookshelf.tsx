@@ -1,7 +1,6 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import {
   ArrowRight,
   BookOpen,
@@ -24,28 +23,22 @@ import {
 } from "@/lib/books/nativePhysics";
 
 function OriginalPhysicsBook() {
+  const physics = SCIENCE_BOOKS.find((book) => book.id === "physics")!;
   return (
     <article className="shelf-book subject-physics">
       <Link
         className="shelf-cover-link"
         href="/books/physics"
-        aria-label="Mở sách Vật lí SuperBook bản gốc"
+        aria-label="Mở sách Vật lí SimLab"
       >
-        <Image
-          className="native-physics-cover"
-          src="/native-physics-book/physics-cover.svg"
-          alt="Bìa sách Vật lí 3D SuperBook"
-          width={600}
-          height={794}
-          unoptimized
-        />
+        <BookCover book={physics} />
         <span className="shelf-open-hint">
           Mở sách <ArrowRight size={16} />
         </span>
       </Link>
       <div className="shelf-book-info">
         <div className="shelf-book-meta">
-          <span>SUPERBOOK3D · VẬT LÍ</span>
+          <span>SIMLAB · SÁCH TƯƠNG TÁC</span>
           <span>8 chương · {NATIVE_PHYSICS_SPREADS} trải trang</span>
         </div>
         <h2>Vật lí</h2>

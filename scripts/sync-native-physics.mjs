@@ -2,6 +2,7 @@ import { readdir, readFile, mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { createHash } from "node:crypto";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { physicsTimingOverride } from "./native-physics/physics-overrides.mjs";
 
 // Copy the user-supplied archive without modifying the reference directory.
 const root = fileURLToPath(new URL("../", import.meta.url));
@@ -61,14 +62,19 @@ for (const file of selected) {
       /(["'`(])\/(vendor|fonts|css)\//g,
       `$1${mount}$2/`,
     );
-    if (text !== relocated) bundled = Buffer.from(relocated);
+    const adjusted = physicsTimingOverride(file, relocated);
+    if (text !== adjusted) bundled = Buffer.from(adjusted);
   }
   await save(file, bundled);
   entries.push({
     file,
     sourceSha256: digest(original),
     bundledSha256: digest(bundled),
-    relocated: !original.equals(bundled),
+    relocated: /(["'`(])\/(vendor|fonts|css)\//.test(original.toString("utf8")),
+    ...(file === "js/mon/vat-li/nhiet-c.js" ||
+    file === "js/mon/vat-li/nhiet-d.js"
+      ? { adjustment: "SimLab realtime heating (1x)" }
+      : {}),
   });
 }
 const originalHtml = await readFile(path.join(source, "index.html"), "utf8");
@@ -134,10 +140,37 @@ for (const file of [
   "native-embed.css",
   "simlab-scene.mjs",
   "page-drag.mjs",
+  "reader-interactions.mjs",
+  "reader-observations.mjs",
+  "reader-view.mjs",
+  "reader-autoplay.mjs",
+  "reader-control-dock.mjs",
+  "desk-decor.mjs",
+  "science-activities.mjs",
+  "activity-kit.mjs",
+  "activity-shapes.mjs",
+  "chemistry-activities.mjs",
+  "biology-activities.mjs",
+  "science-book.mjs",
+  "science-models.mjs",
+  "book-cover.mjs",
+  "book-interactions.mjs",
 ]) {
   await save(
     file,
     await readFile(path.join(root, "scripts/native-physics", file)),
+  );
+}
+for (const file of [
+  "loaders/GLTFLoader.js",
+  "utils/BufferGeometryUtils.js",
+  "meshopt_decoder.module.js",
+  "MESHOPT-LICENSE.md",
+  "LICENSE",
+]) {
+  await save(
+    `vendor/science/${file}`,
+    await readFile(path.join(root, "scripts/native-physics/vendor", file)),
   );
 }
 await save(
@@ -146,7 +179,7 @@ await save(
 );
 await save(
   "NOTICE.md",
-  `# Physics book source\n\nThis module is the SuperBook3D Physics reader from the user-supplied superbook3d-local archive, retrieved 2026-12-23. Original source, chapter text, models, artwork and brand remain attributable to SuperBook3D (https://superbook3d.com/). Third-party dependency notices are retained in vendor/. This integration grants no new rights in that material.\n\nThe original engine, curved page turn, scenery, cover and chapter models are preserved. Asset root paths are relocated to /native-physics-book/; the bootstrap, account-local storage bridge and full-viewport host are SimLab integration code. No original account, payment or administration service is mounted. The archived free Physics access response is used unchanged, only after checking its subject, price and free status.\n`,
+  `# Physics book source\n\nThis module is the SuperBook3D Physics reader from the user-supplied superbook3d-local archive, retrieved 2026-12-23. Original source, chapter text, models, artwork and brand remain attributable to SuperBook3D (https://superbook3d.com/). Third-party dependency notices are retained in vendor/. This integration grants no new rights in that material.\n\nThe original engine, curved page turn, scenery and chapter models are preserved. The archived cover artwork remains bundled for provenance; the visible front cover is replaced at runtime with original SimLab artwork shared across Physics, Chemistry and Biology. SimLab adds a model selector, hover feedback and its authored Chemistry/Biology lessons. SimLab changes the three heating demonstrations to real time (1x); the two affected chapter modules are explicitly marked as timing overrides in UPSTREAM.json. Asset root paths are relocated to /native-physics-book/; the bootstrap, account-local storage bridge and full-viewport host are SimLab integration code. No original account, payment or administration service is mounted. The archived free Physics access response is used unchanged, only after checking its subject, price and free status.\n`,
 );
 await save(
   "UPSTREAM.json",

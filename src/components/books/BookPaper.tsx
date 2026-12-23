@@ -18,6 +18,7 @@ export default function BookPaper({
   onTurn,
 }: BookPaperProps) {
   const { lesson, leaf, index } = spread;
+  const instance = React.useId();
   const correct = lesson.quiz.every(
     (question, i) => state.answers[i] === question.correct,
   );
@@ -74,8 +75,8 @@ export default function BookPaper({
               <p>{lesson.task}</p>
             </aside>
             <p className="popup-paper-direction">
-              Mô hình ở trang bên phải. Chọn <b>Chạy</b> hoặc đổi thông số để
-              quan sát.
+              Trong khung mô hình, chọn <b>Chạy</b> hoặc đổi thông số để quan
+              sát.
             </p>
           </>
         )}
@@ -163,7 +164,7 @@ export default function BookPaper({
                   >
                     <input
                       type="radio"
-                      name={`popup-${lesson.id}-${i}`}
+                      name={`popup-${lesson.id}-${i}-${instance}`}
                       checked={state.answers[i] === answer}
                       onChange={() => {
                         const answers: Record<string, number> = {

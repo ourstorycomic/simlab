@@ -31,7 +31,7 @@ export default function GlobalAIChatWidget() {
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   // Không hiển thị trên /lab vì /lab đã có widget chuyên sâu theo dõi nồng độ và ống nghiệm
-  const isLabPage = pathname === "/lab" || pathname === "/remote" || pathname?.startsWith("/lab/3d") || pathname === "/books/physics";
+  const isLabPage = pathname === "/lab" || pathname === "/remote" || pathname?.startsWith("/lab/3d") || pathname?.startsWith("/books/");
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });

@@ -110,7 +110,7 @@ ${tf({
   ],
 })}
 
-${teacher(`<p>Mô hình chạy tua nhanh khoảng 28 lần. Cột trái "Q làm nóng" = tổng mcΔT, cột phải "Q chuyển thể" = tổng λm và Lm — tương ứng với phần nội năng làm phân tử chạy nhanh hơn
+${teacher(`<p>Mô hình chạy theo thời gian thực: 1 giây mô phỏng ứng với 1 giây quan sát. Cột trái "Q làm nóng" = tổng mcΔT, cột phải "Q chuyển thể" = tổng λm và Lm — tương ứng với phần nội năng làm phân tử chạy nhanh hơn
 và phần phá vỡ liên kết. Hơi nước bay ra khỏi cốc nên mực nước hạ dần ở đoạn DE.</p>`)}
 `;
 
@@ -215,7 +215,7 @@ function scene17(ctx) {
 
   let time = 0, playing = false, busy = false, pause = 0, nextBoundary = 1;
   let state = iceAt(DE17, time), shownTime = '', playButton, boilingSound;
-  const rate = 28;
+  const rate = 1;
   const focus = V3(CX + 0.24, 0.74, CZ);
   const tSl = rangeCtl({
     label: 'thời gian', min: 0, max: Math.ceil(S17.total), step: 1, value: 0, unit: 's',
@@ -233,7 +233,7 @@ function scene17(ctx) {
     if (!on) { boilingSound?.stop(); boilingSound = null; }
     playing = on;
     hp.set(on ? 1 : 0);
-    if (playButton) playButton.innerHTML = ic(on ? 'stop' : 'flame', on ? 'Tạm dừng' : 'Đun (tua nhanh ×28)');
+    if (playButton) playButton.innerHTML = ic(on ? 'stop' : 'flame', on ? 'Tạm dừng' : 'Đun');
   }
 
   function setTime(value, force = false) {
@@ -309,7 +309,7 @@ function scene17(ctx) {
           ctx.info('Hết nước', `Tổng nhiệt lượng ${fmt(S17.Qtotal, 4)} J trong ${fmt(S17.total, 3)} s.<br>Đoạn DE (hoá hơi) dài ${fmt(S17.stages[3].dur, 3)} s — dài nhất vì L rất lớn.`);
         } else if (time === boundary) {
           nextBoundary++;
-          pause = 0.75;
+          pause = 0;
           if (state.t < 100) fx.pitchOf((state.t + 10) / 110, { vol: 0.45 });
         }
       }
@@ -360,7 +360,7 @@ function scene17(ctx) {
     ctx.info('Kiểm tra đoạn BC', `Ở ${fix(melting.t0, 0)} °C, nước đá tan hết sau ${fmt(melting.dur, 3)} s. Cột Q chuyển thể tăng thêm ${fmt(melting.Q / 1000, 3)} kJ, còn cột Q làm nóng đứng yên.`);
   };
   ctx.controls([
-    { label: ic('flame', 'Đun (tua nhanh ×28)'), primary: true, onClick: play },
+    { label: ic('flame', 'Đun'), primary: true, onClick: play },
     { label: ic('pullOut', 'Về đầu'), onClick: () => {
       if (busy) return;
       setPlaying(false);
@@ -779,7 +779,7 @@ function scene18(ctx) {
     cupSound = loop(ctx, 'boil', { vol: 0.43, rate: 0.68 });
     fx.beep({ f: 900, vol: 0.48 });
     ctx.status(`<div class="st-op">Đo L: bếp ${fix(DE18.P, 0)} W, nước đang sôi</div>Joule kế và đồng hồ đã đưa về 0; cân chỉ ${fix(DE18.m0 * 1000)} g nước.`);
-    await ctx.tween(8000, (k) => {
+    await ctx.tween(DE18.t * 1000, (k) => {
       st.time = DE18.t * k;
       st.E = DE18.P * st.time;
       st.m = DE18.m0 - st.E / L18;

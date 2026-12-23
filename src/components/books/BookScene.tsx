@@ -6,6 +6,7 @@ import * as THREE from "three";
 import type { BookLesson } from "@/lib/books/catalog";
 import { advanceBookClock, neutralizationPH } from "@/lib/books/simulation";
 import { frameBookScene } from "@/lib/books/framing";
+import BookEnvironment from "./BookEnvironment";
 import {
   PLANT_CELL_ORGANELLES,
   ANIMAL_CELL_ORGANELLES,
@@ -20,6 +21,9 @@ export interface SceneProps {
   view: number;
   embedded?: boolean;
   onEmbeddedBounds?: (bounds: THREE.Box3) => void;
+  onReady?: () => void;
+  onGraphicsFailure?: () => void;
+  zoom?: number;
 }
 const blue = "#2454d6",
   orange = "#db663b";
@@ -468,12 +472,14 @@ function Beaker({
     <group position={[x, -0.25, 0]}>
       <mesh>
         <cylinderGeometry args={[0.55, 0.5, 1.35, 48, 1, true]} />
-        <meshStandardMaterial
-          color="#afc1d5"
+        <meshPhysicalMaterial
+          color="#ecf3ee"
           transparent
-          opacity={0.22}
+          opacity={0.18}
           side={THREE.DoubleSide}
-          roughness={0.12}
+          roughness={0.09}
+          clearcoat={0.7}
+          envMapIntensity={0.7}
           depthWrite={false}
         />
       </mesh>
@@ -488,7 +494,13 @@ function Beaker({
       </mesh>
       <mesh position={[0, 0.68, 0]} rotation={[Math.PI / 2, 0, 0]}>
         <torusGeometry args={[0.55, 0.017, 8, 48]} />
-        <meshStandardMaterial color="#8eabc7" />
+        <meshPhysicalMaterial
+          color="#d5e0dc"
+          transparent
+          opacity={0.7}
+          roughness={0.15}
+          envMapIntensity={0.6}
+        />
       </mesh>
       {[0, 1, 2, 3].map((i) => (
         <Line
@@ -645,6 +657,7 @@ function BiologicalModel({
   onSelect,
   embedded = false,
   onEmbeddedBounds,
+  onReady,
 }: SceneProps) {
   const { scene } = useGLTF(lesson.model!);
   const { camera, size, controls, invalidate } = useThree();
@@ -661,6 +674,9 @@ function BiologicalModel({
     modelBounds.max.multiplyScalar(scale);
     return { clone, center, scale, modelBounds };
   }, [scene]);
+  useEffect(() => {
+    onReady?.();
+  }, [onReady]);
   useEffect(() => {
     if (embedded) onEmbeddedBounds?.(modelBounds);
   }, [embedded, modelBounds, onEmbeddedBounds]);
@@ -760,12 +776,15 @@ function BiologicalModel({
   );
 }
 class ModelBoundary extends React.Component<
-  { children: React.ReactNode },
+  { children: React.ReactNode; onFailure?: () => void },
   { failed: boolean }
 > {
   state = { failed: false };
   static getDerivedStateFromError() {
     return { failed: true };
+  }
+  componentDidCatch() {
+    this.props.onFailure?.();
   }
   render() {
     return this.state.failed ? (
@@ -783,7 +802,7 @@ export function BookModelContent(props: SceneProps) {
   const { lesson, value, playing } = props;
   if (lesson.model)
     return (
-      <ModelBoundary>
+      <ModelBoundary key={lesson.id} onFailure={props.onGraphicsFailure}>
         <Suspense
           fallback={
             <Html center>
@@ -866,10 +885,15 @@ export default function BookScene(props: SceneProps) {
       gl={{ antialias: true, powerPreference: "low-power" }}
     >
       <color attach="background" args={["#edf3fb"]} />
+      <BookEnvironment />
       <ambientLight intensity={1.8} />
       <directionalLight position={[3, 5, 4]} intensity={2.5} />
       <directionalLight position={[-3, 1, -2]} intensity={1} />
       <BookModelContent key={props.view} {...props} />
+      <SceneViewport
+        zoom={props.zoom ?? 1}
+        onReady={props.lesson.model ? undefined : props.onReady}
+      />
       <ResetCamera view={props.view} lesson={props.lesson} />
       <OrbitControls
         key={props.view}
@@ -895,4 +919,29 @@ export default function BookScene(props: SceneProps) {
       />
     </Canvas>
   );
+}
+
+function SceneViewport({
+  zoom,
+  onReady,
+}: {
+  zoom: number;
+  onReady?: () => void;
+}) {
+  const { camera, invalidate } = useThree();
+  const notified = useRef(false);
+  useEffect(() => {
+    if (camera instanceof THREE.PerspectiveCamera) {
+      camera.zoom = zoom;
+      camera.updateProjectionMatrix();
+      invalidate();
+    }
+  }, [camera, zoom, invalidate]);
+  useFrame(({ gl }) => {
+    if (!notified.current && gl.info.render.calls > 0 && onReady) {
+      notified.current = true;
+      onReady();
+    }
+  });
+  return null;
 }

@@ -13,11 +13,13 @@ import {
   useThree,
   type ThreeEvent,
 } from "@react-three/fiber";
-import { Html } from "@react-three/drei";
+import { Html, RoundedBox } from "@react-three/drei";
 import * as THREE from "three";
 import type { ScienceBook } from "@/lib/books/catalog";
 import { BookModelContent } from "./BookScene";
 import BookPaper, { type BookPaperProps } from "./BookPaper";
+import BookScenery from "./BookScenery";
+import BookEnvironment from "./BookEnvironment";
 import { bookSceneBounds } from "@/lib/books/framing";
 import { getBookReading } from "@/lib/books/simulation";
 import {
@@ -53,6 +55,68 @@ interface PopupStageProps extends BookPaperProps {
   onReady: () => void;
   onGraphicsFailure: () => void;
 }
+function fiberTexture(cloth = false) {
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 256;
+  const ctx = canvas.getContext("2d")!;
+  ctx.fillStyle = "#bfbfbf";
+  ctx.fillRect(0, 0, 256, 256);
+  let seed = 71;
+  for (let i = 0; i < 9000; i++) {
+    seed = (seed * 16807) % 2147483647;
+    const x = seed % 256;
+    seed = (seed * 16807) % 2147483647;
+    ctx.fillStyle = i % 2 ? "#d3d3d3" : "#ababab";
+    ctx.fillRect(x, seed % 256, cloth ? 3 : 1, 1);
+  }
+  if (cloth) {
+    ctx.strokeStyle = "#a1a1a1";
+    ctx.lineWidth = 0.5;
+    for (let x = 0; x < 256; x += 4) {
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, 256);
+      ctx.stroke();
+    }
+  }
+  const map = new THREE.CanvasTexture(canvas);
+  map.wrapS = map.wrapT = THREE.RepeatWrapping;
+  map.repeat.set(cloth ? 5 : 2, cloth ? 6 : 2);
+  return map;
+}
+function PaperSurface({ side, bump }: { side: -1 | 1; bump: THREE.Texture }) {
+  const geometry = useMemo(() => {
+    const shape = new THREE.PlaneGeometry(W, D, 48, 8);
+    const points = shape.attributes.position;
+    for (let i = 0; i < points.count; i++) {
+      const x = points.getX(i),
+        z = -points.getY(i);
+      const distance = side === 1 ? x + W / 2 : W / 2 - x;
+      points.setXYZ(
+        i,
+        x,
+        0.067 +
+          0.026 * Math.exp(-distance / 0.22) +
+          0.006 * Math.sin((distance / W) * Math.PI),
+        z,
+      );
+    }
+    shape.computeVertexNormals();
+    return shape;
+  }, [side]);
+  useEffect(() => () => geometry.dispose(), [geometry]);
+  return (
+    <mesh position={[(side * W) / 2, 0, 0]} geometry={geometry} receiveShadow>
+      <meshStandardMaterial
+        color="#fffaf0"
+        roughness={1}
+        bumpMap={bump}
+        bumpScale={0.008}
+        side={THREE.DoubleSide}
+      />
+    </mesh>
+  );
+}
 function wrapText(
   ctx: CanvasRenderingContext2D,
   text: string,
@@ -79,7 +143,7 @@ function paperTexture(book: ScienceBook, spread: BookSpread, cover = false) {
   canvas.width = 768;
   canvas.height = 1024;
   const ctx = canvas.getContext("2d")!;
-  ctx.fillStyle = cover ? book.color : "#fbf4e5";
+  ctx.fillStyle = cover ? book.color : "#fffaf0";
   ctx.fillRect(0, 0, 768, 1024);
   ctx.strokeStyle = cover ? "#ffffff50" : "#9e8a6230";
   ctx.lineWidth = 2;
@@ -157,7 +221,7 @@ function Cover({ book, spread }: { book: ScienceBook; spread: BookSpread }) {
       rotation={[Math.PI / 2, 0, Math.PI]}
     >
       <planeGeometry args={[W + 0.15, D + 0.15]} />
-      <meshStandardMaterial map={texture} roughness={0.72} />
+      <meshStandardMaterial map={texture} roughness={0.98} />
     </mesh>
   );
 }
@@ -300,6 +364,17 @@ function FirstDraw({ onReady }: { onReady: () => void }) {
 }
 function PhysicalBook(props: PopupStageProps & { onOpenSettled: () => void }) {
   const { book, spread, open, turn, playing, zoom, value } = props;
+  const [paper, cloth] = useMemo(
+    () => [fiberTexture(), fiberTexture(true)],
+    [],
+  );
+  useEffect(
+    () => () => {
+      paper.dispose();
+      cloth.dispose();
+    },
+    [paper, cloth],
+  );
   const [hasOpened, setHasOpened] = useState(open);
   useEffect(() => {
     if (open) setHasOpened(true);
@@ -411,56 +486,85 @@ function PhysicalBook(props: PopupStageProps & { onOpenSettled: () => void }) {
   );
   return (
     <group>
-      <mesh position={[W / 2 + 0.035, -0.21, 0]} receiveShadow castShadow>
-        <boxGeometry args={[W + 0.21, 0.18, D + 0.23]} />
-        <meshStandardMaterial color={book.color} roughness={0.85} />
-      </mesh>
+      <RoundedBox
+        args={[W + 0.21, 0.18, D + 0.23]}
+        radius={0.045}
+        smoothness={3}
+        position={[W / 2 + 0.035, -0.21, 0]}
+        receiveShadow
+        castShadow
+      >
+        <meshStandardMaterial
+          color={book.color}
+          roughness={1}
+          bumpMap={cloth}
+          bumpScale={0.018}
+        />
+      </RoundedBox>
       <mesh position={[W / 2, -0.06, 0]} receiveShadow castShadow>
         <boxGeometry args={[W, 0.22, D]} />
-        <meshStandardMaterial color="#e5d8bb" roughness={0.98} />
+        <meshStandardMaterial
+          color="#eee5d3"
+          roughness={1}
+          bumpMap={paper}
+          bumpScale={0.012}
+        />
       </mesh>
-      {[1, 2, 3, 4, 5].map((i) => (
-        <mesh key={i} position={[W / 2, -0.13 + i * 0.034, 0.01]}>
-          <boxGeometry args={[W + 0.006 * (i % 2), 0.005, D + 0.009]} />
-          <meshStandardMaterial color="#c8b996" roughness={1} />
+      {Array.from({ length: 18 }, (_, i) => (
+        <mesh key={i} position={[W / 2, -0.16 + i * 0.012, 0.004]}>
+          <boxGeometry args={[W + 0.003 * (i % 3), 0.0018, D + 0.006]} />
+          <meshStandardMaterial
+            color={i % 3 ? "#d6cbb6" : "#f8f0e1"}
+            roughness={1}
+          />
         </mesh>
       ))}
-      <mesh
-        position={[W / 2, 0.062, 0]}
-        rotation={[-Math.PI / 2, 0, 0]}
-        receiveShadow
-      >
-        <planeGeometry args={[W, D]} />
-        <meshStandardMaterial color="#fff8e9" roughness={0.95} />
-      </mesh>
+      <PaperSurface side={1} bump={paper} />
       <mesh position={[0, -0.08, 0]} rotation={[Math.PI / 2, 0, 0]}>
         <cylinderGeometry args={[0.13, 0.13, D + 0.12, 18]} />
-        <meshStandardMaterial color={book.color} />
+        <meshStandardMaterial
+          color={book.color}
+          roughness={1}
+          bumpMap={cloth}
+          bumpScale={0.018}
+        />
       </mesh>
       <group ref={left} rotation={[0, 0, open ? 0 : -Math.PI]}>
-        <mesh position={[-W / 2 - 0.035, -0.19, 0]} castShadow receiveShadow>
-          <boxGeometry args={[W + 0.21, 0.18, D + 0.23]} />
-          <meshStandardMaterial color={book.color} roughness={0.85} />
-        </mesh>
+        <RoundedBox
+          args={[W + 0.21, 0.18, D + 0.23]}
+          radius={0.045}
+          smoothness={3}
+          position={[-W / 2 - 0.035, -0.19, 0]}
+          castShadow
+          receiveShadow
+        >
+          <meshStandardMaterial
+            color={book.color}
+            roughness={1}
+            bumpMap={cloth}
+            bumpScale={0.018}
+          />
+        </RoundedBox>
         <Cover book={book} spread={spread} />
         <mesh position={[-W / 2, -0.04, 0]} castShadow>
           <boxGeometry args={[W, 0.2, D]} />
-          <meshStandardMaterial color="#e6d9bd" roughness={0.98} />
+          <meshStandardMaterial
+            color="#eee5d3"
+            roughness={1}
+            bumpMap={paper}
+            bumpScale={0.012}
+          />
         </mesh>
-        {[1, 2, 3, 4, 5].map((i) => (
-          <mesh key={i} position={[-W / 2, -0.12 + i * 0.034, 0.005]}>
-            <boxGeometry args={[W, 0.005, D + 0.006]} />
-            <meshStandardMaterial color="#c8b996" />
+        {Array.from({ length: 18 }, (_, i) => (
+          <mesh key={i} position={[-W / 2, -0.14 + i * 0.012, 0.004]}>
+            <boxGeometry args={[W + 0.003 * (i % 3), 0.0018, D + 0.006]} />
+            <meshStandardMaterial
+              color={i % 3 ? "#d6cbb6" : "#f8f0e1"}
+              roughness={1}
+            />
           </mesh>
         ))}
-        <mesh
-          position={[-W / 2, 0.067, 0]}
-          rotation={[-Math.PI / 2, 0, 0]}
-          receiveShadow
-        >
-          <planeGeometry args={[W, D]} />
-          <meshStandardMaterial color="#fff8e9" roughness={0.95} />
-        </mesh>
+        <PaperSurface side={-1} bump={paper} />
         {open && (
           <Html
             transform
@@ -482,6 +586,17 @@ function PhysicalBook(props: PopupStageProps & { onOpenSettled: () => void }) {
       <mesh position={[0.025, 0.1, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <planeGeometry args={[0.16, D]} />
         <meshBasicMaterial color="#6d5c3c" transparent opacity={0.15} />
+      </mesh>
+      <mesh
+        position={[0.16, -0.19, 3.68]}
+        rotation={[0.16, 0.04, 0]}
+        castShadow
+      >
+        <boxGeometry args={[0.14, 0.014, 1.13]} />
+        <meshStandardMaterial
+          color={book.id === "biology" ? "#bd8969" : "#547963"}
+          roughness={1}
+        />
       </mesh>
       {open && (
         <>
@@ -607,11 +722,14 @@ export default function PopupBookStage(props: PopupStageProps) {
         );
       }}
     >
-      <color attach="background" args={["#e7dfd0"]} />
-      <ambientLight intensity={1.65} />
+      <color attach="background" args={["#e8ede5"]} />
+      <fog attach="fog" args={["#e8ede5", 28, 65]} />
+      <hemisphereLight args={["#fff7e7", "#718779", 1.1]} />
+      <ambientLight intensity={0.5} />
+      <BookEnvironment />
       <directionalLight
         position={[-4, 12, 7]}
-        intensity={2.5}
+        intensity={3}
         castShadow
         shadow-mapSize={[1024, 1024]}
         shadow-camera-left={-12}
@@ -619,22 +737,18 @@ export default function PopupBookStage(props: PopupStageProps) {
         shadow-camera-top={12}
         shadow-camera-bottom={-12}
         shadow-bias={-0.0005}
+        shadow-radius={4}
       />
-      <directionalLight position={[6, 5, -6]} intensity={1.1} />
+      <directionalLight position={[6, 5, -6]} intensity={0.8} color="#e5efff" />
       <mesh
-        position={[0, -0.45, 0]}
+        position={[0, -0.74, 0]}
         rotation={[-Math.PI / 2, 0, 0]}
         receiveShadow
       >
         <planeGeometry args={[130, 130]} />
-        <meshStandardMaterial color="#e8dfce" roughness={0.95} />
+        <meshStandardMaterial color="#e8ede5" roughness={1} />
       </mesh>
-      {[-8, -4, 0, 4, 8].map((x) => (
-        <mesh key={x} position={[x, -0.447, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-          <planeGeometry args={[0.012, 60]} />
-          <meshStandardMaterial color="#cfc2aa" transparent opacity={0.3} />
-        </mesh>
-      ))}
+      <BookScenery subject={props.book.id} playing={props.playing} />
       <PhysicalBook {...props} onOpenSettled={() => setSettled(true)} />
       <BookCamera
         view={

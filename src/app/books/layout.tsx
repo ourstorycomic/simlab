@@ -1,6 +1,7 @@
 import "./books.css";
 import "./popup-book.css";
 import "./native-physics.css";
+import "./science-book.css";
 export default function BooksLayout({
   children,
 }: {

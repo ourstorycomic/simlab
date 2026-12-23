@@ -160,17 +160,236 @@
   width: min(280px, calc(100vw - 24px));
   left: auto;
 }
-.simlab-reader .side-cards.mini > :not(.notice-toggle) {
-  max-height: 44px;
-  padding-block: 10px;
+.simlab-reader .side-cards[hidden] {
+  display: none !important;
 }
-.simlab-reader .side-cards.mini .stage-status {
-  display: -webkit-box;
-  -webkit-line-clamp: 1;
-  -webkit-box-orient: vertical;
-  line-height: 20px;
-  height: 42px;
-  max-height: 42px;
+.simlab-reader .reader-observations {
+  position: fixed;
+  z-index: 20;
+  top: 60px;
+  right: 12px;
+  width: min(310px, calc(100vw - 24px));
+  background: white;
+  border: 1px solid #cbdace;
+  border-radius: 8px;
+  color: #284633;
+  box-shadow: 0 2px 9px #26493112;
+  font:
+    13px/1.7 "Be Vietnam Pro",
+    sans-serif;
+  overflow-wrap: anywhere;
+}
+.simlab-reader .reader-observations[hidden] {
+  display: none;
+}
+.reader-observations > summary {
+  padding: 10px 12px;
+  cursor: pointer;
+  min-height: 44px;
+  box-sizing: border-box;
+}
+.reader-observations > summary strong {
+  font-size: 13px;
+}
+.reader-observations > summary span {
+  float: right;
+  font-size: 11px;
+  color: #597763;
+}
+.reader-observations:not([open]) .reader-disclosure-close,
+.reader-observations[open] .reader-disclosure-open {
+  display: none;
+}
+.reader-observations-body {
+  max-height: min(60dvh, 460px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-top: 1px solid #e1e9e2;
+}
+.simlab-reader .reader-observations :is(.stage-status, .info-card) {
+  position: static;
+  display: block;
+  width: auto;
+  height: auto;
+  max-height: none;
+  padding: 12px;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: visible;
+  white-space: normal;
+  font-size: 13px;
+  line-height: 1.8;
+}
+.simlab-reader .reader-observations :is(.stage-status, .info-card)[hidden] {
+  display: none;
+}
+.reader-observations :is(h4, p, div) {
+  white-space: normal;
+}
+.reader-observations .info-x {
+  float: right;
+  min-width: 32px;
+  min-height: 32px;
+}
+.simlab-reader .science-source {
+  font-size: 0.78em;
+  margin-top: 22px;
+}
+.simlab-reader .science-quiz fieldset {
+  border: 0;
+  padding: 0;
+  margin: 20px 0 30px;
+  min-width: 0;
+}
+.simlab-reader .science-quiz legend {
+  font-weight: 650;
+  line-height: 1.7;
+  margin-bottom: 12px;
+}
+.simlab-reader .science-quiz label {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 8px 0;
+  padding: 10px;
+  border: 1px solid #d2dfd2;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.simlab-reader .science-quiz label:has(input:checked) {
+  border-color: #487e5d;
+  background: #eaf3e8;
+}
+.simlab-reader .science-quiz input {
+  accent-color: #206447;
+}
+.simlab-reader .science-feedback {
+  font-size: 0.9em;
+  background: #edf3e8;
+  padding: 12px;
+}
+.simlab-reader .science-quiz [hidden] {
+  display: none;
+}
+.reader-hover-hint {
+  position: absolute;
+  z-index: 12;
+  bottom: 75px;
+  left: 16px;
+  max-width: calc(100% - 32px);
+  padding: 7px 12px;
+  border: 1px solid #bdd3bd;
+  border-radius: 6px;
+  color: #35563d;
+  background: #fffffff2;
+  font:
+    12px/1.6 "Be Vietnam Pro",
+    sans-serif;
+  pointer-events: none;
+}
+.reader-hover-hint[hidden] {
+  display: none;
+}
+.science-model-views {
+  display: flex;
+  gap: 3px;
+  align-items: center;
+  padding: 3px;
+  border: 1px solid #c6d8c6;
+  border-radius: 7px;
+  background: #f9fcf7f2;
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+.science-model-views button {
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: #46634c;
+  font:
+    500 12px/1.5 "Be Vietnam Pro",
+    sans-serif;
+  min-height: 38px;
+  padding: 7px 10px;
+  cursor: pointer;
+  transition:
+    background-color 0.16s ease,
+    color 0.16s ease;
+}
+.science-model-views button:hover {
+  background: #e4efe1;
+}
+.science-model-views button[aria-pressed="true"] {
+  color: #fff;
+  background: #286747;
+  border-color: #286747;
+}
+.science-model-views button:active {
+  background: #174e32;
+  color: #fff;
+}
+@media (max-width: 600px) {
+  .science-model-views button {
+    font-size: 11px;
+    min-height: 40px;
+    padding: 7px;
+  }
+}
+.reader-tap-feedback {
+  position: absolute;
+  z-index: 15;
+  pointer-events: none;
+  width: 24px;
+  height: 24px;
+  margin: -12px 0 0 -12px;
+  border: 1.5px solid #4e8b66;
+  border-radius: 50%;
+  animation: reader-tap 0.4s ease-out forwards;
+}
+@keyframes reader-tap {
+  from {
+    transform: scale(0.5);
+    opacity: 0.8;
+  }
+  to {
+    transform: scale(2.3);
+    opacity: 0;
+  }
+}
+.simlab-reader :is(.pill, .lesson-card, .set-opt, .opt) {
+  transition:
+    background-color 0.16s ease,
+    border-color 0.16s ease,
+    box-shadow 0.16s ease;
+}
+.simlab-reader :is(.pill, .lesson-card, .opt):hover:not(:disabled) {
+  box-shadow: 0 3px 10px #234b3020;
+  border-color: #79a685;
+}
+.simlab-reader :is(button, input):focus-visible {
+  outline: 2px solid #39845c;
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .reader-tap-feedback {
+    display: none;
+  }
+  .simlab-reader :is(.pill, .lesson-card, .set-opt, .opt) {
+    transition: none;
+  }
+}
+.simlab-reader,
+.simlab-reader * {
+  overflow-anchor: none;
+}
+.simlab-reader .split-handle {
+  touch-action: none;
+  transition: none;
+  user-select: none;
+}
+.simlab-reader.splitting .stage-wrap {
+  transition: none !important;
 }
 .simlab-reader .bar {
   background: #fff;
@@ -346,8 +565,254 @@
     width: 44px;
     background: #50745b;
   }
+  .simlab-reader.flat .reader-observations {
+    position: relative;
+    inset: auto;
+    margin: 18px 12px 0;
+    width: auto;
+    z-index: 2;
+  }
+  .simlab-reader.flat.flat-wide .reader-observations {
+    margin-right: calc(var(--stage-w, 56vw) + 12px);
+  }
+  .simlab-reader.flat .reader-observations-body {
+    max-height: 45dvh;
+  }
   .simlab-reader.flat .flat-caption {
     color: #496b53;
     font-size: 13px;
   }
+}
+
+/* Only primary actions occupy the canvas; secondary controls open on demand. */
+.simlab-reader .stage-controls.reader-docked-controls {
+  left: 50%;
+  right: auto;
+  bottom: 10px;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 24px);
+  max-height: none;
+  padding: 6px;
+  display: block;
+  background: #fffef8f5;
+  border: 1px solid #c9d9c8;
+  border-radius: 9px;
+  box-shadow: 0 3px 14px #24452f14;
+}
+.reader-primary-controls {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+.simlab-reader .reader-primary-controls > .pill {
+  min-height: 38px;
+  padding: 7px 13px;
+  font-size: 12px;
+  box-shadow: none;
+  flex-shrink: 0;
+  max-width: min(180px, 36vw);
+  white-space: normal;
+}
+.simlab-reader .reader-primary-controls > .ctl-group {
+  min-height: 38px;
+  padding: 5px 9px;
+  font-size: 12px;
+  border: 0;
+  box-shadow: none;
+  gap: 6px;
+  flex-wrap: wrap;
+  max-width: 340px;
+  min-width: 0;
+}
+.simlab-reader .reader-primary-controls > .ctl-group input[type="range"] {
+  width: 100px;
+  min-width: 64px;
+  flex: 1;
+}
+.reader-more-controls {
+  position: static;
+  flex-shrink: 0;
+}
+.reader-more-controls > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 7px 11px;
+  border: 1px solid #d2dece;
+  border-radius: 5px;
+  cursor: pointer;
+  font:
+    500 12px/1.5 "Be Vietnam Pro",
+    sans-serif;
+  color: #315b41;
+  background: #f3f7ef;
+  list-style: none;
+}
+.reader-more-controls > summary:after {
+  content: "+";
+  font-size: 16px;
+}
+.reader-more-controls[open] > summary:after {
+  content: "−";
+}
+.reader-more-controls > summary::-webkit-details-marker {
+  display: none;
+}
+.reader-more-controls > summary:hover {
+  background: #e4eedf;
+}
+.reader-extra-controls {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 10px);
+  width: min(340px, calc(100vw - 24px));
+  max-height: min(360px, 55dvh);
+  overflow: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid #c5d6c4;
+  border-radius: 9px;
+  background: #fffefb;
+  box-shadow: 0 8px 30px #1c452c28;
+}
+.simlab-reader .reader-extra-controls > .pill {
+  text-align: left;
+  min-height: 38px;
+  padding: 8px 11px;
+  font-size: 12px;
+  box-shadow: none;
+}
+.simlab-reader .reader-extra-controls > .ctl-group {
+  flex-wrap: wrap;
+  min-height: 40px;
+  font-size: 12px;
+}
+.simlab-reader .reader-extra-controls .science-model-views {
+  justify-content: flex-start;
+}
+.simlab-reader .reader-observations:not([open]) {
+  width: max-content;
+  max-width: calc(100vw - 24px);
+}
+.simlab-reader .reader-observations:not([open]) .reader-disclosure-open {
+  display: none;
+}
+.simlab-reader .reader-observations:not([open]) summary {
+  min-height: 38px;
+  padding: 7px 11px;
+}
+.reader-hover-hint {
+  bottom: 78px;
+}
+@media (max-width: 600px) {
+  .simlab-reader .stage-controls.reader-docked-controls {
+    max-width: calc(100% - 16px);
+    padding: 5px;
+    bottom: 10px;
+  }
+  .reader-primary-controls {
+    gap: 4px;
+  }
+  .simlab-reader .reader-primary-controls > .pill {
+    padding: 7px 9px;
+    min-height: 40px;
+    font-size: 11px;
+  }
+  .simlab-reader .reader-primary-controls > .ctl-group {
+    font-size: 10px;
+    max-width: 200px;
+    padding: 3px 5px;
+    min-height: 40px;
+    gap: 3px;
+  }
+  .simlab-reader .reader-primary-controls > .ctl-group input[type="range"] {
+    width: 80px;
+  }
+  .reader-more-controls > summary {
+    padding: 7px;
+    font-size: 10px;
+    min-height: 40px;
+    gap: 4px;
+  }
+}
+
+.reader-primary-controls:has(.activity-brief) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 5px 8px;
+  width: min(560px, calc(100vw - 40px));
+}
+.reader-primary-controls > .activity-brief {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  min-width: 0;
+  font:
+    500 11px/1.6 "Be Vietnam Pro",
+    sans-serif;
+  color: #3c6047;
+  padding: 1px 4px 4px;
+  border-bottom: 1px solid #e1e9dc;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.reader-primary-controls:has(.activity-brief) > .pill {
+  grid-row: 2;
+  grid-column: 1;
+}
+.reader-primary-controls:has(.activity-brief) > .ctl-group {
+  grid-row: 2;
+  grid-column: 2;
+  max-width: none;
+}
+.reader-primary-controls:has(.activity-brief) > .reader-more-controls {
+  grid-row: 2;
+  grid-column: 3;
+}
+.science-page-activity {
+  border-left: 3px solid #538361;
+  padding: 1px 0 1px 16px;
+  margin: 0 0 22px;
+}
+.science-page-activity h3 {
+  margin-top: 0;
+}
+@media (max-width: 600px) {
+  .reader-primary-controls:has(.activity-brief) {
+    width: calc(100vw - 38px);
+    gap: 4px;
+  }
+  .reader-primary-controls > .activity-brief {
+    font-size: 10px;
+  }
+}
+
+/* On page open the model runs by itself; only a small exploration affordance remains. */
+.simlab-reader .reader-primary-controls:has(.activity-brief) {
+  display: flex;
+  align-items: center;
+  width: min(600px, calc(100vw - 40px));
+}
+.simlab-reader .reader-primary-controls > .activity-brief {
+  flex: 1;
+  border: 0;
+  padding: 2px 5px;
+  -webkit-line-clamp: 2;
+}
+.simlab-reader .reader-docked-controls:has(.activity-brief) {
+  padding: 5px;
+  background: #fffef7ec;
+  border: 1px solid #d2deca;
+  box-shadow: 0 2px 8px #254c3010;
+}
+.simlab-reader .reader-primary-controls [data-reader-playback] {
+  display: none !important;
 }
