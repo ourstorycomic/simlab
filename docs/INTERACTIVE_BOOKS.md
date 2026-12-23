@@ -2,6 +2,14 @@
 
 The library is at `/books`. The initial edition contains three original, supplemental THPT books, six lessons each, with 36 self-check questions. It is explicitly presented as an 18-lesson starting collection, not a complete replacement for official textbooks.
 
+## Physical popup reader
+
+The default reader now renders one physical hardcover book in a shared Three.js scene. Each lesson is typeset across six consecutive spreads: question, foundations, explanation, key relationship, structure/function connections and self-check. The left-page DOM text is transformed into the book's paper plane; the actual existing 3D models rise from the opposite paper surface in that same scene. A curved mesh leaf crosses the fixed spine, folds the model down at the midpoint, changes the active spread once, then raises the model again. Covers and paper stacks have depth, with a desk and shadows. Camera presets offer the whole book, a close reading view and a model view. On narrow screens the close reading view is selected.
+
+Use the printed page edge controls, persistent previous/next controls, arrow keys or a horizontal swipe on paper. The table of contents opens a native dialog; annotations and bookmarks retain account-separated browser storage. Resume restores the exact spread. Reduced motion changes pages immediately. `?view=flat` preserves the accessible flat reader. Loading/graphics failure leaves readable paper content available; it does not claim that the GPU rendered successfully. The reference archive remains untouched and is not bundled or published.
+
+`scripts/test-popup-books.tsx` checks all 108 spreads against the authored lesson data, physical sheet geometry and spine constraints, frame-independent turn timing, popup collapse, exact spread restoration and 24 camera/aspect combinations. These are code/geometry checks and do not replace interactive browser testing.
+
 ## Reference and independent implementation
 
 The local `superbook3d-local/README.md` identifies the reference as a public-site archive and explicitly provides no redistribution permission for its original brand, source, books or artwork. It was inspected to understand shelf navigation, a reader with table of contents, a live model alongside text, self-check activities and browser progress. No reference code, content, cover, font or model was copied into the application. SimLab implements those mechanisms independently in React with new lesson text, its existing licensed model inventory and original procedural diagrams. Do not stage or publish the reference archive.

@@ -28,7 +28,7 @@
     "test:realtime:live": "node --experimental-websocket --import tsx scripts/test-remote-realtime.ts --live",
     "test:phone:hand": "tsx scripts/test-phone-upright.ts && tsx scripts/test-phone-hand.tsx",
     "test:account:ui": "tsx scripts/test-account-dialogs.tsx",
-    "test:books": "tsx scripts/test-books.tsx",
+    "test:books": "tsx scripts/test-books.tsx && tsx scripts/test-popup-books.tsx",
     "test:books:http": "tsx scripts/test-books-http.ts"
   },
   "dependencies": {

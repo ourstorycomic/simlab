@@ -11,13 +11,15 @@ import {
   ANIMAL_CELL_ORGANELLES,
 } from "@/components/biology/data/organellesData";
 
-interface SceneProps {
+export interface SceneProps {
   lesson: BookLesson;
   value: number;
   playing: boolean;
   selected: number;
   onSelect: (index: number) => void;
   view: number;
+  embedded?: boolean;
+  onEmbeddedBounds?: (bounds: THREE.Box3) => void;
 }
 const blue = "#2454d6",
   orange = "#db663b";
@@ -72,6 +74,7 @@ function Marker({
         type="button"
         className={`book-model-marker ${selected === index ? "is-selected" : ""}`}
         aria-label={`Khám phá ${label}`}
+        onPointerDown={(event) => event.stopPropagation()}
         aria-pressed={selected === index}
         onClick={() => onSelect(index)}
       >
@@ -640,6 +643,8 @@ function BiologicalModel({
   playing,
   selected,
   onSelect,
+  embedded = false,
+  onEmbeddedBounds,
 }: SceneProps) {
   const { scene } = useGLTF(lesson.model!);
   const { camera, size, controls, invalidate } = useThree();
@@ -657,6 +662,10 @@ function BiologicalModel({
     return { clone, center, scale, modelBounds };
   }, [scene]);
   useEffect(() => {
+    if (embedded) onEmbeddedBounds?.(modelBounds);
+  }, [embedded, modelBounds, onEmbeddedBounds]);
+  useEffect(() => {
+    if (embedded) return;
     const frame = frameBookScene(
       lesson.scene,
       size.width / Math.max(1, size.height),
@@ -685,6 +694,7 @@ function BiologicalModel({
     modelBounds,
     lesson.scene,
     invalidate,
+    embedded,
   ]);
   useFrame((_, dt) => {
     t.current = advanceBookClock(t.current, dt, playing);
@@ -769,7 +779,7 @@ class ModelBoundary extends React.Component<
     );
   }
 }
-function Contents(props: SceneProps) {
+export function BookModelContent(props: SceneProps) {
   const { lesson, value, playing } = props;
   if (lesson.model)
     return (
@@ -859,7 +869,7 @@ export default function BookScene(props: SceneProps) {
       <ambientLight intensity={1.8} />
       <directionalLight position={[3, 5, 4]} intensity={2.5} />
       <directionalLight position={[-3, 1, -2]} intensity={1} />
-      <Contents key={props.view} {...props} />
+      <BookModelContent key={props.view} {...props} />
       <ResetCamera view={props.view} lesson={props.lesson} />
       <OrbitControls
         key={props.view}

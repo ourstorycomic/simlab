@@ -9,6 +9,11 @@ async function main() {
       );
       assert.equal(response.status, 200, lesson.id);
       const html = await response.text();
+      assert.match(
+        html,
+        /class="popup-reader /,
+        "the default experience is the physical popup book",
+      );
       assert.ok(
         html.includes(lesson.title) && html.includes(lesson.formula),
         lesson.id,
@@ -30,6 +35,23 @@ async function main() {
         );
     }
   }
+  for (let page = 1; page <= 6; page++) {
+    const response = await fetch(
+      `${origin}/books/physics?lesson=con-lac&page=${page}`,
+    );
+    assert.equal(response.status, 200);
+    const html = await response.text();
+    assert.ok(
+      html.includes(`popup-paper-body leaf-${page - 1}`),
+      `specific paper spread ${page} renders`,
+    );
+  }
+  const flat = await fetch(`${origin}/books/physics?lesson=con-lac&view=flat`);
+  assert.equal(flat.status, 200);
+  assert.ok(
+    (await flat.text()).includes('class="book-reader subject-physics'),
+    "the accessible flat reader remains available",
+  );
   const shelf = await fetch(`${origin}/books`);
   assert.equal(shelf.status, 200);
   const html = await shelf.text();

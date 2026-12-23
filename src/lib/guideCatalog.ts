@@ -29,6 +29,13 @@ const define = (
 });
 
 export const guides = {
+  popupBook: {
+    ...define("books-popup-reader", [
+      [".popup-desk", "Mở cuốn sách", "Bấm Mở cuốn sách. Trang chữ nằm bên trái, mô hình dựng lên từ trang giấy bên phải. Đọc gần giúp phóng lớn phần chữ.", "observe"],
+      [".popup-turn-controls", "Lật từng trang giấy", "Dùng Trang trước, Lật trang hoặc phím mũi tên. Mỗi bài có các trang đặt câu hỏi, lý giải, quan sát và tự kiểm tra.", "choose"],
+      [".popup-tools", "Thử ngay trên trang sách", "Chạy mô hình và đổi thông số. Kéo ngang mô hình để xoay; chọn tên cấu trúc để đọc chức năng. Có thể chuyển sang Đọc phẳng khi cần.", "observe"],
+    ]), auto: false,
+  },
   books: {
     ...define("books-library", [
       [".books-shelf", "Chọn cuốn sách đầu tiên", "Mỗi cuốn có 6 bài mở đầu với mô hình, giải thích và câu hỏi. Bấm Mở sách để đọc; không cần đăng nhập.", "choose"],

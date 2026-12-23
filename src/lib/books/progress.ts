@@ -7,6 +7,7 @@ export interface LessonProgress {
   answers: Record<string, number>;
   bookmark: boolean;
   note: string;
+  spread: number;
 }
 export interface BookProgress {
   lastLesson: string;
@@ -18,6 +19,7 @@ export const emptyLessonProgress = (): LessonProgress => ({
   answers: {},
   bookmark: false,
   note: "",
+  spread: 0,
 });
 export const emptyBookProgress = (): BookProgress => ({
   lastLesson: "",
@@ -59,6 +61,12 @@ export function readBookProgress(
         answers,
         bookmark: saved.bookmark === true,
         note: typeof saved.note === "string" ? saved.note.slice(0, 2000) : "",
+        spread:
+          Number.isInteger(saved.spread) &&
+          saved.spread >= 0 &&
+          saved.spread <= 5
+            ? saved.spread
+            : 0,
       };
     }
     result.lastLesson = book.lessons.some(

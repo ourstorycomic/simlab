@@ -28,7 +28,7 @@ function ShelfBook({ book }: { book: ScienceBook }) {
     <article className={`shelf-book subject-${book.id}`}>
       <Link
         className="shelf-cover-link"
-        href={`/books/${book.id}${current ? `?lesson=${current.id}` : ""}`}
+        href={`/books/${book.id}${current ? `?lesson=${current.id}&page=${(progress.lessons[current.id]?.spread || 0) + 1}` : ""}`}
         aria-label={`Mở sách ${book.title}`}
       >
         <BookCover book={book} />
@@ -50,7 +50,7 @@ function ShelfBook({ book }: { book: ScienceBook }) {
         </div>
         <Link
           className="book-button book-button-primary"
-          href={`/books/${book.id}${current ? `?lesson=${current.id}` : ""}`}
+          href={`/books/${book.id}${current ? `?lesson=${current.id}&page=${(progress.lessons[current.id]?.spread || 0) + 1}` : ""}`}
         >
           <BookOpen size={17} />
           {current ? "Đọc tiếp" : "Mở sách"}
@@ -117,7 +117,7 @@ export default function Bookshelf() {
           <p>
             3 cuốn sách · 18 bài mở đầu
             <br />
-            Mô hình 3D, câu hỏi và sổ ghi chú trong từng bài.
+            Lật trang giấy, xem mô hình dựng lên và ghi chú trong từng bài.
           </p>
           <span className="books-touch-note">
             <MousePointer2 size={16} /> Chuột, bàn phím & cảm ứng
