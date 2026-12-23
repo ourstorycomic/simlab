@@ -42,6 +42,7 @@ export default function PracticeFooter({
         </nav>
         <nav aria-label="Dạy và học">
           <h2>Dạy và học</h2>
+          <Link href="/books">Sách tương tác <ArrowUpRight size={13} /></Link>
           <Link href="/dashboard/teacher">
             Dành cho giáo viên <ArrowUpRight size={13} />
           </Link>

@@ -29,7 +29,8 @@ export type NavSubject =
   | "minigame"
   | "dashboard"
   | "home"
-  | "start";
+  | "start"
+  | "books";
 interface UnifiedNavbarProps {
   currentSubject?: NavSubject;
   centerContent?: React.ReactNode;
@@ -40,6 +41,7 @@ interface UnifiedNavbarProps {
 const links = [
   { id: "start", label: "Bắt đầu", href: "/start", icon: Compass },
   { id: "home", label: "Trang chủ", href: "/", icon: BookOpen },
+  { id: "books", label: "Sách tương tác", href: "/books", icon: BookOpen },
   { id: "chemistry", label: "Hóa học", href: "/lab", icon: FlaskConical },
   { id: "physics", label: "Vật lý", href: "/physics", icon: Atom },
   { id: "biology", label: "Sinh học", href: "/biology", icon: Dna },
@@ -67,7 +69,7 @@ export default function WorkspaceNavbar({
   const menuRef = useRef<HTMLDivElement>(null);
   const active =
     currentSubject ||
-    (pathname?.startsWith("/start") ? "start" : pathname?.startsWith("/lab/3d")
+    (pathname?.startsWith("/books") ? "books" : pathname?.startsWith("/start") ? "start" : pathname?.startsWith("/lab/3d")
       ? "3d"
       : pathname?.startsWith("/lab")
         ? "chemistry"

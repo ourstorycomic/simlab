@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowRight, Atom, Box, Check, Dna, FlaskConical, GraduationCap, MousePointer2, Play, Users } from "lucide-react";
+import { ArrowRight, Atom, BookOpen, Box, Check, Dna, FlaskConical, GraduationCap, MousePointer2, Play, Users } from "lucide-react";
 import WorkspaceNavbar from "@/components/workspace/WorkspaceNavbar";
 import PracticeFooter from "@/components/workspace/PracticeFooter";
 import PhysicsLessonIllustration from "@/components/workspace/PhysicsLessonIllustration";
@@ -17,6 +17,7 @@ export default function StartPage(){
     <main className="start-main" id="main-content">
       <div className="start-heading"><span className="page-eyebrow">BẮT ĐẦU VỚI SIMLAB</span><h1>Buổi thực hành đầu tiên của bạn.</h1><p>Chọn một bài dưới đây. Dụng cụ đã được chuẩn bị sẵn, bạn chỉ cần làm theo chỉ dẫn trên màn hình.</p></div>
       <div className="start-access-note"><MousePointer2 size={18}/><span>Dùng được ngay bằng <b>chuột hoặc cảm ứng</b>. Điện thoại và camera là cách điều khiển bổ sung.</span><span><Check size={16}/> Không cần đăng nhập để thử</span></div>
+      <Link className="start-book-entry" href="/books"><BookOpen size={25}/><span><strong>Muốn hiểu kiến thức trước khi thực hành?</strong><small>Mở sách tương tác Hóa · Lý · Sinh. Đọc bài, chạm mô hình và tự kiểm tra.</small></span><span>Chọn sách <ArrowRight size={18}/></span></Link>
       <section aria-labelledby="first-practice-title">
         <div className="start-section-heading"><h2 id="first-practice-title">Chọn bài đầu tiên</h2><span>3 gợi ý dễ làm quen</span></div>
         <nav className="start-subject-jumps" aria-label="Chọn nhanh môn thực hành"><a href="#start-chemistry"><FlaskConical size={16}/> Hóa học</a><a href="#start-physics"><Atom size={16}/> Vật lý</a><a href="#start-biology"><Dna size={16}/> Sinh học</a></nav>

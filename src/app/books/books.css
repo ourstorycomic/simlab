@@ -1,0 +1,2205 @@
+.books-page,
+.book-reader {
+  --book-ink: #172b4b;
+  --book-muted: #52647e;
+  --book-line: #d5dfed;
+  --book-accent: #2454d6;
+  --book-soft: #e9efff;
+  color: var(--book-ink);
+  font-family: "SimLab Sans", "Segoe UI", sans-serif;
+  font-synthesis: none;
+  line-height: 1.65;
+  background: #f5f7fc;
+  color-scheme: light;
+}
+.subject-physics {
+  --book-accent: #2454d6;
+  --book-soft: #e9efff;
+}
+.subject-chemistry {
+  --book-accent: #b74321;
+  --book-soft: #fff0e9;
+}
+.subject-biology {
+  --book-accent: #107b56;
+  --book-soft: #e4f5ec;
+}
+:is(.books-page, .book-reader) :is(button, input, textarea) {
+  font: inherit;
+}
+:is(.books-page, .book-reader) button {
+  cursor: pointer;
+}
+:is(.books-page, .book-reader) button:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+:is(.books-page, .book-reader) :is(a, button, input, textarea):focus-visible {
+  outline: 3px solid #2454d6;
+  outline-offset: 4px;
+}
+:is(.books-page, .book-reader) h1,
+:is(.books-page, .book-reader) h2,
+:is(.books-page, .book-reader) h3 {
+  font-family: inherit;
+  letter-spacing: -0.025em;
+  font-weight: 700;
+  color: var(--book-ink);
+}
+.book-eyebrow,
+.book-section-no {
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 0.12em;
+  color: var(--book-accent);
+  line-height: 1.6;
+}
+.book-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border: 1px solid #c9d5e7;
+  border-radius: 6px;
+  background: white;
+  color: var(--book-ink);
+  font-size: 13px !important;
+  font-weight: 650;
+  min-height: 44px;
+  padding: 10px 16px;
+  line-height: 1.5;
+  text-align: center;
+  text-decoration: none;
+  transition:
+    background 0.15s,
+    box-shadow 0.15s;
+}
+.book-button:hover {
+  background: #f1f5ff;
+}
+.book-button-primary {
+  background: var(--book-accent);
+  border-color: var(--book-accent);
+  color: #fff;
+}
+.book-button-primary:hover {
+  background: var(--book-accent);
+  filter: brightness(0.92);
+  color: white;
+  box-shadow: 0 3px 10px #19345a20;
+}
+.book-icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  min-height: 42px;
+  flex-shrink: 0;
+  border: 1px solid #cbd7e8;
+  background: #fff;
+  color: #344d72;
+  border-radius: 6px;
+}
+.book-icon-button:hover {
+  background: #e9efff;
+}
+.book-text-link {
+  display: inline-flex;
+  gap: 12px;
+  align-items: center;
+  color: #2454d6;
+  font-size: 14px;
+  font-weight: 700;
+  border-bottom: 1px solid #2454d6;
+  padding-bottom: 6px;
+}
+.books-library {
+  max-width: 1440px;
+  margin: auto;
+  padding: 0 44px 36px;
+}
+.books-library-top {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  gap: 60px;
+  padding: 44px 0 38px;
+  align-items: center;
+  border-bottom: 1px solid #c9d5e7;
+}
+.books-library-top h1 {
+  font-size: clamp(32px, 3.65vw, 53px);
+  line-height: 1.22;
+  margin: 16px 0 18px;
+  letter-spacing: -1.9px;
+}
+.books-library-top h1 em {
+  font-style: normal;
+  color: #2454d6;
+}
+.books-library-top > div > p {
+  font-size: 15px;
+  line-height: 1.9;
+  color: #52647e;
+  margin: 0 0 20px;
+}
+.books-editor-note {
+  position: relative;
+  padding: 26px 32px 26px 36px;
+  border-left: 5px solid #e5a62f;
+  background: #e4ecfb;
+  border-radius: 0 6px 6px 0;
+  overflow: hidden;
+}
+.books-editor-note > svg {
+  color: #2454d6;
+  margin-bottom: 16px;
+}
+.books-editor-note h2 {
+  font-size: 27px;
+  line-height: 1.35;
+  margin-bottom: 12px;
+}
+.books-editor-note p {
+  font-size: 13px !important;
+  line-height: 1.9 !important;
+  margin-bottom: 18px !important;
+  color: #3b5376 !important;
+}
+.books-touch-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #244c9d;
+}
+.books-editor-line {
+  position: absolute;
+  right: 24px;
+  top: 30px;
+  width: 110px;
+  height: 140px;
+  border: 1px solid #adc2e8;
+  border-radius: 4px;
+  transform: rotate(12deg);
+  opacity: 0.7;
+  pointer-events: none;
+}
+.books-editor-line:after {
+  content: "";
+  position: absolute;
+  inset: 10px;
+  border-top: 3px solid #2454d6;
+  border-bottom: 1px solid #9bb3dc;
+}
+.books-collection {
+  scroll-margin-top: 125px;
+  padding-top: 32px;
+}
+.books-section-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  align-items: center;
+  margin-bottom: 25px;
+}
+.books-section-heading h2 {
+  font-size: 22px;
+  margin-top: 6px;
+}
+.book-search {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  background: white;
+  border: 1px solid #becde2;
+  border-radius: 6px;
+  padding: 0 14px;
+  width: 330px;
+  max-width: 100%;
+  height: 46px;
+  flex-shrink: 0;
+  color: #5b7190;
+}
+.book-search input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font-size: 13px;
+  color: #203754;
+}
+.books-shelf {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
+}
+.shelf-book {
+  min-width: 0;
+}
+.shelf-cover-link {
+  display: flex;
+  position: relative;
+  align-items: center;
+  justify-content: center;
+  background: #e4eaf6;
+  height: 318px;
+  perspective: 1100px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid #d2dced;
+}
+.subject-chemistry .shelf-cover-link {
+  background: #f1e7e0;
+  border-color: #e7d8cd;
+}
+.subject-biology .shelf-cover-link {
+  background: #e0eee7;
+  border-color: #cce1d4;
+}
+.science-book-cover {
+  position: relative;
+  width: 205px;
+  height: 266px;
+  transform-style: preserve-3d;
+  transform: rotateY(-17deg) rotateZ(-4deg);
+  transition: transform 0.35s;
+  filter: drop-shadow(12px 18px 12px #20365523);
+}
+.shelf-cover-link:hover .science-book-cover {
+  transform: rotateY(-7deg) rotateZ(-1deg) translateY(-5px);
+}
+.book-cover-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: #edf3ff;
+  border: 1px solid #b1c4e8;
+  border-left: 8px solid #2454d6;
+  border-radius: 2px 5px 5px 2px;
+  padding: 17px 15px 10px;
+  overflow: hidden;
+  z-index: 2;
+}
+.book-cover-spine {
+  position: absolute;
+  inset: 0;
+  transform: translateX(-12px) rotateY(-65deg);
+  transform-origin: right;
+  background: #153991;
+  width: 16px;
+}
+.book-cover-pages {
+  position: absolute;
+  right: -8px;
+  top: 3px;
+  bottom: 0;
+  width: 10px;
+  background: repeating-linear-gradient(
+    to bottom,
+    #fff 0px,
+    #fff 2px,
+    #c1cadd 3px,
+    #fff 4px
+  );
+  transform: skewY(12deg);
+  border-radius: 0 3px 3px 0;
+}
+.book-cover-imprint {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 6px;
+  letter-spacing: 0.1em;
+  color: #24478e;
+}
+.book-cover-imprint b {
+  font-size: 12px;
+  letter-spacing: -0.04em;
+  color: #18376c;
+}
+.book-cover-title {
+  margin: 21px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.book-cover-title small {
+  font-size: 7px;
+  letter-spacing: 0.15em;
+  color: #315999;
+}
+.book-cover-title strong {
+  font-size: 30px;
+  line-height: 1.3;
+  letter-spacing: -1px;
+  color: #163d91;
+}
+.book-cover-title > span {
+  font-size: 9px;
+  color: #3d5d8a;
+}
+.book-cover-art {
+  height: 115px;
+  display: grid;
+  place-items: center;
+  margin-top: 6px;
+  color: #2454d6;
+  position: relative;
+}
+.book-cover-art > svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.book-cover-art .physics-lesson-illustration {
+  display: block;
+  width: 100%;
+  height: 112px;
+}
+.book-cover-art .physics-lesson-illustration svg {
+  height: 100%;
+  width: 100%;
+}
+.book-cover-foot {
+  display: flex;
+  justify-content: space-between;
+  color: #3b5b8e;
+  font-size: 6px;
+  letter-spacing: 0.12em;
+  border-top: 1px solid #b6c9ea;
+  padding-top: 8px;
+  margin-top: auto;
+}
+.cover-chemistry .book-cover-face {
+  background: #fff5e8;
+  border-color: #dfc0a6;
+  border-left-color: #b74321;
+}
+.cover-chemistry .book-cover-spine {
+  background: #7c2c1b;
+}
+.cover-chemistry .book-cover-title strong {
+  color: #a6381e;
+}
+.cover-chemistry
+  :is(
+    .book-cover-title > span,
+    .book-cover-title small,
+    .book-cover-imprint,
+    .book-cover-foot
+  ) {
+  color: #8c523d;
+}
+.cover-chemistry .book-cover-foot {
+  border-top-color: #e5c9b4;
+}
+.cover-biology .book-cover-face {
+  background: #eef8ed;
+  border-color: #a8cdb6;
+  border-left-color: #107b56;
+}
+.cover-biology .book-cover-spine {
+  background: #0b513a;
+}
+.cover-biology .book-cover-title strong {
+  color: #0a6547;
+}
+.cover-biology
+  :is(
+    .book-cover-title > span,
+    .book-cover-title small,
+    .book-cover-imprint,
+    .book-cover-foot
+  ) {
+  color: #366c54;
+}
+.cover-biology .book-cover-foot {
+  border-top-color: #abc9b6;
+}
+.book-cover-art .book-bio-figure {
+  height: 118px;
+}
+.book-bio-figure {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.book-bio-figure img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+.shelf-open-hint {
+  position: absolute;
+  bottom: 10px;
+  right: 13px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 11px;
+  color: var(--book-accent);
+  font-weight: 650;
+}
+.shelf-book-info {
+  padding: 19px 3px 0;
+}
+.shelf-book-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  letter-spacing: 0.03em;
+  color: #53657c;
+}
+.shelf-book-meta > span:first-child {
+  color: var(--book-accent);
+  font-weight: 750;
+}
+.shelf-book-info h2 {
+  font-size: 26px;
+  margin: 6px 0 7px;
+}
+.shelf-book-info > p {
+  font-size: 13px;
+  line-height: 1.85;
+  color: #4f627d;
+  margin-bottom: 14px;
+  min-height: 49px;
+}
+.shelf-chapters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 9px;
+  font-size: 10px;
+  color: #4b6282;
+  padding-bottom: 17px;
+  min-height: 50px;
+}
+.shelf-chapters span:not(:last-child):after {
+  content: "/";
+  margin-left: 9px;
+  color: #9babbe;
+}
+.shelf-book-info > .book-button {
+  width: 100%;
+  justify-content: space-between;
+}
+.shelf-book-info > .book-button svg:first-child {
+  margin-right: auto;
+}
+.shelf-book-info > .book-button svg:last-child {
+  margin-left: auto;
+}
+.shelf-book-info .shelf-progress {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  font-size: 10px;
+  line-height: 1.7;
+  color: #566c85;
+  min-height: 0;
+  margin-top: 12px;
+}
+.shelf-progress svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.books-how {
+  margin-top: 34px;
+  padding: 27px 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 30px;
+  border-top: 1px solid #cad6e8;
+  border-bottom: 1px solid #cad6e8;
+}
+.books-how > div {
+  position: relative;
+  padding-left: 41px;
+}
+.books-how > div > span {
+  position: absolute;
+  left: 0;
+  font-size: 13px;
+  color: #2454d6;
+  font-weight: 700;
+  top: 1px;
+}
+.books-how h3 {
+  font-size: 15px;
+  margin-bottom: 6px;
+}
+.books-how p {
+  font-size: 12px;
+  line-height: 1.8;
+  color: #52647e;
+}
+.books-editorial-note {
+  font-size: 11px;
+  line-height: 1.9;
+  color: #52647e;
+  margin-top: 20px;
+  max-width: 1000px;
+}
+.book-search-results {
+  border: 1px solid #d1ddee;
+  background: white;
+  padding: 20px;
+  border-radius: 6px;
+}
+.book-search-results > p {
+  font-size: 13px;
+  color: #52647e;
+  margin-bottom: 12px;
+}
+.book-search-results > a {
+  display: grid;
+  grid-template-columns: 150px 1fr 20px;
+  gap: 20px;
+  align-items: center;
+  padding: 17px 10px;
+  border-top: 1px solid #e0e6f1;
+}
+.book-search-results > a:hover {
+  background: #edf3ff;
+}
+.book-search-results > a > span {
+  font-size: 12px;
+  color: #536784;
+}
+.book-search-results strong {
+  font-size: 14px;
+}
+/* Reader: contents stay visible on desktop; both pages receive usable space. */
+.book-reader {
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.book-reader .app-header {
+  position: relative;
+}
+.book-reader-bar {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  min-height: 58px;
+  flex-shrink: 0;
+  padding: 9px 24px;
+  background: #fff;
+  border-bottom: 1px solid var(--book-line);
+}
+.book-back-link {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13px;
+  color: #4c607b;
+}
+.book-current-title {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-width: 0;
+}
+.book-current-title > svg {
+  color: var(--book-accent);
+}
+.book-current-title strong {
+  font-size: 15px;
+}
+.book-current-title > span {
+  font-size: 12px;
+  color: #687b96;
+  border-left: 1px solid #d6dfed;
+  margin-left: 6px;
+  padding-left: 16px;
+}
+.book-reader-actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.book-saved-status {
+  font-size: 11px;
+  color: #556e8e;
+}
+.book-reading-layout {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  position: relative;
+}
+.book-toc {
+  width: 246px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border-right: 1px solid var(--book-line);
+  min-height: 0;
+  padding: 23px 16px 15px;
+}
+.book-toc-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 10px;
+  letter-spacing: 0.13em;
+  font-weight: 750;
+  color: #536787;
+  margin-bottom: 17px;
+}
+.book-toc-close {
+  display: none;
+}
+.book-toc-search {
+  border: 1px solid #cbd7e8;
+  background: #f5f8fd;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 10px;
+  border-radius: 4px;
+  margin-bottom: 17px;
+  color: #5f7291;
+}
+.book-toc-search input {
+  font-size: 12px;
+  width: 100%;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  outline: 0;
+  color: #223b62;
+}
+.book-toc nav {
+  flex: 1;
+  overflow: auto;
+  min-height: 0;
+  padding-right: 3px;
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+}
+.book-toc-chapter {
+  margin-bottom: 24px;
+}
+.book-toc-chapter h2 {
+  font-size: 12px;
+  line-height: 1.6;
+  display: flex;
+  gap: 9px;
+  margin-bottom: 8px;
+  color: #324e74;
+}
+.book-toc-chapter h2 > span {
+  font-size: 10px;
+  font-weight: 500;
+  color: #7389a7;
+}
+.book-toc-chapter button {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  text-align: left;
+  width: 100%;
+  border: 1px solid transparent;
+  background: transparent;
+  border-radius: 5px;
+  padding: 11px 8px;
+  font-size: 12px;
+  line-height: 1.65;
+  color: #405a7f;
+  margin-top: 4px;
+}
+.book-toc-chapter button:hover {
+  background: #f0f4fc;
+}
+.book-toc-chapter button[aria-current] {
+  background: var(--book-soft);
+  color: var(--book-accent);
+  border-color: color-mix(in srgb, var(--book-accent) 20%, transparent);
+  font-weight: 700;
+  box-shadow: inset 3px 0 0 var(--book-accent);
+}
+.book-toc-state {
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #c4d2e6;
+  border-radius: 50%;
+  font-size: 10px;
+  flex-shrink: 0;
+  margin-top: 2px;
+  background: white;
+  color: #607b9e;
+}
+.book-toc-chapter button[aria-current] .book-toc-state {
+  color: var(--book-accent);
+  border-color: var(--book-accent);
+}
+.book-toc-chapter small {
+  display: block;
+  font-size: 10px;
+  line-height: 1.5;
+  color: #617795;
+  font-weight: 400;
+  margin-top: 4px;
+}
+.book-toc-foot {
+  border-top: 1px solid #d9e2f0;
+  padding-top: 16px;
+  margin-top: 10px;
+  font-size: 11px;
+  color: #4b6483;
+}
+.book-toc-foot progress {
+  display: block;
+  width: 100%;
+  height: 5px;
+  appearance: none;
+  margin: 10px 0 7px;
+  border: 0;
+  border-radius: 0;
+}
+.book-toc-foot progress::-webkit-progress-bar {
+  background: #e4ebf5;
+}
+.book-toc-foot progress::-webkit-progress-value {
+  background: var(--book-accent);
+}
+.book-toc-foot small {
+  font-size: 10px;
+  color: #667d98;
+}
+.book-reading-main {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  padding: 0 24px 0;
+  background: #edf1f8;
+  scroll-behavior: smooth;
+}
+.book-lesson-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 62px;
+}
+.book-lesson-toolbar > span {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 11px;
+  color: #4b6483;
+}
+.book-lesson-toolbar > .book-bookmark {
+  margin-left: auto;
+  min-height: 35px;
+  padding: 6px 10px;
+  background: transparent;
+  border: 0;
+  font-size: 11px !important;
+  font-weight: 500;
+}
+.book-bookmark.is-marked {
+  color: var(--book-accent);
+  background: white;
+}
+.book-toc-toggle {
+  display: none;
+}
+.book-spread {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+  border: 1px solid #ccd8e9;
+  border-radius: 7px;
+  background: #fff;
+  box-shadow: 0 8px 28px #28476f0b;
+  animation: book-turn 0.25s ease-out;
+  transform-origin: left center;
+}
+.book-text-page {
+  padding: 27px 29px 32px;
+  min-width: 0;
+  position: relative;
+  border-right: 1px solid #d7e1ef;
+  background: linear-gradient(90deg, #fff 98%, #eff2f7 100%);
+  border-radius: 7px 0 0 7px;
+}
+.book-lesson-meta {
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  color: #5d7594;
+  display: flex;
+  gap: 10px;
+  margin-top: 23px;
+}
+.book-text-page h1 {
+  font-size: clamp(25px, 2.15vw, 34px);
+  line-height: 1.3;
+  margin: 9px 0 16px;
+  letter-spacing: -0.9px;
+  outline: none;
+}
+.book-opening-question {
+  font-size: 16px !important;
+  line-height: 1.7 !important;
+  color: var(--book-accent) !important;
+  font-weight: 600;
+  margin-bottom: 21px !important;
+}
+.book-text-page > p {
+  font-size: 13px;
+  line-height: 1.95;
+  color: #384f70;
+  margin: 18px 0;
+}
+.book-learning-goal {
+  border-left: 3px solid var(--book-accent);
+  background: var(--book-soft);
+  padding: 13px 15px;
+  margin: 22px 0;
+}
+.book-learning-goal > span,
+.book-formula > span,
+.book-model-task > span {
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  font-weight: 750;
+  color: var(--book-accent);
+}
+.book-learning-goal > p {
+  font-size: 12px;
+  line-height: 1.8;
+  color: #304c71;
+  margin-top: 4px;
+}
+.book-formula {
+  border-top: 1px solid #d2deee;
+  border-bottom: 1px solid #d2deee;
+  padding: 18px 0;
+  margin: 24px 0 20px;
+}
+.book-formula strong {
+  display: block;
+  font-size: 19px;
+  line-height: 1.7;
+  color: #183b70;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+  margin: 9px 0;
+  overflow-wrap: anywhere;
+}
+.book-formula p {
+  font-size: 10px;
+  line-height: 1.9;
+  color: #5b7290;
+}
+.book-takeaway {
+  display: flex;
+  gap: 10px;
+  color: var(--book-accent);
+  margin-top: 16px;
+}
+.book-takeaway svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.book-takeaway p {
+  font-size: 12px;
+  line-height: 1.85;
+  font-weight: 600;
+}
+.book-misconception {
+  font-size: 11px;
+  color: #5c5360;
+  line-height: 1.9;
+  margin-top: 22px;
+  padding: 14px;
+  background: #fff8eb;
+  border: 1px solid #efdfbc;
+  border-radius: 4px;
+}
+.book-misconception strong {
+  font-size: 11px;
+  display: block;
+  margin-bottom: 3px;
+  color: #7c5124;
+}
+.book-source-link {
+  display: flex;
+  gap: 8px;
+  font-size: 10px;
+  color: #587194;
+  align-items: center;
+  margin-top: 21px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.book-jump-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 11px;
+  font-weight: 650;
+  color: var(--book-accent);
+  margin-top: 18px;
+}
+.book-model-panel {
+  min-width: 0;
+  padding: 27px 23px;
+  background: #fcfdff;
+  border-radius: 0 7px 7px 0;
+}
+.book-model-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+}
+.book-model-top h2 {
+  font-size: 21px;
+  margin-top: 4px;
+}
+.book-view-switch {
+  display: flex;
+  border: 1px solid #cbd7e9;
+  border-radius: 5px;
+  padding: 3px;
+  background: #eef2f9;
+  gap: 3px;
+  flex-shrink: 0;
+}
+.book-view-switch button {
+  font-size: 10px;
+  padding: 5px 9px;
+  border-radius: 3px;
+  color: #577194;
+  min-height: 29px;
+}
+.book-view-switch button[aria-pressed="true"] {
+  background: #fff;
+  color: var(--book-accent);
+  font-weight: 700;
+  box-shadow: 0 1px 4px #21385a15;
+}
+.book-model-instruction {
+  font-size: 11px;
+  line-height: 1.8;
+  color: #536b8a;
+  margin: 14px 0;
+}
+.book-model-canvas {
+  height: clamp(310px, 29vw, 480px);
+  position: relative;
+  background: #edf3fb;
+  border: 1px solid #dce5f2;
+  border-radius: 5px;
+  overflow: hidden;
+  isolation: isolate;
+}
+.book-model-canvas > div:first-child {
+  width: 100%;
+  height: 100%;
+}
+.book-orbit-hint {
+  position: absolute;
+  bottom: 10px;
+  left: 10px;
+  right: 10px;
+  pointer-events: none;
+  text-align: center;
+  font-size: 9px;
+  line-height: 1.5;
+  color: #4d6586;
+  background: #ffffffd9;
+  padding: 6px 7px;
+  border-radius: 3px;
+  z-index: 20;
+}
+.book-model-marker {
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  background: white;
+  color: #315b9e;
+  border: 2px solid #648cc6;
+  font-size: 10px !important;
+  font-weight: 700;
+  box-shadow: 0 2px 7px #22436c35;
+  transition: transform 0.1s;
+}
+.book-model-marker.is-selected {
+  background: #2454d6;
+  color: white;
+  outline: 5px solid #2454d62b;
+  transform: scale(1.12);
+}
+.book-scene-label {
+  display: block;
+  white-space: nowrap;
+  font-size: 10px;
+  font-weight: 600;
+  color: #304d78;
+  background: #fffdf2df;
+  padding: 4px 8px;
+  border: 1px solid #c5d2e5;
+  border-radius: 3px;
+  pointer-events: none;
+}
+.book-scene-status {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  text-align: center;
+  padding: 20px;
+  color: #4b6487;
+  white-space: normal;
+  min-width: 190px;
+}
+.book-model-fallback {
+  padding: 10px;
+  font-size: 11px;
+  line-height: 1.7;
+  color: #6e5438;
+  background: #fff7e5;
+}
+.book-flat-figure {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 12px 40px;
+  min-height: 0;
+}
+.book-flat-figure > :is(svg, .book-bio-figure, .physics-lesson-illustration) {
+  width: 100%;
+  height: calc(100% - 30px);
+  flex: 1;
+  min-height: 0;
+  max-height: 370px;
+}
+.book-flat-figure .physics-lesson-illustration > svg {
+  width: 100%;
+  height: 100%;
+  max-height: 100%;
+}
+.book-flat-figure > p {
+  font-size: 9px;
+  color: #59718e;
+  line-height: 1.6;
+  flex-shrink: 0;
+  margin-top: 6px;
+  text-align: center;
+}
+.book-model-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  flex-wrap: wrap;
+}
+.book-model-controls > .book-button {
+  font-size: 11px !important;
+  min-height: 39px;
+  padding: 8px 12px;
+}
+.book-model-controls > .book-icon-button {
+  min-height: 39px;
+  width: 39px;
+}
+.book-parameter {
+  display: block;
+  flex: 1;
+  min-width: 150px;
+  margin-left: 5px;
+  font-size: 10px;
+  color: #446080;
+}
+.book-parameter > span {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+.book-parameter output {
+  font-weight: 700;
+  color: var(--book-accent);
+  white-space: nowrap;
+}
+.book-parameter input {
+  width: 100%;
+  height: 22px;
+  display: block;
+  accent-color: var(--book-accent);
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.book-model-reading {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 3px 16px;
+  margin-top: 14px;
+  padding: 12px 14px;
+  background: var(--book-soft);
+  border-left: 3px solid var(--book-accent);
+}
+.book-model-reading > span {
+  font-size: 11px;
+  color: #3b5679;
+  align-self: center;
+}
+.book-model-reading strong {
+  font-size: 18px;
+  line-height: 1.6;
+  color: var(--book-accent);
+  font-variant-numeric: tabular-nums;
+}
+.book-model-reading small {
+  grid-column: 1/-1;
+  font-size: 9px;
+  line-height: 1.7;
+  color: #587191;
+}
+.book-hotspots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 17px;
+}
+.book-hotspots > button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  line-height: 1.5;
+  padding: 6px 9px;
+  border: 1px solid #ccd9ea;
+  border-radius: 4px;
+  background: white;
+  color: #486589;
+  min-height: 34px;
+  text-align: left;
+}
+.book-hotspots > button > span {
+  width: 16px;
+  height: 16px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 9px;
+  border: 1px solid #afc3df;
+  flex-shrink: 0;
+}
+.book-hotspots > button[aria-pressed="true"] {
+  background: var(--book-soft);
+  border-color: var(--book-accent);
+  color: var(--book-accent);
+  font-weight: 650;
+}
+.book-hotspot-detail {
+  font-size: 11px;
+  line-height: 1.9;
+  color: #536c8a;
+  margin-top: 12px;
+  min-height: 65px;
+}
+.book-hotspot-detail strong {
+  color: #274a79;
+  display: block;
+  margin-bottom: 3px;
+}
+.book-model-task {
+  margin-top: 12px;
+  border-top: 1px solid #d2dff0;
+  padding-top: 15px;
+}
+.book-model-task p {
+  font-size: 11px;
+  line-height: 1.85;
+  color: #3f5c81;
+  margin-top: 4px;
+}
+.book-video-preview {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+  padding: 10px;
+  border: 1px solid #cdd9eb;
+  border-radius: 5px;
+  background: white;
+  width: 100%;
+  text-align: left;
+}
+.book-video-preview > img {
+  width: 100px;
+  height: 64px;
+  object-fit: cover;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+.book-video-preview > span {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.book-video-preview small {
+  font-size: 8px;
+  letter-spacing: 0.06em;
+  color: #617998;
+}
+.book-video-preview b {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: #2f5180;
+}
+.book-video-preview > span > span {
+  font-size: 9px;
+  color: #607692;
+  line-height: 1.6;
+}
+.book-after-reading {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 25px;
+  margin: 28px 0 0;
+  align-items: start;
+}
+.book-quiz {
+  background: white;
+  border: 1px solid #ccd8e9;
+  border-radius: 6px;
+  padding: 25px 28px;
+  scroll-margin-top: 16px;
+}
+.book-quiz-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.book-quiz-heading h2 {
+  font-size: 20px;
+  margin-top: 5px;
+}
+.book-quiz-heading > span {
+  font-size: 10px;
+  color: #607895;
+  white-space: nowrap;
+}
+.book-quiz fieldset {
+  min-width: 0;
+  margin-top: 22px;
+  padding-top: 17px;
+  border-top: 1px solid #e0e7f2;
+}
+.book-quiz legend {
+  float: left;
+  display: block;
+  width: 100%;
+  font-size: 12px;
+  font-weight: 650;
+  color: #2c4669;
+  line-height: 1.9;
+  margin-bottom: 10px;
+}
+.book-quiz fieldset > div {
+  clear: both;
+  display: grid;
+  gap: 7px;
+}
+.book-quiz label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 11px;
+  line-height: 1.7;
+  padding: 10px 11px;
+  border: 1px solid #d4dfed;
+  border-radius: 4px;
+  background: #f9fbfe;
+  cursor: pointer;
+  position: relative;
+  min-height: 42px;
+  color: #455f82;
+}
+.book-quiz label:hover {
+  border-color: #88a6d3;
+}
+.book-quiz label.is-chosen {
+  border-color: var(--book-accent);
+  background: var(--book-soft);
+  color: var(--book-accent);
+  font-weight: 600;
+}
+.book-quiz label input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.book-quiz label:has(input:focus-visible) {
+  outline: 3px solid #2454d6;
+  outline-offset: 2px;
+}
+.book-quiz label > span {
+  font-size: 9px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  border: 1px solid #b9cbe4;
+  border-radius: 50%;
+  background: white;
+}
+.book-answer-feedback {
+  font-size: 11px;
+  line-height: 1.85;
+  padding: 11px 13px;
+  background: #fff2df;
+  color: #805526;
+  margin-top: 10px;
+  border-left: 3px solid #cf912c;
+}
+.book-answer-feedback.is-correct {
+  background: #eaf6ee;
+  border-left-color: #239266;
+  color: #206044;
+}
+.book-complete-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 15px;
+  align-items: center;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid #d7e1ef;
+}
+.book-complete-row p {
+  font-size: 10px;
+  color: #597393;
+  line-height: 1.75;
+  flex: 1;
+  min-width: 150px;
+}
+.book-study-notes {
+  padding: 24px;
+  background: #e3eaf7;
+  border: 1px solid #cedaef;
+  border-radius: 6px;
+}
+.book-study-notes h2 {
+  font-size: 20px;
+  line-height: 1.5;
+  margin: 7px 0 17px;
+}
+.book-study-notes label {
+  font-size: 11px;
+  color: #4a6386;
+  display: block;
+  margin-bottom: 7px;
+}
+.book-study-notes textarea {
+  font-size: 12px;
+  line-height: 1.9;
+  width: 100%;
+  min-height: 140px;
+  resize: vertical;
+  border: 1px solid #b2c5e2;
+  border-radius: 5px;
+  padding: 12px;
+  background: #fff;
+  color: #294a77;
+}
+.book-study-notes > small {
+  display: block;
+  font-size: 9px;
+  line-height: 1.8;
+  color: #5c7493;
+  margin-top: 6px;
+}
+.book-lab-bridge {
+  margin-top: 22px;
+  border-top: 1px solid #c0d0e8;
+  padding-top: 21px;
+}
+.book-lab-bridge > span {
+  font-size: 8px;
+  font-weight: 750;
+  letter-spacing: 0.09em;
+  color: var(--book-accent);
+}
+.book-lab-bridge h3 {
+  font-size: 17px;
+  line-height: 1.5;
+  margin: 6px 0 8px;
+}
+.book-lab-bridge p {
+  font-size: 11px;
+  line-height: 1.9;
+  color: #4d668a;
+  margin-bottom: 17px;
+}
+.book-lab-bridge a {
+  width: 100%;
+  font-size: 11px !important;
+}
+.book-page-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 28px 0;
+  font-size: 9px;
+  color: #667d99;
+  line-height: 1.9;
+}
+.book-page-footer > span {
+  font-size: 9px;
+  letter-spacing: 0.05em;
+  font-weight: 650;
+  color: #4e6688;
+}
+.book-page-footer > span > span {
+  display: block;
+  letter-spacing: 0;
+  font-weight: 400;
+  color: #687f9a;
+}
+.book-page-footer a {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+}
+.book-reader-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 25px 9px 270px;
+  background: #fff;
+  border-top: 1px solid #ccd8e9;
+  flex-shrink: 0;
+  min-height: 67px;
+  box-shadow: 0 -3px 18px #314d7307;
+}
+.book-reader-pagination > span {
+  font-size: 12px;
+  color: #587191;
+  line-height: 1.5;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.book-reader-pagination > span b {
+  color: var(--book-accent);
+  font-size: 17px;
+  font-weight: 700;
+}
+.book-reader-pagination small {
+  display: block;
+  font-size: 8px;
+  color: #6f84a1;
+  margin-top: 3px;
+}
+.book-reader-pagination .book-button {
+  min-width: 130px;
+  font-size: 12px !important;
+}
+.book-invalid-lesson {
+  padding: 12px;
+  background: #fff4de;
+  font-size: 12px;
+  border: 1px solid #ead5aa;
+  margin-bottom: 12px;
+}
+.book-toc-scrim {
+  display: none;
+}
+.book-skip-link {
+  position: absolute;
+  top: -100px;
+  left: 15px;
+  z-index: 120;
+  background: white;
+  color: #2454d6;
+  padding: 10px 20px;
+  border: 2px solid #2454d6;
+}
+.book-skip-link:focus {
+  top: 15px;
+}
+.book-reader.is-focused .book-reader-bar {
+  background: #fdfefe;
+}
+.book-section-jumps {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 14px;
+  position: sticky;
+  top: 0;
+  padding: 8px 0;
+  background: #edf1f8;
+  z-index: 24;
+}
+.book-section-jumps > a {
+  display: block;
+  font-size: 11px;
+  color: #3d5e8b;
+  line-height: 1.6;
+  padding: 8px 12px;
+  border: 1px solid #cad8ec;
+  border-radius: 4px;
+  background: #fff;
+}
+.book-section-jumps > a:hover,
+.book-section-jumps > a:focus-visible {
+  border-color: var(--book-accent);
+  color: var(--book-accent);
+  background: var(--book-soft);
+}
+.book-text-page,
+.book-model-panel,
+.book-quiz {
+  scroll-margin-top: 65px;
+}
+.book-text-page > p {
+  font-size: 14px;
+}
+.book-learning-goal > p,
+.book-takeaway p {
+  font-size: 13px;
+}
+@media (max-width: 760px) {
+  .book-section-jumps {
+    gap: 5px;
+    margin-bottom: 10px;
+    padding: 7px 0;
+  }
+  .book-section-jumps > a {
+    font-size: 10px;
+    padding: 8px 9px;
+    flex: 1;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .book-text-page > p {
+    font-size: 13px;
+  }
+  .book-learning-goal > p,
+  .book-takeaway p {
+    font-size: 12px;
+  }
+}
+@keyframes book-turn {
+  from {
+    opacity: 0.35;
+    transform: perspective(1800px) rotateY(-3deg) translateX(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (min-width: 1700px) {
+  .book-text-page {
+    padding: 35px 45px;
+  }
+  .book-text-page > p {
+    font-size: 15px;
+  }
+  .book-opening-question {
+    font-size: 18px !important;
+  }
+  .book-model-panel {
+    padding: 35px;
+  }
+  .book-quiz {
+    padding: 30px 36px;
+  }
+  .book-parameter {
+    font-size: 12px;
+  }
+  .book-hotspots > button {
+    font-size: 12px;
+    min-height: 40px;
+  }
+  .book-hotspot-detail,
+  .book-model-task p,
+  .book-model-instruction {
+    font-size: 13px;
+  }
+  .book-formula p,
+  .book-learning-goal p,
+  .book-misconception {
+    font-size: 12px;
+  }
+  .book-model-reading strong {
+    font-size: 22px;
+  }
+  .book-model-reading > span {
+    font-size: 13px;
+  }
+  .book-model-reading small {
+    font-size: 11px;
+  }
+  .book-quiz legend {
+    font-size: 14px;
+  }
+  .book-quiz label {
+    font-size: 13px;
+  }
+}
+@media (max-width: 1250px) {
+  .books-library {
+    padding: 0 28px 28px;
+  }
+  .books-library-top {
+    gap: 32px;
+  }
+  .books-shelf {
+    gap: 20px;
+  }
+  .shelf-cover-link {
+    height: 300px;
+  }
+  .book-reading-main {
+    padding: 0 17px;
+  }
+  .book-toc {
+    width: 219px;
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  .book-text-page {
+    padding: 23px 22px;
+  }
+  .book-model-panel {
+    padding: 23px 18px;
+  }
+  .book-reader-pagination {
+    padding-left: 238px;
+  }
+  .book-model-reading strong {
+    font-size: 15px;
+  }
+  .book-model-reading {
+    gap: 2px 8px;
+  }
+  .book-parameter {
+    flex-basis: 100%;
+    margin: 4px 0 0;
+  }
+  .book-model-canvas {
+    height: 320px;
+  }
+  .book-quiz {
+    padding: 23px 21px;
+  }
+}
+@media (max-width: 1100px) {
+  .book-toc {
+    position: absolute;
+    inset: 0 auto 0 0;
+    z-index: 61;
+    width: 285px;
+    max-width: 87vw;
+    transform: translateX(-101%);
+    transition: transform 0.2s;
+    box-shadow: 10px 0 30px #16355d23;
+  }
+  .book-toc.is-open {
+    transform: translateX(0);
+  }
+  .book-toc-close {
+    display: flex;
+  }
+  .book-toc-toggle {
+    display: flex;
+    font-size: 11px !important;
+    min-height: 36px;
+    padding: 6px 11px;
+  }
+  .book-toc-scrim.is-open {
+    display: block;
+    position: absolute;
+    inset: 0;
+    background: #18314f60;
+    z-index: 60;
+    border: 0;
+  }
+  .book-reader-pagination {
+    padding-left: 20px;
+  }
+  .book-reading-main {
+    padding: 0 22px;
+  }
+  .book-model-canvas {
+    height: 360px;
+  }
+  .book-text-page > p {
+    font-size: 13px;
+  }
+  .book-current-title > span {
+    display: none;
+  }
+  .book-parameter {
+    flex-basis: 100%;
+  }
+  .book-reading-main {
+    scrollbar-gutter: auto;
+  }
+}
+@media (max-width: 760px) {
+  .books-library {
+    padding: 0 20px 24px;
+  }
+  .books-library-top {
+    grid-template-columns: 1fr;
+    gap: 23px;
+    padding: 29px 0 26px;
+  }
+  .books-library-top h1 {
+    font-size: 34px;
+    letter-spacing: -1.3px;
+    margin: 12px 0 14px;
+  }
+  .books-library-top > div > p {
+    font-size: 13px;
+  }
+  .books-editor-note {
+    padding: 18px 22px;
+  }
+  .books-editor-note > svg {
+    display: none;
+  }
+  .books-editor-note h2 {
+    font-size: 21px;
+    line-height: 1.5;
+  }
+  .books-editor-note h2 br {
+    display: none;
+  }
+  .books-editor-note p {
+    font-size: 12px !important;
+    margin-bottom: 10px !important;
+  }
+  .books-editor-line {
+    width: 70px;
+    height: 90px;
+    right: 18px;
+    top: 20px;
+  }
+  .books-section-heading {
+    display: block;
+    margin-bottom: 21px;
+  }
+  .books-section-heading h2 {
+    font-size: 19px;
+    line-height: 1.5;
+  }
+  .book-search {
+    margin-top: 16px;
+    width: 100%;
+  }
+  .books-shelf {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  .shelf-book {
+    display: grid;
+    grid-template-columns: 142px minmax(0, 1fr);
+    gap: 17px;
+    padding-bottom: 26px;
+    border-bottom: 1px solid #d4dfef;
+  }
+  .shelf-cover-link {
+    height: 213px;
+  }
+  .science-book-cover {
+    width: 115px;
+    height: 163px;
+    transform: rotateY(-14deg) rotateZ(-3deg);
+  }
+  .book-cover-face {
+    padding: 9px 7px 6px;
+    border-left-width: 5px;
+  }
+  .book-cover-imprint {
+    font-size: 4px;
+  }
+  .book-cover-imprint b {
+    font-size: 9px;
+  }
+  .book-cover-title {
+    margin-top: 12px;
+    gap: 2px;
+  }
+  .book-cover-title small {
+    font-size: 5px;
+  }
+  .book-cover-title strong {
+    font-size: 19px;
+    letter-spacing: -0.5px;
+  }
+  .book-cover-title > span {
+    font-size: 6px;
+  }
+  .book-cover-art {
+    height: 66px;
+    margin-top: 4px;
+  }
+  .book-cover-art .physics-lesson-illustration {
+    height: 65px;
+  }
+  .book-cover-art .book-bio-figure {
+    height: 68px;
+  }
+  .book-cover-foot {
+    font-size: 4px;
+    padding-top: 4px;
+  }
+  .shelf-open-hint {
+    font-size: 8px;
+    right: 9px;
+    bottom: 9px;
+    gap: 5px;
+  }
+  .shelf-open-hint svg {
+    width: 12px;
+  }
+  .shelf-book-info {
+    padding: 0;
+  }
+  .shelf-book-meta {
+    font-size: 8px;
+    gap: 7px;
+    flex-wrap: wrap;
+  }
+  .shelf-book-info h2 {
+    font-size: 22px;
+    line-height: 1.4;
+    margin: 6px 0 8px;
+  }
+  .shelf-book-info > p {
+    font-size: 11px;
+    line-height: 1.85;
+    min-height: 0;
+    margin-bottom: 13px;
+  }
+  .shelf-chapters {
+    display: none;
+  }
+  .shelf-book-info > .book-button {
+    font-size: 11px !important;
+    min-height: 40px;
+    padding: 7px 10px;
+    gap: 5px;
+  }
+  .shelf-book-info > .book-button svg {
+    width: 14px;
+  }
+  .shelf-book-info .shelf-progress {
+    font-size: 8px;
+    line-height: 1.7;
+    margin-top: 8px;
+  }
+  .books-how {
+    grid-template-columns: 1fr;
+    gap: 21px;
+    margin-top: 3px;
+  }
+  .books-how p {
+    font-size: 11px;
+  }
+  .books-editorial-note {
+    font-size: 10px;
+  }
+  .book-search-results {
+    padding: 14px;
+  }
+  .book-search-results > a {
+    grid-template-columns: 1fr 20px;
+    gap: 5px;
+  }
+  .book-search-results > a > span {
+    grid-column: 1;
+    font-size: 10px;
+  }
+  .book-search-results > a > strong {
+    grid-row: 2;
+    font-size: 12px;
+  }
+  .book-search-results > a > svg {
+    grid-column: 2;
+    grid-row: 1/3;
+  }
+  .book-reader .app-header-main {
+    height: 53px;
+  }
+  .book-reader .app-brand {
+    font-size: 23px;
+  }
+  .book-reader .app-subnav a {
+    padding: 9px 12px;
+    min-height: 40px;
+    font-size: 12px;
+  }
+  .book-reader-bar {
+    min-height: 51px;
+    padding: 7px 15px;
+    gap: 17px;
+  }
+  .book-back-link {
+    font-size: 11px;
+    gap: 5px;
+  }
+  .book-current-title {
+    gap: 6px;
+  }
+  .book-current-title strong {
+    font-size: 13px;
+  }
+  .book-current-title svg {
+    width: 16px;
+  }
+  .book-reader-actions {
+    gap: 7px;
+  }
+  .book-saved-status {
+    font-size: 9px;
+    max-width: 90px;
+    line-height: 1.6;
+  }
+  .book-reader-actions .book-icon-button {
+    width: 33px;
+    min-height: 33px;
+  }
+  .book-reading-main {
+    padding: 0 12px;
+  }
+  .book-lesson-toolbar {
+    min-height: 55px;
+    gap: 6px;
+  }
+  .book-lesson-toolbar > span {
+    display: none;
+  }
+  .book-lesson-toolbar > .book-bookmark {
+    font-size: 10px !important;
+    gap: 5px;
+    padding: 5px;
+  }
+  .book-spread {
+    grid-template-columns: 1fr;
+    border-radius: 5px;
+  }
+  .book-text-page {
+    padding: 23px 23px 25px;
+    border-right: 0;
+    border-bottom: 1px solid #d0dced;
+    background: white;
+    border-radius: 5px 5px 0 0;
+  }
+  .book-lesson-meta {
+    margin-top: 16px;
+  }
+  .book-text-page h1 {
+    font-size: 28px;
+    letter-spacing: -0.7px;
+    margin-top: 8px;
+  }
+  .book-opening-question {
+    font-size: 15px !important;
+  }
+  .book-text-page > p {
+    font-size: 13px;
+    line-height: 1.95;
+  }
+  .book-formula strong {
+    font-size: 18px;
+  }
+  .book-source-link {
+    font-size: 9px;
+  }
+  .book-model-panel {
+    padding: 24px 18px;
+    border-radius: 0 0 5px 5px;
+  }
+  .book-model-canvas {
+    height: 330px;
+  }
+  .book-model-instruction {
+    font-size: 12px;
+  }
+  .book-model-top h2 {
+    font-size: 22px;
+  }
+  .book-hotspots > button {
+    font-size: 11px;
+    min-height: 40px;
+  }
+  .book-hotspot-detail {
+    font-size: 12px;
+    min-height: 0;
+  }
+  .book-model-reading strong {
+    font-size: 16px;
+  }
+  .book-model-reading > span {
+    font-size: 11px;
+  }
+  .book-model-reading small {
+    font-size: 10px;
+  }
+  .book-model-task p {
+    font-size: 12px;
+  }
+  .book-parameter {
+    font-size: 12px;
+    flex-basis: auto;
+    margin: 0 0 0 6px;
+    min-width: 130px;
+  }
+  .book-model-controls > .book-button {
+    font-size: 11px !important;
+  }
+  .book-model-controls {
+    gap: 6px;
+  }
+  .book-after-reading {
+    grid-template-columns: 1fr;
+    gap: 18px;
+    margin-top: 18px;
+  }
+  .book-quiz {
+    padding: 22px 18px;
+  }
+  .book-quiz-heading {
+    display: block;
+  }
+  .book-quiz-heading > span {
+    display: block;
+    margin-top: 9px;
+  }
+  .book-quiz legend {
+    font-size: 13px;
+  }
+  .book-quiz label {
+    font-size: 12px;
+    min-height: 45px;
+  }
+  .book-answer-feedback {
+    font-size: 12px;
+  }
+  .book-study-notes {
+    padding: 22px 18px;
+  }
+  .book-study-notes textarea {
+    font-size: 13px;
+  }
+  .book-complete-row .book-button {
+    width: 100%;
+  }
+  .book-page-footer {
+    display: block;
+    padding: 23px 3px;
+  }
+  .book-page-footer a {
+    margin-top: 12px;
+  }
+  .book-reader-pagination {
+    padding: 8px 12px 8px;
+    min-height: 64px;
+    gap: 7px;
+  }
+  .book-reader-pagination .book-button {
+    min-width: 0;
+    font-size: 10px !important;
+    gap: 5px;
+    padding: 8px 10px;
+    min-height: 41px;
+  }
+  .book-reader-pagination > span {
+    font-size: 10px;
+  }
+  .book-reader-pagination > span b {
+    font-size: 15px;
+  }
+  .book-reader-pagination small {
+    display: none;
+  }
+  .book-quiz,
+  .book-model-panel {
+    scroll-margin-top: 15px;
+  }
+  .book-model-marker {
+    width: 31px;
+    height: 31px;
+    font-size: 12px !important;
+  }
+  .book-hotspots {
+    gap: 6px;
+  }
+  .book-model-task > span,
+  .book-section-no {
+    font-size: 9px;
+  }
+}
+@media (max-width: 380px) {
+  .books-library {
+    padding: 0 15px 24px;
+  }
+  .shelf-book {
+    grid-template-columns: 118px minmax(0, 1fr);
+    gap: 12px;
+  }
+  .shelf-cover-link {
+    height: 205px;
+  }
+  .book-model-canvas {
+    height: 290px;
+  }
+  .book-parameter {
+    flex-basis: 100%;
+    margin: 5px 0 0;
+  }
+  .book-text-page {
+    padding: 21px 18px;
+  }
+  .book-reader-bar {
+    gap: 10px;
+  }
+  .book-current-title strong {
+    font-size: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .book-spread {
+    animation: none;
+  }
+  .science-book-cover,
+  .book-toc {
+    transition: none;
+  }
+  .book-reading-main {
+    scroll-behavior: auto;
+  }
+}

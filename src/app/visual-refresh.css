@@ -1,0 +1,289 @@
+/* Shared contrast, current states and subject colors. All simulation layouts remain fluid. */
+body .app-header {
+  --ui-ink: #172c4d;
+  --ui-muted: #536988;
+  --ui-line: #d3deec;
+  --ui-accent: #2454d6;
+  --ui-accent-soft: #eaf0ff;
+  background: #fff;
+  border-bottom-color: #cdd9ed;
+}
+body .app-brand {
+  color: #193452;
+}
+body .app-subnav a {
+  color: #4b6181;
+}
+body .app-subnav a.is-active {
+  color: #2454d6;
+  background: #eaf0ff;
+  border-bottom-color: #2454d6;
+}
+body .app-subnav a:first-child {
+  color: #2454d6;
+}
+body .app-subnav a[aria-current="page"] {
+  font-weight: 750;
+}
+body .app-subnav a:hover {
+  background: #eef3fd;
+}
+body .app-subnav a[href="/lab"].is-active {
+  color: #ad3e21;
+  background: #fff0e9;
+  border-bottom-color: #b74321;
+}
+body .app-subnav a[href="/biology"].is-active {
+  color: #08754f;
+  background: #e4f5ec;
+  border-bottom-color: #107b56;
+}
+body .app-header .ui-button-primary {
+  background: #2454d6;
+  border-color: #2454d6;
+  color: white;
+}
+body .app-header .ui-button-primary:hover {
+  background: #1c43ad;
+}
+body .app-header .ui-button {
+  border-radius: 5px;
+}
+body .home-page {
+  --home-ink: #1a3355;
+  --home-muted: #526886;
+  --home-paper: #f6f8fe;
+  --home-line: #cfdcf0;
+  --home-accent: #2454d6;
+  --home-sage: #e8efff;
+  background: #f6f8fe;
+  color: #1a3355;
+}
+body .home-page .home-hero {
+  background: #f6f8fe;
+}
+body .home-page .home-hero h1 {
+  color: #172f53;
+  font-weight: 700;
+}
+body .home-page :is(h1, h2) .heading-accent {
+  color: #2454d6;
+}
+body .home-page .hero-description {
+  color: #4c6383;
+}
+body .home-page .home-eyebrow {
+  color: #405e89;
+}
+body .home-page .home-primary {
+  background: #2454d6;
+  color: white;
+  border-color: #2454d6;
+}
+body .home-page .home-primary:hover {
+  background: #1d43ab;
+}
+body .home-page .audience-switch {
+  background: #e6edfc;
+  border-color: #cad9f2;
+}
+body .home-page .audience-switch button {
+  color: #506a91;
+}
+body .home-page .audience-switch button[aria-pressed="true"] {
+  color: #214b9e;
+  border-color: #b3c9ee;
+  box-shadow: 0 2px 5px #244c9910;
+}
+body .home-page .home-index-strip {
+  background: #e4ecfb;
+  border-color: #cad9f0;
+}
+body .home-page .home-index-strip b {
+  color: #2454d6;
+}
+body .home-page .home-subject {
+  border-top: 3px solid #2454d6;
+}
+body .home-page .home-subject.subject-chemistry {
+  border-top-color: #b74321;
+}
+body .home-page .home-subject.subject-biology {
+  border-top-color: #107b56;
+}
+body .home-page .home-section-heading h2 {
+  color: #1b355a;
+}
+.hero-book-entry {
+  display: flex !important;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid #bdcfee;
+  border-left: 3px solid #2454d6;
+  background: #eaf0ff;
+  padding: 12px 15px;
+  border-radius: 4px;
+  margin-top: 20px;
+  color: #244c96 !important;
+  max-width: 465px;
+}
+.hero-book-entry > span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.hero-book-entry b {
+  font-size: 12px;
+  font-weight: 700;
+}
+.hero-book-entry small {
+  font-size: 10px;
+  line-height: 1.7;
+  color: #536e96;
+}
+.hero-book-entry > svg:last-child {
+  margin-left: auto;
+}
+.start-book-entry {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  border: 1px solid #b9ccee;
+  border-left: 4px solid #2454d6;
+  background: #e5edfd;
+  padding: 17px 20px;
+  border-radius: 5px;
+  margin-bottom: 25px;
+  color: #2454d6;
+}
+.start-book-entry > span:first-of-type {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.start-book-entry strong {
+  font-size: 15px;
+  color: #1e407a;
+}
+.start-book-entry small {
+  font-size: 12px;
+  color: #4d6a93;
+  line-height: 1.8;
+}
+.start-book-entry > span:last-child {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-left: auto;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 650;
+}
+body .start-page {
+  background: #f0f4fc;
+}
+body .start-heading h1 {
+  color: #1b3356;
+}
+body .start-subject-visual {
+  background: #e5edfc;
+  border-bottom-color: #c7d7ef;
+}
+body #start-chemistry .start-subject-visual {
+  background: #fff0e6;
+  border-bottom-color: #edd4c0;
+}
+body #start-biology .start-subject-visual {
+  background: #e1f3e9;
+  border-bottom-color: #bcdcca;
+}
+body .start-subject {
+  border-color: #c8d6e9;
+  box-shadow: 0 3px 12px #264d7610;
+}
+body #start-physics .ui-button-primary {
+  background: #2454d6;
+  border-color: #2454d6;
+}
+body #start-chemistry .ui-button-primary {
+  background: #b74321;
+  border-color: #b74321;
+}
+body #start-biology .ui-button-primary {
+  background: #107b56;
+  border-color: #107b56;
+}
+body .workspace-sidebar .sidebar-nav button.is-active {
+  color: #2454d6;
+  background: #e9efff;
+  border-color: #c2d2f1;
+}
+body .workspace-main .workspace-page-header {
+  color: #1a3458;
+}
+body .physics-page .context-page-title {
+  color: #224b9c;
+}
+body .physics-page .physics-catalog-recommended {
+  border-color: #b9ccec;
+  background: #edf3ff;
+}
+/* Keep the reader pagination clear of the floating help control. */
+body:has(.book-reader) > div #global-ai-chat-btn {
+  min-height: 34px;
+  padding: 8px 11px;
+  font-size: 11px;
+}
+body:has(.book-reader) aside[aria-label="Hộp thoại hỏi đáp AI"] {
+  bottom: 82px;
+  right: 14px;
+  z-index: 35;
+}
+@media (max-width: 760px) {
+  .start-book-entry {
+    align-items: flex-start;
+    padding: 15px;
+    gap: 11px;
+    flex-wrap: wrap;
+  }
+  .start-book-entry > svg {
+    width: 21px;
+    flex-shrink: 0;
+    margin-top: 3px;
+  }
+  .start-book-entry > span:first-of-type {
+    flex: 1;
+    min-width: 170px;
+  }
+  .start-book-entry strong {
+    font-size: 13px;
+  }
+  .start-book-entry small {
+    font-size: 11px;
+  }
+  .start-book-entry > span:last-child {
+    font-size: 12px;
+    margin-left: 32px;
+  }
+  .hero-book-entry {
+    padding: 11px 12px;
+    gap: 10px;
+  }
+  .hero-book-entry b {
+    font-size: 11px;
+  }
+  body:has(.book-reader) #global-ai-chat-btn > span {
+    display: none;
+  }
+  body:has(.book-reader) aside[aria-label="Hộp thoại hỏi đáp AI"] {
+    bottom: 80px;
+    right: 12px;
+  }
+  body:has(.book-reader) #global-ai-chat-btn {
+    width: 36px;
+    height: 36px;
+    padding: 8px;
+    opacity: 0.9;
+  }
+}

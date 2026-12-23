@@ -105,6 +105,7 @@ export default function WorkspaceShell({
               <Box size={18} />
               <span>Phòng lab 3D</span>
             </Link>
+            <Link href="/books" title="Sách tương tác"><BookOpen size={18}/><span>Sách tương tác</span></Link>
             <Link href="/minigame" title="Luyện tập">
               <BookOpen size={18} />
               <span>Luyện tập phương trình</span>

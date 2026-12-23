@@ -118,6 +118,7 @@ export default function HeroStart() {
           </button>
         )}
       </div>
+      {!teacher && <Link href="/books" className="hero-book-entry"><BookOpen size={18}/><span><b>Sách tương tác Hóa · Lý · Sinh</b><small>Đọc bài và chạm vào mô hình để hiểu.</small></span><ArrowRight size={17}/></Link>}
       <p className="hero-action-hint">
         {switchAccount
           ? `Bạn đang dùng tài khoản ${user?.role === "teacher" ? "giáo viên" : "học sinh"}. Nút đổi tài khoản sẽ đưa bạn đến trang đăng nhập.`

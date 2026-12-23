@@ -82,6 +82,13 @@ export default function BiologyBench({
     };
   }, [expanded]);
   const [selectedOrganId, setSelectedOrganId] = useState<string>("heart");
+  useEffect(() => {
+    if (searchParams.get("assignment")) return;
+    const mode = searchParams.get("mode");
+    if (mode === "cell" || mode === "human" || mode === "organs") setTabMode(mode);
+    const organ = searchParams.get("organ");
+    if (organ === "heart" || organ === "lungs") setSelectedOrganId(organ);
+  }, [searchParams]);
   // MẶC ĐỊNH TẮT CAMERA ngoài Lab 3D: chỉ khi người dùng bấm "Bật Camera Tay" mới mở camera
   const [isHandTrackingEnabled, setIsHandTrackingEnabled] = useState(false);
   const internalHandStateRef = useRef<HandState>(createHandState());

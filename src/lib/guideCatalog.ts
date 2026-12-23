@@ -29,6 +29,21 @@ const define = (
 });
 
 export const guides = {
+  books: {
+    ...define("books-library", [
+      [".books-shelf", "Chọn cuốn sách đầu tiên", "Mỗi cuốn có 6 bài mở đầu với mô hình, giải thích và câu hỏi. Bấm Mở sách để đọc; không cần đăng nhập.", "choose"],
+      [".book-search", "Tìm thẳng điều muốn học", "Tìm tên bài, hiện tượng hoặc công thức ở cả ba môn. Tiến độ và ghi chú được lưu trong trình duyệt này, riêng theo tài khoản.", "record"],
+    ]),
+    auto: false,
+  },
+  bookReader: {
+    ...define("books-reader", [
+      [".book-lesson-toolbar", "Đọc theo câu hỏi của bạn", "Mục lục nằm bên trái trên máy tính. Trên điện thoại, bấm Mục lục để chọn bài. Dùng Bài trước và Bài tiếp theo ở cuối màn hình để chuyển trang.", "choose"],
+      [".book-model-panel", "Thay đổi và quan sát", "Bấm Chạy mô hình, kéo thanh thông số và chọn tên cấu trúc. Dùng chuột hoặc cảm ứng để xoay, thu phóng. Có thể đổi sang Hình 2D khi thiết bị chưa mở được 3D.", "observe"],
+      [".book-reader-pagination", "Kiểm tra và lưu lại", "Cuộn xuống dưới bài để tự kiểm tra, ghi chú và mở lab. Khi trả lời đúng hai câu, bấm Hoàn thành bài. Tiến độ lưu trên trình duyệt này.", "record"],
+    ]),
+    auto: false,
+  },
   start: {
     ...define("start", [
       [".start-subjects", "Chọn bài đầu tiên", "Mỗi thẻ có hình mô hình, mục tiêu và nút mở bài. Chọn một môn; dụng cụ của bài mẫu được chuẩn bị sẵn.", "choose"],

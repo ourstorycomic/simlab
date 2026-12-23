@@ -579,6 +579,16 @@ export default function LabBench() {
         (e) => e.id === searchParams.get("experiment"),
       );
       if (selected) runExperiment(selected);
+      else {
+        const first = getChemicalById(searchParams.get("first") || "");
+        const second = getChemicalById(searchParams.get("second") || "");
+        if (first && second && first.id !== second.id) {
+          handleClearAll();
+          setChemical1(first);
+          setChemical2(second);
+          setActionsLog([`Từ sách tương tác: ${first.name} + ${second.name}`]);
+        }
+      }
       return;
     }
     const a = getAssignmentById(assignmentId);
@@ -594,7 +604,7 @@ export default function LabBench() {
       const timer = setTimeout(() => runExperiment(exp), 400);
       return () => clearTimeout(timer);
     }
-  }, [searchParams, runExperiment]);
+  }, [searchParams, runExperiment, handleClearAll]);
 
   const hasBothChemicals = chemical1 !== null && chemical2 !== null;
   const hasAnyChemical = chemical1 !== null || chemical2 !== null;
