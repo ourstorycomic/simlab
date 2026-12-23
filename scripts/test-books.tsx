@@ -16,7 +16,11 @@ import {
   readBookProgress,
   writeBookProgress,
 } from "../src/lib/books/progress";
-import { getBookReading, neutralizationPH } from "../src/lib/books/simulation";
+import {
+  advanceBookClock,
+  getBookReading,
+  neutralizationPH,
+} from "../src/lib/books/simulation";
 import { getChemicalById } from "../src/lib/chemicals";
 import { getReaction } from "../src/lib/reactions";
 import { videoForReaction } from "../src/lib/experimentVideos";
@@ -123,18 +127,30 @@ for (const book of SCIENCE_BOOKS) {
   }
 }
 assert.equal(lessons, 18);
-for (const book of SCIENCE_BOOKS) for (const lesson of book.lessons) {
-  if (lesson.model) continue;
-  for (const aspect of [.65, .85, 1, 1.5, 2.4]) {
-    const box = bookSceneBounds(lesson.scene), frame = frameBookScene(lesson.scene, aspect);
-    const camera = new THREE.PerspectiveCamera(43, aspect, .1, 100);
-    camera.position.copy(frame.position); camera.lookAt(frame.target); camera.updateMatrixWorld();
-    for (const x of [box.min.x, box.max.x]) for (const y of [box.min.y, box.max.y]) for (const z of [box.min.z, box.max.z]) {
-      const point = new THREE.Vector3(x, y, z).project(camera);
-      assert.ok(Math.abs(point.x) < 1 && Math.abs(point.y) < 1 && point.z > -1 && point.z < 1, `${lesson.id}: full model bounds visible at aspect ${aspect}`);
+for (const book of SCIENCE_BOOKS)
+  for (const lesson of book.lessons) {
+    if (lesson.model) continue;
+    for (const aspect of [0.65, 0.85, 1, 1.5, 2.4]) {
+      const box = bookSceneBounds(lesson.scene),
+        frame = frameBookScene(lesson.scene, aspect);
+      const camera = new THREE.PerspectiveCamera(43, aspect, 0.1, 100);
+      camera.position.copy(frame.position);
+      camera.lookAt(frame.target);
+      camera.updateMatrixWorld();
+      for (const x of [box.min.x, box.max.x])
+        for (const y of [box.min.y, box.max.y])
+          for (const z of [box.min.z, box.max.z]) {
+            const point = new THREE.Vector3(x, y, z).project(camera);
+            assert.ok(
+              Math.abs(point.x) < 1 &&
+                Math.abs(point.y) < 1 &&
+                point.z > -1 &&
+                point.z < 1,
+              `${lesson.id}: full model bounds visible at aspect ${aspect}`,
+            );
+          }
     }
   }
-}
 assert.equal(questions, 36);
 assert.equal(models, 5);
 assert.equal(videos, 4);
@@ -142,6 +158,17 @@ assert.equal(normalizeBookSearch("TẾ BÀO ĐỘNG VẬT"), "te bao dong vat");
 assert.equal(normalizeBookSearch("Kết tủa"), "ket tua");
 const close = (actual: number, expected: number, tolerance = 0.0001) =>
   assert.ok(Math.abs(actual - expected) < tolerance, `${actual} ≠ ${expected}`);
+for (const fps of [4, 10, 15, 30, 60, 144]) {
+  let elapsed = 0;
+  for (let frame = 0; frame < fps * 12; frame++)
+    elapsed = advanceBookClock(elapsed, 1 / fps, true);
+  close(elapsed, 12);
+  close(Math.cos(Math.sqrt(9.81) * elapsed), Math.cos(Math.sqrt(9.81) * 12));
+  close(advanceBookClock(elapsed, 4, false), elapsed);
+  close(advanceBookClock(elapsed, 2.5, true), elapsed + 2.5);
+}
+close(advanceBookClock(3, NaN, true), 3);
+close(advanceBookClock(3, -1, true), 3);
 close(neutralizationPH(0), 2);
 close(neutralizationPH(10), 7);
 close(neutralizationPH(20), 14 + Math.log10(0.0001 / 0.03));

@@ -4,7 +4,7 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Html, Line, OrbitControls, useGLTF } from "@react-three/drei";
 import * as THREE from "three";
 import type { BookLesson } from "@/lib/books/catalog";
-import { neutralizationPH } from "@/lib/books/simulation";
+import { advanceBookClock, neutralizationPH } from "@/lib/books/simulation";
 import { frameBookScene } from "@/lib/books/framing";
 import {
   PLANT_CELL_ORGANELLES,
@@ -84,7 +84,7 @@ function Pendulum({ value, playing }: Pick<SceneProps, "value" | "playing">) {
   const moving = useRef<THREE.Group>(null),
     t = useRef(0);
   useFrame((_, dt) => {
-    if (playing) t.current += Math.min(dt, 0.05);
+    t.current = advanceBookClock(t.current, dt, playing);
     if (moving.current)
       moving.current.rotation.z =
         0.174533 * Math.cos(Math.sqrt(9.81 / value) * t.current);
@@ -150,7 +150,7 @@ function Spring({ value, playing }: Pick<SceneProps, "value" | "playing">) {
   }, []);
   useEffect(() => () => geometry.dispose(), [geometry]);
   useFrame((_, dt) => {
-    if (playing) t.current += Math.min(dt, 0.05);
+    t.current = advanceBookClock(t.current, dt, playing);
     const x = 0.3 * Math.cos(Math.sqrt(value / 0.5) * t.current);
     if (coil.current) coil.current.scale.x = 1 + x / 2;
     if (weight.current) weight.current.position.x = 0.4 + x;
@@ -211,7 +211,7 @@ function Circuit({ value, playing }: Pick<SceneProps, "value" | "playing">) {
     [points],
   );
   useFrame((_, dt) => {
-    if (playing && value) t.current += (Math.min(dt, 0.05) * value) / 40;
+    t.current = advanceBookClock(t.current, (dt * value) / 40, playing);
     if (electron.current)
       electron.current.position.copy(curve.getPointAt(t.current % 1));
   });
@@ -288,7 +288,7 @@ function Wave({ value, playing }: Pick<SceneProps, "value" | "playing">) {
   const group = useRef<THREE.Group>(null),
     t = useRef(0);
   useFrame((_, dt) => {
-    if (playing) t.current += Math.min(dt, 0.05);
+    t.current = advanceBookClock(t.current, dt, playing);
     group.current?.children.forEach((child, index) => {
       const x = index / 12 - 2.5;
       child.position.y =
@@ -322,7 +322,7 @@ function Gas({ value, playing }: Pick<SceneProps, "value" | "playing">) {
     t = useRef(0),
     width = 0.6 + value * 0.55;
   useFrame((_, dt) => {
-    if (playing) t.current += Math.min(dt, 0.05);
+    t.current = advanceBookClock(t.current, dt, playing);
     particles.current?.children.forEach((child, i) => {
       child.position.set(
         (((((i * 0.618 + t.current * 0.24) % 1) + 1) % 1) - 0.5) *
@@ -579,7 +579,7 @@ function Osmosis({ value, playing }: Pick<SceneProps, "value" | "playing">) {
   const water = useRef<THREE.Group>(null),
     t = useRef(0);
   useFrame((_, dt) => {
-    if (playing) t.current += Math.min(dt, 0.05);
+    t.current = advanceBookClock(t.current, dt, playing);
     water.current?.children.forEach((child, i) => {
       const direction = value > 1 ? 1 : value < 1 ? -1 : i % 2 ? 1 : -1;
       child.position.x =
@@ -657,15 +657,37 @@ function BiologicalModel({
     return { clone, center, scale, modelBounds };
   }, [scene]);
   useEffect(() => {
-    const frame = frameBookScene(lesson.scene, size.width / Math.max(1, size.height), modelBounds);
+    const frame = frameBookScene(
+      lesson.scene,
+      size.width / Math.max(1, size.height),
+      modelBounds,
+    );
     camera.position.copy(frame.position);
     camera.lookAt(frame.target);
-    const orbit = controls as unknown as { target: THREE.Vector3; minDistance: number; maxDistance: number; update: () => void } | null;
-    if (orbit) { orbit.target.copy(frame.target); orbit.minDistance = 2; orbit.maxDistance = frame.position.distanceTo(frame.target) * 2.5; orbit.update(); }
+    const orbit = controls as unknown as {
+      target: THREE.Vector3;
+      minDistance: number;
+      maxDistance: number;
+      update: () => void;
+    } | null;
+    if (orbit) {
+      orbit.target.copy(frame.target);
+      orbit.minDistance = 2;
+      orbit.maxDistance = frame.position.distanceTo(frame.target) * 2.5;
+      orbit.update();
+    }
     invalidate();
-  }, [camera, size.width, size.height, controls, modelBounds, lesson.scene, invalidate]);
+  }, [
+    camera,
+    size.width,
+    size.height,
+    controls,
+    modelBounds,
+    lesson.scene,
+    invalidate,
+  ]);
   useFrame((_, dt) => {
-    if (playing) t.current += Math.min(dt, 0.05);
+    t.current = advanceBookClock(t.current, dt, playing);
     if (animated.current) {
       const pulse =
         lesson.scene === "heart"
@@ -779,7 +801,11 @@ function Contents(props: SceneProps) {
     case "gas":
       return <Gas value={value} playing={playing} />;
     case "atom":
-      return <group rotation={[Math.PI / 2, 0, 0]}><Atom value={value} /></group>;
+      return (
+        <group rotation={[Math.PI / 2, 0, 0]}>
+          <Atom value={value} />
+        </group>
+      );
     case "water":
       return <Water value={value} />;
     case "osmosis":
@@ -792,11 +818,24 @@ function ResetCamera({ view, lesson }: { view: number; lesson: BookLesson }) {
   const { camera, size, controls, invalidate } = useThree();
   useEffect(() => {
     if (lesson.model) return;
-    const frame = frameBookScene(lesson.scene, size.width / Math.max(1, size.height));
+    const frame = frameBookScene(
+      lesson.scene,
+      size.width / Math.max(1, size.height),
+    );
     camera.position.copy(frame.position);
     camera.lookAt(frame.target);
-    const orbit = controls as unknown as { target: THREE.Vector3; minDistance: number; maxDistance: number; update: () => void } | null;
-    if (orbit) { orbit.target.copy(frame.target); orbit.minDistance = 2; orbit.maxDistance = frame.position.distanceTo(frame.target) * 2.5; orbit.update(); }
+    const orbit = controls as unknown as {
+      target: THREE.Vector3;
+      minDistance: number;
+      maxDistance: number;
+      update: () => void;
+    } | null;
+    if (orbit) {
+      orbit.target.copy(frame.target);
+      orbit.minDistance = 2;
+      orbit.maxDistance = frame.position.distanceTo(frame.target) * 2.5;
+      orbit.update();
+    }
     invalidate();
   }, [view, camera, size.width, size.height, controls, invalidate, lesson]);
   return null;

@@ -1,5 +1,16 @@
 import type { BookSceneKind } from "./catalog";
 
+/** Closed-form periodic animations use elapsed seconds, independent of frame rate. */
+export function advanceBookClock(
+  elapsed: number,
+  deltaSeconds: number,
+  playing: boolean,
+) {
+  if (!playing || !Number.isFinite(deltaSeconds) || deltaSeconds < 0)
+    return elapsed;
+  return elapsed + deltaSeconds;
+}
+
 export interface BookReading {
   label: string;
   value: string;
