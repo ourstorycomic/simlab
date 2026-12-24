@@ -1,6 +1,7 @@
 import React from "react";
 import Image from "next/image";
-import type { BookSceneKind, ScienceBook } from "@/lib/books/catalog";
+import type { BookSceneKind } from "@/lib/books/catalog";
+export { BookCover } from "./BookCover";
 import PhysicsLessonIllustration from "@/components/workspace/PhysicsLessonIllustration";
 import type { Physics2DId } from "@/lib/physics2dCatalog";
 
@@ -261,39 +262,5 @@ export function BookFigure({
         </g>
       )}
     </svg>
-  );
-}
-export function BookCover({ book }: { book: ScienceBook }) {
-  return (
-    <div className={`science-book-cover cover-${book.id}`} aria-hidden="true">
-      <div className="book-cover-spine" />
-      <div className="book-cover-face">
-        <div className="book-cover-imprint">
-          <b>simlab.</b>
-          <span>SÁCH TƯƠNG TÁC</span>
-        </div>
-        <div className="book-cover-title">
-          <small>TẬP {book.edition}</small>
-          <strong>{book.title}</strong>
-          <span>{book.subtitle}</span>
-        </div>
-        <div className="book-cover-art">
-          <BookFigure
-            scene={
-              book.id === "physics"
-                ? "pendulum"
-                : book.id === "chemistry"
-                  ? "water"
-                  : "plant"
-            }
-          />
-        </div>
-        <div className="book-cover-foot">
-          <span>ĐỌC · CHẠM · HIỂU</span>
-          <span>THPT</span>
-        </div>
-      </div>
-      <div className="book-cover-pages" />
-    </div>
   );
 }

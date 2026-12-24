@@ -16,7 +16,7 @@ import {
 } from "@/lib/books/catalog";
 import { completedLessonCount } from "@/lib/books/progress";
 import { useBookProgress } from "./useBookProgress";
-import { BookCover } from "./BookFigure";
+import ShelfCover from "./ShelfCover";
 import {
   NATIVE_PHYSICS_CHAPTERS,
   NATIVE_PHYSICS_SPREADS,
@@ -26,20 +26,11 @@ function OriginalPhysicsBook() {
   const physics = SCIENCE_BOOKS.find((book) => book.id === "physics")!;
   return (
     <article className="shelf-book subject-physics">
-      <Link
-        className="shelf-cover-link"
-        href="/books/physics"
-        aria-label="Mở sách Vật lí SimLab"
-      >
-        <BookCover book={physics} />
-        <span className="shelf-open-hint">
-          Mở sách <ArrowRight size={16} />
-        </span>
-      </Link>
+      <ShelfCover book={physics} href="/books/physics" />
       <div className="shelf-book-info">
         <div className="shelf-book-meta">
-          <span>SIMLAB · SÁCH TƯƠNG TÁC</span>
-          <span>8 chương · {NATIVE_PHYSICS_SPREADS} trải trang</span>
+          <span>8 chương</span>
+          <span>{NATIVE_PHYSICS_SPREADS} trải trang</span>
         </div>
         <h2>Vật lí</h2>
         <p>
@@ -47,7 +38,7 @@ function OriginalPhysicsBook() {
           Nội dung và mô hình gốc trong không gian học tập riêng của SimLab.
         </p>
         <div className="shelf-chapters">
-          {NATIVE_PHYSICS_CHAPTERS.map((chapter) => (
+          {NATIVE_PHYSICS_CHAPTERS.slice(0, 3).map((chapter) => (
             <Link
               key={chapter.id}
               href={`/books/physics?chapter=${chapter.id}&page=1`}
@@ -55,6 +46,7 @@ function OriginalPhysicsBook() {
               {chapter.title}
             </Link>
           ))}
+          <Link href="/books/physics">Xem mục lục <ArrowRight size={12} /></Link>
         </div>
         <Link className="book-button book-button-primary" href="/books/physics">
           <BookOpen size={17} />
@@ -84,20 +76,11 @@ function ShelfBook({ book }: { book: ScienceBook }) {
   );
   return (
     <article className={`shelf-book subject-${book.id}`}>
-      <Link
-        className="shelf-cover-link"
-        href={`/books/${book.id}${current ? `?lesson=${current.id}&page=${(progress.lessons[current.id]?.spread || 0) + 1}` : ""}`}
-        aria-label={`Mở sách ${book.title}`}
-      >
-        <BookCover book={book} />
-        <span className="shelf-open-hint">
-          Mở sách <ArrowRight size={16} />
-        </span>
-      </Link>
+      <ShelfCover book={book} href={`/books/${book.id}${current ? `?lesson=${current.id}&page=${(progress.lessons[current.id]?.spread || 0) + 1}` : ""}`} />
       <div className="shelf-book-info">
         <div className="shelf-book-meta">
-          <span>TẬP {book.edition}</span>
           <span>{book.lessons.length} bài tương tác</span>
+          <span>{book.lessons.length * 6} trải trang</span>
         </div>
         <h2>{book.title}</h2>
         <p>{book.description}</p>
