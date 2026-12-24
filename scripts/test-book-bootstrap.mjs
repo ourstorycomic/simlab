@@ -1,0 +1,24 @@
+import assert from "node:assert/strict";
+import { bootBook, moduleLoadFailure, recoveryUrl } from "../public/native-physics-book/book-bootstrap.mjs";
+
+const href = "https://simlab.test/native-physics-book/runtime/012345abcdef/index.html?subject=chemistry#/chemistry/ket-tua-xanh/6";
+const error = new TypeError("Failed to fetch dynamically imported module: https://simlab.test/native-physics-book/js/main.js");
+const next = new URL(recoveryUrl(href, error));
+assert.equal(next.pathname, "/native-physics-book/runtime/012345abcdef-1/index.html");
+assert.equal(next.searchParams.get("subject"), "chemistry");
+assert.equal(next.hash, "#/chemistry/ket-tua-xanh/6", "automatic recovery keeps the exact lesson/page");
+assert.equal(next.origin, new URL(href).origin, "recovery stays on the existing service");
+assert.equal(new URL("./js/main.js", next).pathname, "/native-physics-book/runtime/012345abcdef-1/js/main.js", "failed relative dependencies receive fresh module identities too");
+assert.equal(recoveryUrl(next.href, error), null, "one automatic retry, never a reload loop");
+assert.equal(recoveryUrl(href, new SyntaxError("Unexpected token")), null, "a code defect must be reported rather than retried forever");
+assert.equal(moduleLoadFailure(new TypeError("Importing a module script failed.")), true);
+let navigations = [], failures = [], loads = 0;
+const options = { href, load: async () => { loads++; }, navigate: value => navigations.push(value), failure: value => failures.push(value) };
+assert.equal(await bootBook(options), "ready"); assert.equal(loads, 1); assert.equal(navigations.length, 0);
+assert.equal(await bootBook({ ...options, load: async () => { throw error; } }), "retry");
+assert.equal(navigations.length, 1); assert.equal(failures.length, 0);
+assert.equal(await bootBook({ ...options, href: next.href, load: async () => { throw error; } }), "error");
+assert.equal(navigations.length, 1); assert.equal(failures.length, 1);
+assert.equal(await bootBook({ ...options, timeoutMs: 5, load: () => new Promise(() => {}) }), "retry", "a stalled startup has a bounded recovery path");
+assert.equal(navigations.length, 2);
+console.log("PASS book bootstrap: screenshot import failure, transitive URL refresh, exact-page preservation, successful load, one-shot recovery, timeout and terminal error handling.");

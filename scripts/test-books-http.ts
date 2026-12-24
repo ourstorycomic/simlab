@@ -6,6 +6,7 @@ import {
   nativePhysicsReaderUrl,
 } from "../src/lib/books/nativePhysics";
 import { nativeBookReaderUrl } from "../src/lib/books/nativeScience";
+import { NATIVE_BOOK_RUNTIME } from "../src/lib/books/runtime";
 const origin = process.env.SIMLAB_TEST_URL || "http://127.0.0.1:3001";
 async function main() {
   for (const book of SCIENCE_BOOKS.filter((b) => b.id !== "physics")) {
@@ -85,6 +86,7 @@ async function main() {
   );
   const resources: string[] = [
     "index.html",
+    "book-bootstrap.mjs",
     "native-reader.mjs",
     "reader-storage.mjs",
     "native-embed.css",
@@ -120,23 +122,27 @@ async function main() {
     Array.from({ length: 6 }, async () => {
       while (cursor < resources.length) {
         const file = resources[cursor++];
-        const response = await fetch(`${origin}/native-physics-book/${file}`, {
-          method: "HEAD",
-        });
+        const response = await fetch(`${origin}${NATIVE_BOOK_RUNTIME}${file}`);
         assert.equal(response.status, 200, file);
-        if (/\.(m?js)$/.test(file))
+        if (/\.(m?js)$/.test(file)) {
           assert.match(
             response.headers.get("content-type") || "",
             /javascript/,
             file,
           );
+          const source = await response.text();
+          assert.equal(source.replace(/^\uFEFF/, "").replaceAll("\r\n", "\n"),
+            readFileSync(`public/native-physics-book/${file}`, "utf8").replace(/^\uFEFF/, "").replaceAll("\r\n", "\n"),
+            `complete module body: ${file}`);
+        } else await response.arrayBuffer();
       }
     }),
   );
   const shell = await (
-    await fetch(`${origin}/native-physics-book/index.html`)
+    await fetch(`${origin}${NATIVE_BOOK_RUNTIME}index.html`)
   ).text();
-  assert.match(shell, /src="native-reader.mjs"/);
+  assert.match(shell, /src="book-bootstrap.mjs"/);
+  assert.ok(shell.includes(`${NATIVE_BOOK_RUNTIME}vendor/three/build/three.module.js`));
   assert.doesNotMatch(shell, /superbook/i);
   const legacy = await (
     await fetch(`${origin}/books/physics?lesson=con-lac&page=2`)

@@ -2,6 +2,7 @@ import type { ScienceBook } from "./catalog";
 import type { BookSceneKind } from "./catalog";
 import { BOOK_SPREAD_TITLES } from "./popupBook";
 import { bookPageActivities } from "./pageActivities";
+import { NATIVE_BOOK_RUNTIME } from "./runtime";
 import {
   NATIVE_PHYSICS_CHAPTERS,
   nativePhysicsReaderUrl,
@@ -70,5 +71,5 @@ export function nativeBookReaderUrl(
     Number.isInteger(requested) && requested > 0
       ? Math.min(requested, found ? BOOK_SPREAD_TITLES.length : 1)
       : 1;
-  return `/native-physics-book/index.html?subject=${book.id}#/${book.id}/${selected ? `${selected}/${bounded}` : ""}`;
+  return `${NATIVE_BOOK_RUNTIME}index.html?subject=${book.id}#/${book.id}/${selected ? `${selected}/${bounded}` : ""}`;
 }

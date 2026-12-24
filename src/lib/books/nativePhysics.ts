@@ -1,4 +1,5 @@
 import chapters from "@/data/native-physics-chapters.json";
+import { NATIVE_BOOK_RUNTIME } from "./runtime";
 
 export const NATIVE_PHYSICS_CHAPTERS = chapters;
 export const NATIVE_PHYSICS_SPREADS = chapters.reduce(
@@ -19,5 +20,5 @@ export function nativePhysicsReaderUrl(
     Number.isInteger(requested) && requested > 0
       ? Math.min(requested, selected?.pages.length || 1)
       : 1;
-  return `/native-physics-book/index.html#/vat-li/${id ? `${id}/${bounded}` : ""}`;
+  return `${NATIVE_BOOK_RUNTIME}index.html#/vat-li/${id ? `${id}/${bounded}` : ""}`;
 }

@@ -4,6 +4,7 @@ import path from "node:path";
 import { createHash } from "node:crypto";
 import ts from "typescript";
 import { pathToFileURL } from "node:url";
+import { NATIVE_BOOK_RUNTIME } from "../src/lib/books/runtime";
 import {
   NATIVE_PHYSICS_CHAPTERS,
   NATIVE_PHYSICS_SPREADS,
@@ -110,7 +111,7 @@ async function main() {
     "toc-close",
   ])
     assert.ok(html.includes(`id="${id}"`), id);
-  assert.match(html, /src="native-reader.mjs"/);
+  assert.match(html, /src="book-bootstrap.mjs"/);
   assert.doesNotMatch(html, /superbook/i);
   assert.ok(read("js/main.js").includes("`${P.title} · SimLab`"));
   assert.ok(read("js/tour.js").includes("Khám phá sách tương tác SimLab"));
@@ -131,6 +132,7 @@ async function main() {
   // Follow the actual ES module graph including lazy imports. Dynamic chapter
   // imports are separately seeded from their original metadata.
   const queue = [
+    "book-bootstrap.mjs",
     "native-reader.mjs",
     "js/main.js",
     "js/mon/vat-li/index.js",
@@ -206,7 +208,7 @@ async function main() {
   }
   assert.equal(
     nativePhysicsReaderUrl(),
-    "/native-physics-book/index.html#/vat-li/",
+    `${NATIVE_BOOK_RUNTIME}index.html#/vat-li/`,
   );
   assert.ok(
     nativePhysicsReaderUrl("vat-li-nhiet", "999").endsWith("/vat-li-nhiet/11"),

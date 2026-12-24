@@ -389,5 +389,6 @@ try {
   };
   requestAnimationFrame(rendered);
 } catch (error) {
-  fail(error);
+  // The bootstrap owns startup recovery, including failed static dependencies.
+  throw error;
 }

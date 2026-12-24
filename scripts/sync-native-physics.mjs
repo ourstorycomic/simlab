@@ -104,11 +104,11 @@ const html = originalHtml
   .replaceAll("Tin học 3D", "Vật lí 3D")
   .replace(
     '<script type="module" src="js/app.js"></script>',
-    '<script type="module" src="native-reader.mjs"></script>',
+    '<script type="module" src="book-bootstrap.mjs"></script>',
   )
   .replace(
     "</head>",
-    '<link rel="stylesheet" href="native-embed.css">\n</head>',
+    '<link rel="stylesheet" href="native-embed.css">\n<link rel="modulepreload" href="js/main.js">\n</head>',
   )
   .replace(
     '<body class="glass">',
@@ -117,13 +117,14 @@ const html = originalHtml
   <div id="native-loading" class="native-loading" role="status">Đang mở sách Vật lí 3D…</div>
   <div id="native-error" class="native-error" role="alert" hidden><h1>Chưa mở được sách 3D</h1><p></p><button type="button" onclick="location.reload()">Thử lại</button><a href="/books/physics?view=flat" target="_top">Mở bản đọc phẳng</a></div>`,
   );
-if (!html.includes('src="native-reader.mjs"'))
+if (!html.includes('src="book-bootstrap.mjs"'))
   throw new Error("Original bootstrap was not found");
 await save("index.html", html);
 // The library renders its own covers; remove the obsolete static preview.
 await rm(path.join(destination, "physics-cover.svg"), { force: true });
 
 for (const file of [
+  "book-bootstrap.mjs",
   "native-reader.mjs",
   "reader-storage.mjs",
   "native-embed.css",
@@ -198,3 +199,4 @@ await writeFile(
 console.log(
   `Mounted original Physics reader: ${entries.length} upstream files, ${metadata.chapters.length} chapters, ${metadata.chapters.reduce((n, c) => n + c.pages.length, 0)} spreads.`,
 );
+await (await import("./stamp-book-runtime.mjs")).stampBookRuntime();
