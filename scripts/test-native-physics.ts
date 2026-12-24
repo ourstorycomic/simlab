@@ -15,6 +15,9 @@ async function main() {
     pathToFileURL(path.resolve("scripts/native-physics/physics-overrides.mjs"))
       .href
   );
+  const { readerPresentationOverride } = await import(
+    pathToFileURL(path.resolve("scripts/native-physics/presentation-overrides.mjs")).href
+  );
   const base = path.resolve("public/native-physics-book");
   const read = (name: string) => readFileSync(path.join(base, name), "utf8");
   const manifest = JSON.parse(read("UPSTREAM.json"));
@@ -58,6 +61,12 @@ async function main() {
             "only explicit realtime timing overrides apply",
           );
         assert.equal(entry.adjustment, "SimLab realtime heating (1x)");
+      } else if (entry.file === "js/engine/stage.js") {
+        if (existsSync("superbook3d-local"))
+          assert.equal(read(entry.file), readerPresentationOverride(entry.file,
+            readFileSync(path.resolve("superbook3d-local", entry.file), "utf8")),
+            "engine differs only by its explicit cover imprint");
+        assert.ok(entry.presentation);
       } else
         assert.equal(
           entry.sourceSha256,
@@ -102,6 +111,9 @@ async function main() {
   ])
     assert.ok(html.includes(`id="${id}"`), id);
   assert.match(html, /src="native-reader.mjs"/);
+  assert.doesNotMatch(html, /superbook/i);
+  assert.ok(read("js/main.js").includes("`${P.title} · SimLab`"));
+  assert.ok(read("js/tour.js").includes("Khám phá sách tương tác SimLab"));
   assert.ok(
     html.includes('body class="simlab-reader"'),
     "solid SimLab reader theme",

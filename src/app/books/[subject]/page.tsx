@@ -11,7 +11,7 @@ export function generateMetadata({ params }: { params: { subject: string } }) {
     title: book ? `Sách ${book.title} tương tác` : "Không tìm thấy sách",
     description:
       book?.id === "physics"
-        ? "Sách Vật lí SuperBook3D: 8 chương, 95 trải trang, mô hình tương tác trong không gian học tập SimLab."
+        ? "Sách Vật lí: 8 chương, 95 trải trang, mô hình tương tác trong không gian học tập SimLab."
         : book?.description,
   };
 }

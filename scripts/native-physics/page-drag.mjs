@@ -79,9 +79,10 @@ export function installPageDrag(stage) {
     !returning &&
     !stage.flipToken &&
     !pending &&
+    !stage.modelGesture &&
     !document.querySelector(".tour") &&
     !document.querySelector(direction > 0 ? "#btn-next" : "#btn-prev").disabled;
-  const begin = (event, direction) => {
+  const begin = (event, direction, fromHandle = false) => {
     if (event.button !== 0 || drag || !allowed(direction)) return;
     event.preventDefault();
     event.stopPropagation();
@@ -89,6 +90,7 @@ export function installPageDrag(stage) {
     const box = stage.wrap.getBoundingClientRect();
     drag = {
       direction,
+      fromHandle,
       startX: event.clientX,
       startY: event.clientY,
       time: performance.now(),
@@ -121,7 +123,7 @@ export function installPageDrag(stage) {
         : "Kéo mép trái để lật trang trước",
     );
     button.innerHTML = `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M2 2h36v36L2 2Z"/><path d="M13 15h15v15M28 15 14 29"/></svg>`;
-    button.addEventListener("pointerdown", (event) => begin(event, direction));
+    button.addEventListener("pointerdown", (event) => begin(event, direction, true));
     button.addEventListener("click", (event) => {
       if (event.detail === 0)
         document
@@ -170,6 +172,13 @@ export function installPageDrag(stage) {
         },
         stage.camera,
       );
+      // A model in front of the paper always owns its pointer, even when it
+      // overlaps the book edge. Blank paper taps never turn the page.
+      if (stage.ctx?.alive && ray.intersectObjects(stage.ctx.group.children, true)
+        .some(hit => {
+          for (let p = hit.object; p; p = p.parent) if (!p.visible) return false;
+          return hit.object.isMesh;
+        })) return;
       point.set(0, stage.flipSheet.position.y, 0);
       stage.bookRoot.localToWorld(point);
       plane.setFromNormalAndCoplanarPoint(normal, point);
@@ -212,7 +221,7 @@ export function installPageDrag(stage) {
     const distance = event.clientX - state.startX;
     if (
       !cancel &&
-      (Math.abs(distance) < 5 ||
+      ((state.fromHandle && Math.abs(distance) < 5) ||
         shouldCommitDrag(
           state.progress,
           distance,
@@ -285,6 +294,8 @@ export function installPageDrag(stage) {
       !stage.isOpen
     )
       return;
+    const bounds = stage.leaf.getBoundingClientRect();
+    if (event.clientX - bounds.left > 24 && bounds.right - event.clientX > 24) return;
     swipe = {
       x: event.clientX,
       y: event.clientY,

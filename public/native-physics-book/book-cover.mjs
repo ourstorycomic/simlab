@@ -11,7 +11,7 @@ const palette = {
   biology: ["#285f4a", "#abd0a5"],
 };
 
-/** Original SimLab cover artwork. Attribution remains in the reader credits. */
+/** Original SimLab cover artwork. Source notices are retained separately. */
 export function simlabCoverCanvas(subject) {
   const canvas = document.createElement("canvas");
   canvas.width = 1024;

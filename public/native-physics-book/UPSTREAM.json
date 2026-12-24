@@ -192,8 +192,9 @@
     {
       "file": "js/engine/stage.js",
       "sourceSha256": "931569a9ed0054cc515ba527130452ffeace228f549769d0561b01f5aa0e19d3",
-      "bundledSha256": "931569a9ed0054cc515ba527130452ffeace228f549769d0561b01f5aa0e19d3",
-      "relocated": false
+      "bundledSha256": "76f0584205bb854f4e500b3be0f97e9eff69053d440a47f925a9f21b90a3b737",
+      "relocated": false,
+      "presentation": "SimLab page title, cover imprint and onboarding"
     },
     {
       "file": "js/engine/toys.js",
@@ -222,8 +223,9 @@
     {
       "file": "js/main.js",
       "sourceSha256": "782c8aea1cd6c13d249bbe477e90100a9c467fc0e339c72795ffbcd510b02835",
-      "bundledSha256": "782c8aea1cd6c13d249bbe477e90100a9c467fc0e339c72795ffbcd510b02835",
-      "relocated": false
+      "bundledSha256": "f87e5e0a9a836f2b880d7ef269d1d3eaf6301140c5a926ab8770d250da3c90ec",
+      "relocated": false,
+      "presentation": "SimLab page title, cover imprint and onboarding"
     },
     {
       "file": "js/mon/vat-li/chapter-files.js",
@@ -950,8 +952,9 @@
     {
       "file": "js/tour.js",
       "sourceSha256": "533d224526a738e3c56b7e42d563d1a3c2e94a3e7f004897a315c337507b92e5",
-      "bundledSha256": "533d224526a738e3c56b7e42d563d1a3c2e94a3e7f004897a315c337507b92e5",
-      "relocated": false
+      "bundledSha256": "2d62ce789be56dd8c113ddcef11e6da53c5fa1a5078b2ef4e8c9f501bb611715",
+      "relocated": false,
+      "presentation": "SimLab page title, cover imprint and onboarding"
     },
     {
       "file": "public-api-snapshot.json",

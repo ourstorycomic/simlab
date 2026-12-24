@@ -585,8 +585,8 @@ export default function NativePhysicsBook({
                 <div>
                   <h3>Chọn bài để mở sách</h3>
                   <p>
-                    Dùng mục Chọn bài. Nút Trang sau và phím ← → giúp em lật
-                    từng trang.
+                    Dùng mục Chọn bài. Chuyển trang bằng nút Trang trước,
+                    Trang sau hoặc kéo góc giấy. Kéo mô hình không lật trang.
                   </p>
                 </div>
               </li>
@@ -595,9 +595,10 @@ export default function NativePhysicsBook({
                 <div>
                   <h3>Thử ngay trên mô hình</h3>
                   <p>
-                    Animation tự chạy khi mở trang. Kéo để xoay; cuộn chuột hoặc
-                    chụm hai ngón để thu phóng. Mở Khám phá để đổi góc xem, chọn
-                    cấu trúc, đặt lại hoặc xem video.
+                    Animation tự chạy khi mở trang. Giữ một vật và kéo để đổi
+                    vị trí; giữ Shift hoặc chọn Xoay để xoay vật. Cuộn trên vật
+                    đã chọn để đổi kích thước. Phím mũi tên di chuyển vật;
+                    Escape bỏ chọn. Đặt lại vật đưa mô hình về vị trí đầu.
                   </p>
                 </div>
               </li>
@@ -679,18 +680,6 @@ export default function NativePhysicsBook({
               )}
             </div>
           )}
-      </div>
-      <div className="physics-panel-source">
-        {isPhysics ? "Nội dung & mô hình: " : "Bộ dựng sách: "}
-        <a href="https://superbook3d.com/" target="_blank" rel="noreferrer">
-          SuperBook3D
-          <ArrowUpRight size={12} />
-        </a>
-        <span>
-          {isPhysics
-            ? "Gợi ý khảo sát bổ sung: SimLab"
-            : "Nội dung Hóa/Sinh: SimLab · nguồn theo từng bài"}
-        </span>
       </div>
     </>
   );

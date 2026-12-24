@@ -1,8 +1,9 @@
-import { readdir, readFile, mkdir, writeFile } from "node:fs/promises";
+import { readdir, readFile, mkdir, writeFile, rm } from "node:fs/promises";
 import path from "node:path";
 import { createHash } from "node:crypto";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 import { physicsTimingOverride } from "./native-physics/physics-overrides.mjs";
+import { readerPresentationOverride } from "./native-physics/presentation-overrides.mjs";
 
 // Copy the user-supplied archive without modifying the reference directory.
 const root = fileURLToPath(new URL("../", import.meta.url));
@@ -62,7 +63,7 @@ for (const file of selected) {
       /(["'`(])\/(vendor|fonts|css)\//g,
       `$1${mount}$2/`,
     );
-    const adjusted = physicsTimingOverride(file, relocated);
+    const adjusted = readerPresentationOverride(file, physicsTimingOverride(file, relocated));
     if (text !== adjusted) bundled = Buffer.from(adjusted);
   }
   await save(file, bundled);
@@ -75,15 +76,27 @@ for (const file of selected) {
     file === "js/mon/vat-li/nhiet-d.js"
       ? { adjustment: "SimLab realtime heating (1x)" }
       : {}),
+    ...(["js/main.js", "js/tour.js", "js/engine/stage.js"].includes(file)
+      ? { presentation: "SimLab page title, cover imprint and onboarding" }
+      : {}),
   });
 }
 const originalHtml = await readFile(path.join(source, "index.html"), "utf8");
 const html = originalHtml
-  .replaceAll('"/vendor/', `"${mount}vendor/`)
-  .replace(
-    "<title>SuperBook · Sách giáo khoa 3D ôn thi Tốt nghiệp THPT</title>",
-    "<title>Vật lí 3D · SuperBook trong SimLab</title>",
-  )
+  .replace(/<head>[\s\S]*?<\/head>/, `<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sách tương tác 3D · SimLab</title>
+  <meta name="description" content="Đọc sách, thao tác mô hình 3D và khám phá Vật lí, Hóa học, Sinh học trong SimLab.">
+  <meta name="robots" content="noindex, follow">
+  <meta name="theme-color" content="#1f3d5c">
+  <link href="${mount}vendor/google-fonts.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="fonts/sach-xua/sach-xua.css">
+  <link rel="stylesheet" href="css/shelf.css">
+  <link rel="icon" type="image/svg+xml" href="/icon.svg">
+  <script type="importmap">{"imports":{"three":"${mount}vendor/three/build/three.module.js","three/addons/":"${mount}vendor/three/examples/jsm/"}}</script>
+</head>`)
   .replace(
     /<noscript>[\s\S]*?<\/noscript>/,
     '<noscript><p>Sách Vật lí 3D cần JavaScript. <a href="/books">Về thư viện SimLab</a></p></noscript>',
@@ -100,40 +113,16 @@ const html = originalHtml
   .replace(
     '<body class="glass">',
     `<body class="simlab-reader">
-  <div class="native-source"><a href="/books" target="_top">← Thư viện SimLab</a><span>Vật lí · <a href="https://superbook3d.com/" target="_blank" rel="noopener noreferrer">SuperBook3D</a></span></div>
+  <div class="native-source"><a href="/books" target="_top">← Thư viện SimLab</a><span>Sách tương tác 3D</span></div>
   <div id="native-loading" class="native-loading" role="status">Đang mở sách Vật lí 3D…</div>
   <div id="native-error" class="native-error" role="alert" hidden><h1>Chưa mở được sách 3D</h1><p></p><button type="button" onclick="location.reload()">Thử lại</button><a href="/books/physics?view=flat" target="_top">Mở bản đọc phẳng</a></div>`,
   );
 if (!html.includes('src="native-reader.mjs"'))
   throw new Error("Original bootstrap was not found");
 await save("index.html", html);
-const [{ artDefs }, { default: physics }] = await Promise.all([
-  import(pathToFileURL(path.join(source, "js/shelf/art.js"))),
-  import(pathToFileURL(path.join(source, "js/mon/vat-li/mon.js"))),
-]);
-// Use upstream's own unmeasured-text fallback for the static shelf preview.
-// The actual 3D reader still measures the loaded fonts in the browser.
-globalThis.document = { fonts: { check: () => false } };
-let titleFonts = await readFile(
-  path.join(source, "fonts/sach-xua/sach-xua.css"),
-  "utf8",
-);
-for (const [, font] of [...titleFonts.matchAll(/url\('([^']+)'\)/g)]) {
-  const data = await readFile(path.join(source, "fonts/sach-xua", font));
-  titleFonts = titleFonts.replace(
-    font,
-    `data:font/woff2;base64,${data.toString("base64")}`,
-  );
-}
-const coverFonts = await readFile(
-  path.join(source, "vendor/cover-fonts.css"),
-  "utf8",
-);
-await save(
-  "physics-cover.svg",
-  `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="600" height="794" viewBox="0 0 600 794"><title>Vật lí 3D · SuperBook</title><style>${coverFonts}${titleFonts}</style>${artDefs([physics])}<use href="#cv-vat-li" xlink:href="#cv-vat-li" width="600" height="794"/></svg>`,
-);
-delete globalThis.document;
+// The library renders its own covers; remove the obsolete static preview.
+await rm(path.join(destination, "physics-cover.svg"), { force: true });
+
 for (const file of [
   "native-reader.mjs",
   "reader-storage.mjs",
@@ -155,6 +144,7 @@ for (const file of [
   "science-models.mjs",
   "book-cover.mjs",
   "book-interactions.mjs",
+  "model-manipulation.mjs",
 ]) {
   await save(
     file,
@@ -179,7 +169,7 @@ await save(
 );
 await save(
   "NOTICE.md",
-  `# Physics book source\n\nThis module is the SuperBook3D Physics reader from the user-supplied superbook3d-local archive, retrieved 2026-12-23. Original source, chapter text, models, artwork and brand remain attributable to SuperBook3D (https://superbook3d.com/). Third-party dependency notices are retained in vendor/. This integration grants no new rights in that material.\n\nThe original engine, curved page turn, scenery and chapter models are preserved. The archived cover artwork remains bundled for provenance; the visible front cover is replaced at runtime with original SimLab artwork shared across Physics, Chemistry and Biology. SimLab adds a model selector, hover feedback and its authored Chemistry/Biology lessons. SimLab changes the three heating demonstrations to real time (1x); the two affected chapter modules are explicitly marked as timing overrides in UPSTREAM.json. Asset root paths are relocated to /native-physics-book/; the bootstrap, account-local storage bridge and full-viewport host are SimLab integration code. No original account, payment or administration service is mounted. The archived free Physics access response is used unchanged, only after checking its subject, price and free status.\n`,
+  `# Physics book source\n\nThis module is the SuperBook3D Physics reader from the user-supplied superbook3d-local archive, retrieved 2026-12-23. Original source, chapter text, models, artwork and brand remain attributable to SuperBook3D (https://superbook3d.com/). Third-party dependency notices are retained in vendor/. This integration grants no new rights in that material.\n\nThe original engine, curved page turn, scenery and chapter models are preserved. Source provenance remains in the notice and manifest; the visible front cover is replaced at runtime with original SimLab artwork shared across Physics, Chemistry and Biology. SimLab adds a model selector, hover feedback and its authored Chemistry/Biology lessons. SimLab changes the three heating demonstrations to real time (1x); the two affected chapter modules are explicitly marked as timing overrides in UPSTREAM.json. Page titles and onboarding use SimLab presentation, with the original hashes retained in UPSTREAM.json. Asset root paths are relocated to /native-physics-book/; the bootstrap, account-local storage bridge and full-viewport host are SimLab integration code. No original account, payment or administration service is mounted. The archived free Physics access response is used unchanged, only after checking its subject, price and free status.\n`,
 );
 await save(
   "UPSTREAM.json",

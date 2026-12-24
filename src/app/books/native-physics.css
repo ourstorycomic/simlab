@@ -715,13 +715,18 @@
   border: 0;
 }
 .physics-stage-tools {
-  position: absolute;
+  position: relative;
   z-index: 2;
-  left: 12px;
-  top: 12px;
+  left: auto;
+  top: auto;
   display: flex;
+  flex-shrink: 0;
   gap: 8px;
-  max-width: calc(100% - 24px);
+  padding: 7px 10px;
+  min-height: 44px;
+  max-width: none;
+  border-bottom: 1px solid #e1e8e2;
+  background: #fff;
 }
 .physics-panel-toggle {
   display: flex;
@@ -961,8 +966,8 @@ body:has(.native-physics-book) {
     min-width: 29px;
   }
   .physics-stage-tools {
-    top: 8px;
-    left: 8px;
+    top: auto;
+    left: auto;
     gap: 5px;
   }
   .physics-panel-toggle {

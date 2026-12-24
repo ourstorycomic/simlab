@@ -34,7 +34,7 @@ export function installReaderView(stage) {
       controls && !controls.hidden ? controls.getBoundingClientRect() : null;
     return {
       top: 12,
-      bottom: r?.height ? Math.max(12, wrap.bottom - r.top + 8) : 12,
+      bottom: r?.height && r.top < wrap.bottom ? Math.max(12, wrap.bottom - r.top + 8) : 12,
     };
   };
   const applyModel = () => {

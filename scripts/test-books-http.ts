@@ -103,7 +103,7 @@ async function main() {
     "biology-activities.mjs",
     "book-cover.mjs",
     "book-interactions.mjs",
-    "physics-cover.svg",
+    "model-manipulation.mjs",
     "science-book.mjs",
     "science-models.mjs",
     "science-catalog.json",
@@ -134,7 +134,7 @@ async function main() {
     await fetch(`${origin}/native-physics-book/index.html`)
   ).text();
   assert.match(shell, /src="native-reader.mjs"/);
-  assert.match(shell, /SuperBook3D/);
+  assert.doesNotMatch(shell, /superbook/i);
   const legacy = await (
     await fetch(`${origin}/books/physics?lesson=con-lac&page=2`)
   ).text();
@@ -152,12 +152,12 @@ async function main() {
   for (const book of SCIENCE_BOOKS)
     assert.ok(library.includes(`/books/${book.id}`));
   assert.ok(
-    library.includes("science-book-cover cover-physics") &&
-      library.includes("SuperBook3D"),
+    library.includes("science-book-cover cover-physics"),
   );
+  assert.doesNotMatch(library, /superbook/i);
   assert.equal((await fetch(`${origin}/books/missing`)).status, 404);
   console.log(
-    `PASS books HTTP: shared native book engine, 95 Physics + 72 Chemistry/Biology spread deep links, ${resources.length} static resources with module MIME types, 12 Chemistry/Biology lessons, flat reader, attribution and invalid-link recovery.`,
+    `PASS books HTTP: shared native book engine, 95 Physics + 72 Chemistry/Biology spread deep links, ${resources.length} static resources with module MIME types, 12 Chemistry/Biology lessons, flat reader, SimLab presentation and invalid-link recovery.`,
   );
 }
 main().catch((error) => {

@@ -203,7 +203,7 @@ function show(r) {
   $('#bar-title').textContent = P.title;
   $('#btn-prev').disabled = fi <= 0;
   $('#btn-next').disabled = fi >= FLAT.length - 1;
-  document.title = `${P.title} · SuperBook`;
+  document.title = `${P.title} · SimLab`;
   renderToc();
   // sắp hết chương → tải sẵn chương sau
   if (r.p >= L.pages.length - 2) prefetch(LESSONS[r.l + 1]);

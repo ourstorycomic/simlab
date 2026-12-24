@@ -57,12 +57,6 @@ function OriginalPhysicsBook() {
           <Clock3 size={14} />
           Sách nhớ trang đọc dở · Chuột, phím & cảm ứng
         </p>
-        <p className="shelf-progress">
-          Nguồn:{" "}
-          <a href="https://superbook3d.com/" target="_blank" rel="noreferrer">
-            SuperBook3D
-          </a>
-        </p>
       </div>
     </article>
   );
@@ -253,8 +247,8 @@ export default function Bookshelf() {
         </div>
       </section>
       <p className="books-editorial-note">
-        Sách Vật lí: nội dung và mô hình gốc SuperBook3D, 8 chương, 95 trải
-        trang. Sách Hóa học và Sinh học: 12 bài học bổ trợ do SimLab biên soạn,
+        Sách Vật lí: 8 chương, 95 trải trang. Sách Hóa học và Sinh học:
+        12 bài học bổ trợ do SimLab biên soạn,
         có nguồn tham khảo từng bài. Tiến độ lưu trên trình duyệt này, tách
         riêng theo tài khoản. Đây là tài liệu bổ trợ học tập.
       </p>

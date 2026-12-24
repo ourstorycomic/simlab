@@ -35,7 +35,7 @@ function steps({ stage, trial }) {
   };
   return [
     {
-      title: 'Chào mừng bạn đến với SuperBook! 👋',
+      title: 'Khám phá sách tương tác SimLab',
       html: 'Mỗi trải trang của sách có <b>hai nửa</b>: bên trái là <b>kiến thức</b>, bên phải là <b>mô hình 3D</b> để bạn tự tay thử. Hướng dẫn này chỉ mất chừng một phút.',
     },
     {

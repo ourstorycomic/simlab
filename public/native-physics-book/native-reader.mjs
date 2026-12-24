@@ -115,7 +115,7 @@ try {
       return Promise.resolve(
         new Response(
           JSON.stringify({
-            error: "Dịch vụ tài khoản SuperBook không được tích hợp.",
+            error: "Dịch vụ tài khoản của bộ đọc không được tích hợp.",
           }),
           { status: 501, headers: { "Content-Type": "application/json" } },
         ),
@@ -142,6 +142,7 @@ try {
     { installBookInteractions },
     { installReaderView },
     { installReaderAutoplay },
+    { installModelManipulation },
   ] = await Promise.all([
     import("./simlab-scene.mjs"),
     import("./page-drag.mjs"),
@@ -150,6 +151,7 @@ try {
     import("./book-interactions.mjs"),
     import("./reader-view.mjs"),
     import("./reader-autoplay.mjs"),
+    import("./model-manipulation.mjs"),
   ]);
   installSimlabScene(stage, subject);
   applySimlabCover(stage, subject);
@@ -184,6 +186,7 @@ try {
   stage.applyLayout();
   stage.setView("closed", 0);
   installReaderInteractions(stage, parent !== window ? send : null);
+  installModelManipulation(stage);
   installPageDrag(stage);
   let lastReported = "";
   const report = () => {

@@ -816,3 +816,98 @@
 .simlab-reader .reader-primary-controls [data-reader-playback] {
   display: none !important;
 }
+
+/* A dedicated workbench below the drawing area keeps controls off the paper. */
+.reader-workbench-bar {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 30;
+  background: #fff;
+  border-top: 1px solid #d7e0d8;
+  color: #294b3a;
+  font: 12px/1.5 "Be Vietnam Pro", sans-serif;
+}
+.reader-workbench-bar[hidden] { display: none; }
+.simlab-reader.reader-has-workbench:not(.flat) .stage-wrap {
+  bottom: var(--reader-tools-height, 92px);
+}
+.reader-model-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 7px 12px;
+}
+.reader-model-selection {
+  flex: 1 1 190px;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  margin-right: 8px;
+  font-weight: 550;
+}
+.reader-model-tools button {
+  min-height: 34px;
+  min-width: 34px;
+  padding: 5px 10px;
+  border: 1px solid #d6e0d7;
+  border-radius: 5px;
+  color: #365b45;
+  background: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+.reader-model-tools button[aria-pressed="true"] {
+  background: #e8f2eb;
+  color: #175c3d;
+  border-color: #74a083;
+}
+.reader-model-tools button:disabled { opacity: .45; cursor: default; }
+.reader-model-tools button:hover:not(:disabled) { background: #eef5ef; }
+.reader-model-shortcuts { flex-basis: 100%; font-size: 10px; color: #667c6e; }
+.simlab-reader .reader-workbench-bar .stage-controls.reader-docked-controls {
+  position: relative;
+  inset: auto;
+  left: auto;
+  right: auto;
+  bottom: auto;
+  transform: none;
+  width: 100%;
+  max-width: none;
+  max-height: none;
+  overflow: visible;
+  padding: 6px 12px;
+  border: 0;
+  border-top: 1px solid #e8eee9;
+  border-radius: 0;
+  box-shadow: none;
+  background: #fafcf9;
+}
+.simlab-reader .reader-workbench-bar .stage-controls[hidden] { display: none; }
+.simlab-reader .reader-workbench-bar .reader-primary-controls:has(.activity-brief) {
+  width: 100%;
+}
+.reader-workbench-bar .reader-extra-controls { bottom: calc(100% + 8px); }
+.simlab-drag-hint { display: none; }
+.simlab-page-corner { width: 34px; height: 34px; opacity: .75; }
+.simlab-page-corner:hover { opacity: 1; }
+.simlab-reader.flat .reader-workbench-bar {
+  position: relative;
+  inset: auto;
+  z-index: 4;
+}
+.simlab-reader.flat.flat-wide .reader-workbench-bar {
+  position: fixed;
+  left: auto;
+  width: var(--stage-w, 56vw);
+}
+.simlab-reader.flat.flat-wide .stage-wrap {
+  bottom: var(--reader-tools-height, 92px);
+}
+@media (max-width: 600px) {
+  .reader-model-tools { padding: 7px 9px; }
+  .reader-model-selection { flex-basis: 100%; font-size: 11px; }
+  .reader-model-tools button { min-height: 40px; padding: 6px 10px; }
+  .reader-model-shortcuts { display: none; }
+}

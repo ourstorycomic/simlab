@@ -6,7 +6,7 @@ import { guides } from "@/lib/guideCatalog";
 export const metadata = {
   title: "Sách tương tác Hóa · Lý · Sinh",
   description:
-    "Sách Vật lí SuperBook3D 8 chương, 95 trải trang; sách Hóa học và Sinh học SimLab với mô hình, câu hỏi và phòng thực hành liên kết.",
+    "Sách Vật lí 8 chương, 95 trải trang; sách Hóa học và Sinh học với mô hình tương tác, câu hỏi và phòng thực hành liên kết trong SimLab.",
 };
 export default function BooksPage() {
   return (

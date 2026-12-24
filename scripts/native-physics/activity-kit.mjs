@@ -39,6 +39,7 @@ export function activityKit(ctx, lesson, spec) {
   ctx.add(root);
   root.userData.activityKind = spec.kind;
   root.userData.activityId = spec.id;
+  root.userData.pauseForManipulation = () => api.pause();
   const state = {
     value: spec.control?.value ?? 0,
     choice: "0",
@@ -95,6 +96,7 @@ export function activityKit(ctx, lesson, spec) {
   api.group = (name, pos = [0, 0, 0], parent = root) => {
     const g = new THREE.Group();
     g.name = name;
+    g.userData.readerMovable = true;
     g.position.set(...pos);
     parent.add(g);
     return g;
@@ -231,6 +233,7 @@ export function activityKit(ctx, lesson, spec) {
       }
     });
     handles.push({ object, axis, tap });
+    object.userData.activityParameterHandle = true;
     ctx.pick(object, () => tap?.());
     object.userData.hoverLabel = spec.prompt;
     if (object.geometry?.parameters?.radius < 0.18) {
@@ -407,6 +410,7 @@ export function activityKit(ctx, lesson, spec) {
       const button = document.createElement("button");
       button.type = "button";
       button.className = "pill";
+      button.dataset.readerSecondary = "true";
       button.textContent = option.label;
       button.addEventListener("click", () => api.choose(option.id));
       defs.push(button);

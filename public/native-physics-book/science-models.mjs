@@ -111,6 +111,9 @@ export function scienceModel(ctx, lesson, send, { page = 0 } = {}) {
     cycleWait = 0;
   ctx.group.userData.readerAutoplay = true;
   const root = new THREE.Group();
+  root.userData.readerMovable = true;
+  root.userData.pauseForManipulation = () => { playing = false; demo = false; };
+  ctx.group.userData.pauseForManipulation = root.userData.pauseForManipulation;
   const pedestal = mesh(
     new THREE.BoxGeometry(4.8, 0.08, 3.8),
     0xe8e4d7,

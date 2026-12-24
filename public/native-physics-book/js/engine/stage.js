@@ -258,8 +258,8 @@ function coverTexture(mode = 'art', book = DEFAULT_BOOK) {
   g.textAlign = 'center';
   // thương hiệu SuperBook: chữ đậm nhũ vàng, hai bên có gạch ngang + hình thoi
   g.font = '800 76px "Be Vietnam Pro", sans-serif';
-  g.fillText('SuperBook', W / 2, 172);
-  const bw = g.measureText('SuperBook').width / 2;
+  g.fillText('SimLab', W / 2, 172);
+  const bw = g.measureText('SimLab').width / 2;
   [-1, 1].forEach((s) => {
     const x0 = W / 2 + s * (bw + 26), x1 = W / 2 + s * (bw + 110);
     g.fillRect(Math.min(x0, x1), 144, Math.abs(x1 - x0), 6);
