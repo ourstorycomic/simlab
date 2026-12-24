@@ -41,7 +41,11 @@ export function installModelMotion(stage) {
       };
       ctx.group.remove = (...nodes) => {
         for (const node of nodes) {
-          if (node.parent === objects) objects.remove(node);
+          let ancestor = node.parent;
+          while (ancestor && ancestor !== objects) ancestor = ancestor.parent;
+          // A grabbed apparatus has an extra pose pivot. Legacy scenes still
+          // remove their original object when rebuilding a wave/orbit/label.
+          if (ancestor === objects) node.removeFromParent();
           else directRemove(node);
         }
         revision++;
