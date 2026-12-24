@@ -35,7 +35,7 @@
   --cover-text: #f2e7c7;
 }
 .books-collection .shelf-cover-link {
-  --cover-width: clamp(184px, 16.4vw, 224px);
+  --cover-width: clamp(210px, 19.6vw, 258px);
   --pointer-x: 0;
   --pointer-y: 0;
   display: grid;
@@ -43,8 +43,8 @@
   isolation: isolate;
   position: relative;
   height: auto;
-  min-height: 408px;
-  padding: 60px 34px 57px;
+  min-height: 482px;
+  padding: 66px 34px 68px;
   margin: 0;
   perspective: 1300px;
   perspective-origin: 50% 40%;
@@ -82,7 +82,7 @@
 }
 .shelf-cover-shadow {
   position: absolute;
-  bottom: 48px;
+  bottom: 56px;
   width: 66%;
   height: 25px;
   border-radius: 50%;
@@ -91,6 +91,15 @@
   transform: translateX(6px);
   opacity: .7;
   transition: transform .65s cubic-bezier(.2,.7,.2,1), opacity .65s;
+  pointer-events: none;
+}
+.books-collection .shelf-book-float {
+  width: var(--cover-width);
+  position: relative;
+  z-index: 1;
+  transform-style: preserve-3d;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition: transform .55s cubic-bezier(.22,.7,.2,1);
   pointer-events: none;
 }
 .books-collection .science-book-cover {
@@ -134,12 +143,18 @@
 .books-collection .book-cover-face::after {
   content: "";
   position: absolute;
-  inset: 0;
+  inset: -25% -70%;
   pointer-events: none;
-  background: linear-gradient(105deg, transparent 8%, #ffffff18 38%, transparent 60%);
-  opacity: .45;
-  transform: translateX(-20%);
-  transition: opacity .65s, transform .65s cubic-bezier(.2,.7,.2,1);
+  background: linear-gradient(110deg, transparent 39%, #ffffff12 43%, #fff9 48%, #fffdf2e6 50%, #ffffff52 53%, transparent 59%);
+  opacity: 0;
+  transform: translate3d(-65%, 0, 0);
+  mix-blend-mode: screen;
+}
+@keyframes shelf-cover-light-sweep {
+  0% { transform: translate3d(-65%, 0, 0); opacity: 0; }
+  14% { opacity: .9; }
+  78% { opacity: .85; }
+  100% { transform: translate3d(65%, 0, 0); opacity: 0; }
 }
 .books-collection .book-cover-spine {
   position: absolute;
@@ -236,32 +251,41 @@
   outline: 3px solid var(--book-accent);
   outline-offset: 4px;
 }
-.books-collection .shelf-cover-link:focus-visible .science-book-cover {
-  transform: translate3d(0, -7px, 0) rotateX(4deg) rotateY(-13deg) rotateZ(-2deg);
+.books-collection .shelf-cover-link:focus-visible .shelf-book-float {
+  transform: translate3d(0, -18px, 0) scale(1.045);
+}
+.books-collection .shelf-cover-link:focus-visible .book-cover-face::after {
+  animation: shelf-cover-light-sweep 1.05s cubic-bezier(.2,.65,.35,1) both;
 }
 @media (hover: hover) and (pointer: fine) {
   .books-collection .shelf-book:hover { border-color: #bdcbd1; box-shadow: 0 12px 30px #2534490d; }
+  .books-collection .shelf-book:hover .shelf-book-float {
+    transform: translate3d(0, -18px, 0) scale(1.045);
+    transition-timing-function: cubic-bezier(.18,.8,.22,1.2);
+  }
   .books-collection .shelf-cover-link:hover .science-book-cover {
-    transform: translate3d(0, -9px, 0) rotateX(calc(5deg - var(--pointer-y) * 4deg)) rotateY(calc(-13deg + var(--pointer-x) * 8deg)) rotateZ(-2deg);
+    transform: rotateX(calc(4deg - var(--pointer-y) * 5deg)) rotateY(calc(-10deg + var(--pointer-x) * 9deg)) rotateZ(-1deg);
   }
   .books-collection .shelf-cover-link[data-tilting] .science-book-cover { transition-duration: .18s; }
-  .books-collection .shelf-cover-link:hover .book-cover-face {
-    transform: translateZ(12px) rotateY(-5deg);
+  .books-collection .shelf-book:hover .book-cover-face {
+    transform: translateZ(12px) rotateY(-8deg);
   }
-  .books-collection .shelf-cover-link:hover .book-cover-face::after { opacity: .9; transform: translateX(20%); }
-  .books-collection .shelf-cover-link:hover .shelf-cover-shadow { opacity: .45; transform: translateX(10px) scale(.9); }
+  .books-collection .shelf-book:hover .book-cover-face::after {
+    animation: shelf-cover-light-sweep 1.05s cubic-bezier(.2,.65,.35,1) both;
+  }
+  .books-collection .shelf-book:hover .shelf-cover-shadow { opacity: .4; transform: translateX(10px) scale(.84); }
   .books-collection .shelf-cover-link:hover .shelf-open-hint svg { transform: translate(2px, -2px); }
 }
 @media (max-width: 1100px) and (min-width: 641px) {
   .books-collection .books-shelf { grid-template-columns: 1fr; gap: 24px; }
   .books-collection .shelf-book { display: grid; grid-template-columns: minmax(250px, .9fr) 1.2fr; }
-  .books-collection .shelf-cover-link { --cover-width: 202px; min-height: 384px; border-radius: 13px 0 0 13px; border: 0; border-right: 1px solid #00000008; }
+  .books-collection .shelf-cover-link { --cover-width: clamp(202px, 28.5vw, 232px); min-height: 450px; border-radius: 13px 0 0 13px; border: 0; border-right: 1px solid #00000008; }
   .books-collection .shelf-book-info { padding: 30px; }
 }
 @media (max-width: 640px) {
   .books-collection .books-shelf { grid-template-columns: 1fr; gap: 25px; }
   .books-collection .shelf-book { display: flex; border-radius: 12px; }
-  .books-collection .shelf-cover-link { --cover-width: 206px; min-height: 398px; padding: 56px 32px 58px; border-radius: 11px 11px 0 0; }
+  .books-collection .shelf-cover-link { --cover-width: 232px; min-height: 454px; padding: 66px 32px 68px; border-radius: 11px 11px 0 0; }
   .books-collection .shelf-book-info { padding: 22px; }
   .books-collection .shelf-book-info > p { font-size: 14px; }
   .books-collection .shelf-book-info h2 { font-size: 27px; }
@@ -270,16 +294,25 @@
   .books-collection .shelf-book-info > .book-button { min-height: 48px; font-size: 14px !important; }
 }
 @media (max-width: 360px) {
-  .books-collection .shelf-cover-link { --cover-width: 184px; min-height: 370px; padding-inline: 24px; }
+  .books-collection .shelf-cover-link { --cover-width: 206px; min-height: 420px; padding-inline: 24px; }
   .books-collection .shelf-book-info { padding: 18px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .books-collection .shelf-book,
-  .books-collection .science-book-cover,
-  .books-collection .book-cover-face,
-  .books-collection .book-cover-face::after,
   .books-collection .shelf-cover-shadow,
   .books-collection .shelf-open-hint svg { transition: none; }
+  /* Keep this one-shot, user-requested cover effect visible. The global motion
+     reset otherwise reduces it to .01ms. Continuous pointer tilt stays off. */
+  .books-collection .shelf-book-float,
+  .books-collection .book-cover-face { transition-duration: .5s !important; }
+  .books-collection .book-cover-face::after {
+    animation-duration: 1.05s !important;
+    animation-iteration-count: 1 !important;
+  }
+  .books-collection .shelf-book:hover .shelf-book-float,
+  .books-collection .shelf-cover-link:focus-visible .shelf-book-float {
+    transform: translate3d(0, -10px, 0) scale(1.025);
+  }
   .books-collection .shelf-cover-link:is(:hover, :focus-visible) .science-book-cover { transform: translate3d(0, 0, 0) rotateX(7deg) rotateY(-20deg) rotateZ(-5deg); }
-  .books-collection .shelf-cover-link:hover .book-cover-face { transform: translateZ(12px); }
+  .books-collection .shelf-book:hover .book-cover-face { transform: translateZ(12px) rotateY(-3deg); }
 }

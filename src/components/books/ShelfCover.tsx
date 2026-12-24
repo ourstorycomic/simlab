@@ -50,7 +50,7 @@ export default function ShelfCover({ book, href }: { book: ScienceBook; href: st
       <span className="shelf-cover-format"><Layers3 size={14} /> Sách 3D</span>
       <span className="shelf-cover-orbit" aria-hidden="true" />
       <span className="shelf-cover-shadow" aria-hidden="true" />
-      <BookCover book={book} />
+      <div className="shelf-book-float"><BookCover book={book} /></div>
       <span className="shelf-open-hint">Lật mở thế giới khoa học <ArrowUpRight size={19} /></span>
     </Link>
   );
