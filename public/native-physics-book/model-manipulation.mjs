@@ -120,7 +120,7 @@ export function installModelManipulation(stage) {
     wholeButton.setAttribute("aria-pressed", String(wholeSelected));
     wholeButton.disabled = !stage.ctx?.alive;
     smaller.disabled = larger.disabled = !selected;
-    restore.disabled = !poses.size;
+    restore.disabled = !poses.size && !stage.ctx?.group.userData.presentation?.paused;
   }
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
   const plane = new THREE.Plane(), worldPoint = new THREE.Vector3();
@@ -173,6 +173,7 @@ export function installModelManipulation(stage) {
     if (event.target !== canvas || ![0, 2].includes(event.button) || drag) return;
     if (mode === "experiment" || event.altKey) {
       stage.ctx?.group.userData.pausePresentation?.();
+      update();
       return;
     }
     let hit = hitAt(event);

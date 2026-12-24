@@ -90,6 +90,14 @@ export function installPaperContent(stage, paint = paintLeafOnCanvas) {
     if (!texture?.image || !leaf) return;
     try { if (paint(texture.image, leaf)) texture.needsUpdate = true; } catch { /* original paper remains valid */ }
   };
+  const replacePaper = (texture, sheet, info) => {
+    if (!texture?.image) return;
+    const fresh = sheet.snapshot(info);
+    try {
+      texture.image.getContext('2d').drawImage(fresh.image, 0, 0);
+      texture.needsUpdate = true;
+    } finally { fresh.dispose(); }
+  };
   stage.printPaperPreview = (front, back, direction = -1) => {
     let live = true;
     const current = stage.leaf.cloneNode(true);
@@ -106,11 +114,11 @@ export function installPaperContent(stage, paint = paintLeafOnCanvas) {
       if (direction > 0) {
         // The back of this sheet is the next left page; the next right page is
         // exposed underneath as the sheet bends away from it.
-        const fresh = stage.sheetL.snapshot(page.left);
-        try { back.image.getContext('2d').drawImage(fresh.image, 0, 0); } finally { fresh.dispose(); }
+        replacePaper(back, stage.sheetL, page.left);
         printed(back, next);
         stage.sheetR.draw(page.right);
       } else {
+        replacePaper(front, stage.sheetR, page.right);
         stage.sheetL.draw(page.left);
         if (stage.sheetL.c && paint(stage.sheetL.c, next)) stage.sheetL.tex.needsUpdate = true;
       }
