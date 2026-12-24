@@ -25,7 +25,7 @@ export function installPageDrag(stage) {
     point = new THREE.Vector3(),
     normal = new THREE.Vector3(0, 1, 0),
     screen = new THREE.Vector3();
-  const previewTextures = () => {
+  const previewTextures = (direction) => {
     const A = stage.sheetR.snapshot(stage.lastRight),
       B = stage.sheetL.snapshot(stage.lastLeft);
     B.repeat.x = -1;
@@ -34,11 +34,14 @@ export function installPageDrag(stage) {
     stage.flipFront.material.needsUpdate = true;
     stage.flipBack.material.map = B;
     stage.flipBack.material.needsUpdate = true;
-    return [A, B];
+    const textures = [A, B];
+    textures.cleanup = stage.printPaperPreview?.(A, B, direction);
+    return textures;
   };
   function clean(state, restore = true) {
     if (!state) return;
     stage.flipSheet.visible = false;
+    state.textures?.cleanup?.();
     state.textures?.forEach((texture) => texture.dispose());
     stage.leaf.style.opacity = state.opacity;
     if (restore && state.group) state.group.visible = state.visible;
@@ -59,7 +62,11 @@ export function installPageDrag(stage) {
     finishReturn();
     const held = pending;
     pending = null;
-    if (held) clean(held, false);
+    if (held) {
+      clean(held, false);
+      stage.leaf.style.transition = "none";
+      stage.leaf.style.opacity = "0";
+    }
     const before = new Set(stage.tweens);
     const result = nativeFlip(direction, left, right);
     if (held && direction === held.direction) {
@@ -101,7 +108,7 @@ export function installPageDrag(stage) {
       group: stage.ctx?.group,
       visible: stage.ctx?.group.visible,
       orbit: stage.controls.enabled,
-      textures: previewTextures(),
+      textures: previewTextures(direction),
     };
     stage.controls.enabled = false;
     stage.leaf.style.opacity = "0";
@@ -177,7 +184,7 @@ export function installPageDrag(stage) {
       if (stage.ctx?.alive && ray.intersectObjects(stage.ctx.group.children, true)
         .some(hit => {
           for (let p = hit.object; p; p = p.parent) if (!p.visible) return false;
-          return hit.object.isMesh;
+          return hit.object.isMesh || hit.object.isSprite || hit.object.isLine || hit.object.isPoints;
         })) return;
       point.set(0, stage.flipSheet.position.y, 0);
       stage.bookRoot.localToWorld(point);

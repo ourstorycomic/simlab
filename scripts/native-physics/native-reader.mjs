@@ -132,6 +132,18 @@ try {
       : await (
           await import("./science-book.mjs")
         ).loadScienceSubject(subject, send);
+  // Capture the exact chapter objects used by the native controller. Previewing
+  // paper ink must not create a second reader or mark another page as visited.
+  let previewChapters = [];
+  const loadSubject = subjectBook.load.bind(subjectBook);
+  subjectBook = { ...subjectBook, async load() {
+    const module = await loadSubject();
+    if (!module.loadLessons) { previewChapters = module.LESSONS || []; return module; }
+    return { ...module, async loadLessons(...args) {
+      previewChapters = await module.loadLessons(...args);
+      return previewChapters;
+    } };
+  } };
   book = await startBook(subjectBook, access);
   const stage = window.__stage;
   const [
@@ -143,6 +155,9 @@ try {
     { installReaderView },
     { installReaderAutoplay },
     { installModelManipulation },
+    { installModelMotion },
+    { installPaperContent },
+    { createPaperPreview },
   ] = await Promise.all([
     import("./simlab-scene.mjs"),
     import("./page-drag.mjs"),
@@ -152,12 +167,18 @@ try {
     import("./reader-view.mjs"),
     import("./reader-autoplay.mjs"),
     import("./model-manipulation.mjs"),
+    import("./model-motion.mjs"),
+    import("./paper-content.mjs"),
+    import("./page-preview.mjs"),
   ]);
   installSimlabScene(stage, subject);
   applySimlabCover(stage, subject);
   installBookInteractions(stage, send);
   installReaderView(stage);
   installReaderAutoplay(stage);
+  installModelMotion(stage);
+  stage.getPaperPreview = createPaperPreview(previewChapters, subjectBook, () => location.hash.slice(routeBase.length));
+  installPaperContent(stage);
   // The host has navigation above/below the iframe. A short desktop frame must
   // not be mistaken for a landscape phone, or the physical book disappears.
   stage.mq = (parent !== window ? parent : window).matchMedia(

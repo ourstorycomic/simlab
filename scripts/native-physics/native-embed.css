@@ -857,6 +857,7 @@
   background: #fff;
   font: inherit;
   cursor: pointer;
+  transition: background-color .16s ease, border-color .16s ease, box-shadow .16s ease;
 }
 .reader-model-tools button[aria-pressed="true"] {
   background: #e8f2eb;
@@ -864,7 +865,8 @@
   border-color: #74a083;
 }
 .reader-model-tools button:disabled { opacity: .45; cursor: default; }
-.reader-model-tools button:hover:not(:disabled) { background: #eef5ef; }
+.reader-model-tools button:hover:not(:disabled) { background: #eef5ef; border-color: #80a58d; box-shadow: 0 2px 5px #234b3010; }
+.reader-model-tools button:focus-visible { outline: 2px solid #397951; outline-offset: 2px; }
 .reader-model-shortcuts { flex-basis: 100%; font-size: 10px; color: #667c6e; }
 .simlab-reader .reader-workbench-bar .stage-controls.reader-docked-controls {
   position: relative;

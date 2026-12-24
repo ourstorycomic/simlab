@@ -307,6 +307,10 @@ assert.equal(
 );
 const { createDeskDecor } = (await moduleAt(new URL("desk-decor.mjs", base)))
   .namespace;
+const motionModule = await moduleAt(new URL("model-motion.mjs", base));
+await motionModule.link(link); await motionModule.evaluate();
+const { installModelMotion } = motionModule.namespace;
+let animatedPages = 0;
 for (const subject of ["physics", "chemistry", "biology"]) {
   const decor = createDeskDecor(subject);
   decor.root.updateMatrixWorld(true);
@@ -454,6 +458,19 @@ assert.equal(
   0,
   "hover ends without leaving the model highlighted",
 );
+const movable = new THREE.Group(), movableMaterial = new THREE.MeshStandardMaterial({ color: 0x668866 });
+movable.userData.readerMovable = true;
+movable.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), movableMaterial));
+movable.updateMatrixWorld(true); coverMesh.visible = false;
+stage.ctx = { alive: true, group: movable };
+for (const fn of canvas.listeners.pointermove) fn({ clientX: 200, clientY: 200, buttons: 0, stopImmediatePropagation() {} });
+for (const fn of stage.frames) fn(1/60);
+assert.ok(movableMaterial.emissive.getHex() > 0, "a movable model without an onPick callback also has hover feedback");
+stage.modelGesture = true;
+for (let frame = 0; frame < 90; frame++) for (const fn of stage.frames) fn(1/60);
+assert.equal(wrap.children[0].hidden, true, "hover hints clear while an object is held");
+assert.equal(movableMaterial.emissive.getHex(), 0);
+stage.modelGesture = false;
 stage.moveCamera(null, null, 1000);
 media.matches = true;
 stage.moveCamera(null, null, 1000);
@@ -573,7 +590,23 @@ for (const book of catalog.books) {
           return this.buttons;
         },
       };
-      const controller = page.scene(ctx);
+      const motionStage = { showPage(options) { return options.scene(ctx); } };
+      installModelMotion(motionStage);
+      const controller = motionStage.showPage(page);
+      const presentation = ctx.group.userData.presentation;
+      const motionRig = ctx.group.userData.readerSceneRig;
+      const tickPresentation = ctx.frames.at(-1);
+      assert.ok(motionRig?.userData.readerMovable, `${page.title}: every page exposes a movable assembly`);
+      ctx.readyAt = -10000;
+      for (let frame = 0; frame < 120; frame++) tickPresentation(1/60);
+      assert.ok(presentation.time > 1.9 && motionRig.parent.position.length() > .01,
+        `${page.title}: actual page assembly animates automatically`);
+      const heldTime = presentation.time;
+      ctx.group.userData.pausePresentation(); tickPresentation(1/60);
+      assert.equal(presentation.time, heldTime, "manual takeover freezes presentation without changing the experiment");
+      motionRig.parent.position.set(0, 0, 0); motionRig.parent.rotation.set(0, 0, 0);
+      presentation.time = 0; ctx.readyAt = 0;
+      animatedPages++;
       const activity = lesson.activities[leaf];
       activityKinds.add(activity.kind);
       for (const [questionIndex, question] of lesson.quiz.entries()) {
@@ -940,6 +973,7 @@ for (const book of catalog.books) {
   );
 }
 assert.equal(pageCount, 72);
+assert.equal(animatedPages, 72, "all Chemistry/Biology model pages receive automatic motion and whole-model manipulation");
 assert.equal(activityKinds.size, 72);
 assert.equal(customCount, 61);
 assert.equal(dragKinds.size, 2);

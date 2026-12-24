@@ -46,7 +46,7 @@ export function installModelManipulation(stage) {
   const status = document.createElement("span");
   status.className = "reader-model-selection";
   status.setAttribute("aria-live", "polite");
-  let mode = "move", context = null, selected = null, drag = null;
+  let mode = "move", context = null, selected = null, drag = null, wholeSelected = false;
   const poses = new Map();
   const button = (text, title, action) => {
     const node = document.createElement("button");
@@ -59,9 +59,17 @@ export function installModelManipulation(stage) {
     return node;
   };
   tools.append(status);
-  const moveButton = button("Di chuyển", "Kéo để di chuyển vật", () => { mode = "move"; update(); });
+  const wholeButton = button("Cả mô hình", "Chọn toàn bộ mô hình trên trang, kể cả vật nhỏ hoặc trong suốt", () => {
+    selected = stage.ctx?.group.userData.readerSceneRig || stage.ctx?.group.children[0] || null;
+    wholeSelected = !!selected;
+    mode = "move";
+    update();
+  });
+  const moveButton = button("Cầm vật", "Kéo để di chuyển từng vật", () => { mode = "move"; wholeSelected = false; update(); });
   const rotateButton = button("Xoay", "Kéo để xoay vật", () => { mode = "rotate"; update(); });
+  const experimentButton = button("Thử nghiệm", "Thao tác bộ phận để thay đổi thông số thí nghiệm; Alt kéo có cùng tác dụng", () => { mode = "experiment"; update(); });
   const pause = (object) => {
+    stage.ctx?.group.userData.pausePresentation?.();
     stage.ctx?.group.userData.pauseForManipulation?.();
     for (let p = object; p; p = p.parent) {
       if (p.userData.pauseForManipulation) { p.userData.pauseForManipulation(); break; }
@@ -86,11 +94,13 @@ export function installModelManipulation(stage) {
   const larger = button("+", "Phóng to vật đang chọn", () => resize(1.12));
   const restore = button("Đặt lại vật", "Khôi phục vị trí, góc xoay và kích thước các vật", () => {
     for (const pose of poses.values()) resetModelPose(pose);
+    stage.ctx?.group.userData.resumePresentation?.();
     stage.invalidatePicking?.();
+    update();
   });
   const hint = document.createElement("span");
   hint.className = "reader-model-shortcuts";
-  hint.textContent = "Kéo vật · Shift hoặc chuột phải: xoay · Cuộn trên vật: đổi cỡ";
+  hint.textContent = "Cầm vật: kéo để di chuyển · Shift/kéo phải: xoay · Thử nghiệm: kéo bộ phận để đổi thông số";
   tools.append(hint);
   footer.append(tools, stage.ui.controls);
   stage.wrap.after(footer);
@@ -106,6 +116,9 @@ export function installModelManipulation(stage) {
       : "Chạm một vật rồi kéo để di chuyển";
     moveButton.setAttribute("aria-pressed", String(mode === "move"));
     rotateButton.setAttribute("aria-pressed", String(mode === "rotate"));
+    experimentButton.setAttribute("aria-pressed", String(mode === "experiment"));
+    wholeButton.setAttribute("aria-pressed", String(wholeSelected));
+    wholeButton.disabled = !stage.ctx?.alive;
     smaller.disabled = larger.disabled = !selected;
     restore.disabled = !poses.size;
   }
@@ -127,13 +140,13 @@ export function installModelManipulation(stage) {
   const hitAt = (event) => {
     if (!stage.ctx?.alive || !stage.ctx.group.visible || !stage.isOpen || stage.flipToken || !setRay(event)) return null;
     return ray.intersectObjects(stage.ctx.group.children, true).find(hit =>
-      hit.object.isMesh && visible(hit.object) && hit.object.material?.opacity !== 0,
+      (hit.object.isMesh || hit.object.isSprite || hit.object.isLine || hit.object.isPoints) &&
+      visible(hit.object) && hit.object.material?.opacity !== 0,
     ) || null;
   };
   const targetFor = (hit) => {
     let pick = null, target = hit.object;
     for (let p = target; p && p !== stage.ctx.group; p = p.parent) {
-      if (p.userData.activityParameterHandle) return null;
       if (!pick && p.userData.onPick) pick = p;
       if (p.userData.readerManipulation) return { object: p.userData.readerTarget, pick };
       if (p.userData.readerMovable) return { object: p, pick };
@@ -158,9 +171,19 @@ export function installModelManipulation(stage) {
   };
   window.addEventListener("pointerdown", event => {
     if (event.target !== canvas || ![0, 2].includes(event.button) || drag) return;
-    const hit = hitAt(event), target = hit && targetFor(hit);
+    if (mode === "experiment" || event.altKey) {
+      stage.ctx?.group.userData.pausePresentation?.();
+      return;
+    }
+    let hit = hitAt(event);
+    if (!hit && wholeSelected && selected && stage.ctx?.alive && stage.ctx.group.visible && stage.isOpen && !stage.flipToken) {
+      const point = ray.ray.intersectBox(new THREE.Box3().setFromObject(selected), new THREE.Vector3());
+      if (point) hit = { object: selected, point };
+    }
+    const target = hit && (wholeSelected ? { object: selected, pick: null } : targetFor(hit));
     if (!target || performance.now() < stage.ctx.readyAt + 800) return;
     selected = target.object;
+    for (const node of stage.ui.controls.querySelectorAll?.("details[open]") || []) node.open = false;
     update();
     stopEvent(event);
     const normal = stage.camera.getWorldDirection(new THREE.Vector3());
@@ -234,7 +257,7 @@ export function installModelManipulation(stage) {
       return;
     }
     if (event.key === "Escape") {
-      finish(null, true); selected = null; update(); return;
+      finish(null, true); selected = null; wholeSelected = false; update(); return;
     }
     if (!selected || !stage.ctx?.alive) return;
     const arrows = { ArrowLeft: [-.15,0,0], ArrowRight: [.15,0,0], ArrowUp: [0,.15,0], ArrowDown: [0,-.15,0] };
@@ -248,10 +271,13 @@ export function installModelManipulation(stage) {
       stopEvent(event); resize(event.key === "-" ? 1 / 1.12 : 1.12);
     } else if (event.key === "Home") {
       stopEvent(event); for (const pose of poses.values()) resetModelPose(pose);
+      stage.ctx?.group.userData.resumePresentation?.();
     }
     update();
   }, true);
   canvas.tabIndex = 0;
+  ray.params.Line.threshold = .14;
+  ray.params.Points.threshold = .2;
   canvas.setAttribute("aria-label", "Mô hình 3D: kéo vật để di chuyển, Shift kéo để xoay, cuộn để đổi kích thước");
   stage.frames.add(() => {
     if (footer.hidden !== !stage.isOpen) {
@@ -262,6 +288,7 @@ export function installModelManipulation(stage) {
     finish(null, true);
     context = stage.ctx;
     selected = null;
+    wholeSelected = false;
     poses.clear();
     footer.hidden = !stage.isOpen;
     update(); measure();

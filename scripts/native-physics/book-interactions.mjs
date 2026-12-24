@@ -61,14 +61,13 @@ export function installBookInteractions(stage, send) {
         object.userData.hoverLabel ||
         (object === stage.coverMesh
           ? "Chạm bìa để mở sách"
-          : "Nhấp để tìm hiểu mô hình");
+          : object.userData.readerMovable
+            ? "Kéo để cầm · Shift kéo để xoay"
+            : "Nhấp để tìm hiểu mô hình");
   };
   const collect = () => {
     roots = [stage.coverMesh];
-    if (stage.ctx?.alive)
-      stage.ctx.group.traverse((object) => {
-        if (object.userData.onPick) roots.push(object);
-      });
+    if (stage.ctx?.alive) roots.push(stage.ctx.group);
     context = stage.ctx;
     selectedRevision = revision;
   };
@@ -141,6 +140,11 @@ export function installBookInteractions(stage, send) {
     }
   });
   stage.frames.add((dt) => {
+    if (stage.modelGesture) {
+      pointer = null;
+      dirty = false;
+      setHover(null);
+    }
     if (stage.ctx !== context || selectedRevision !== revision) {
       collect();
       dirty = true;
@@ -159,9 +163,12 @@ export function installBookInteractions(stage, send) {
           for (let p = object; p; p = p.parent) if (!p.visible) return false;
           return true;
         });
-        const hit = ray.intersectObjects(visible, true)[0];
+        const hit = ray.intersectObjects(visible, true).find(hit => {
+          for (let p = hit.object; p; p = p.parent) if (!p.visible) return false;
+          return hit.object.material?.opacity !== 0;
+        });
         let object = hit?.object;
-        while (object && !object.userData.onPick) object = object.parent;
+        while (object && !object.userData.onPick && !object.userData.readerMovable) object = object.parent;
         setHover(object || null);
       }
     }

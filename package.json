@@ -31,7 +31,7 @@
     "test:books": "tsx scripts/test-books.tsx && tsx scripts/test-popup-books.tsx && tsx scripts/test-native-physics.ts && node --experimental-vm-modules scripts/test-native-physics-content.mjs && node scripts/test-native-reader-interactions.mjs && node --experimental-vm-modules scripts/test-native-science.mjs && npm run test:reader:layout",
     "books:sync-native": "node scripts/sync-native-physics.mjs",
     "test:books:http": "tsx scripts/test-books-http.ts",
-    "test:reader:layout": "tsx scripts/test-book-reader-layout.tsx && node scripts/test-reader-observations.mjs && node scripts/test-reader-autoplay.mjs && node --experimental-vm-modules scripts/test-model-manipulation.mjs"
+    "test:reader:layout": "tsx scripts/test-book-reader-layout.tsx && node scripts/test-reader-observations.mjs && node scripts/test-reader-autoplay.mjs && node --experimental-vm-modules scripts/test-model-manipulation.mjs && node --experimental-vm-modules scripts/test-model-motion.mjs && node scripts/test-paper-content.mjs"
   },
   "dependencies": {
     "@fontsource/be-vietnam-pro": "5.3.1",

@@ -128,6 +128,44 @@ assert.ok(fieldKey.stopped&&!fieldKey.prevented,"sliders keep their arrows witho
 start = position(b); fire("pointerdown",start); win.fire("blur");
 assert.equal(stage.controls.enabled,true); assert.equal(canvas.hasPointerCapture(1),false);
 assert.equal(stage.modelGesture,false,"blur releases a captured model");
+
+// Handles are movable in the default mode; experiment mode explicitly hands
+// their native parameter gestures back to the lesson rather than swallowing it.
+b.userData.activityParameterHandle = true;
+start = position(b);
+fire("pointerdown",start); fire("pointermove",{clientX:start.clientX+25,clientY:start.clientY-15});
+fire("pointerup",{clientX:start.clientX+25,clientY:start.clientY-15});
+assert.ok(tools.poses.get(b).offset.length() > .01, "a parameter handle can also be picked up as an object");
+const toolbar = tools.footer.children[0];
+const button = text => toolbar.children.find(node => node.textContent === text);
+button("Thử nghiệm").click();
+const passed = fire("pointerdown",position(b));
+assert.ok(!passed.stopped && !stage.modelGesture, "experiment mode leaves native lesson drag handlers reachable");
+button("Cầm vật").click();
+const alt = fire("pointerdown",position(b),{altKey:true});
+assert.ok(!alt.stopped, "Alt also exposes parameter gestures without a mode change");
+const rig = new THREE.Group(); group.add(rig);
+rig.attach(a.parent.userData.readerManipulation ? a.parent : a);
+rig.attach(b.parent.userData.readerManipulation ? b.parent : b);
+group.userData.readerSceneRig = rig;
+button("Cả mô hình").click();
+start = position(b); fire("pointerdown",start);
+fire("pointermove",{clientX:start.clientX+40,clientY:start.clientY-10});
+fire("pointerup",{clientX:start.clientX+40,clientY:start.clientY-10});
+assert.ok(tools.poses.get(rig).offset.length() > .01, "whole-model selection moves the assembly even when grabbing a nested child");
+assert.equal(picked,1,"whole-model movement never triggers a nested quiz option");
+button("Cầm vật").click();
+const sprite = new THREE.Sprite(new THREE.SpriteMaterial()); sprite.scale.setScalar(.4);
+const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-.3,0,0),new THREE.Vector3(.3,0,0)]),new THREE.LineBasicMaterial());
+const points = new THREE.Points(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3()]),new THREE.PointsMaterial({size:.15}));
+for (const [index,object] of [sprite,line,points].entries()) {
+  object.position.set((index-1)*2.5,3.2,0); object.userData.readerMovable = true; group.add(object);
+  start = position(object); fire("pointerdown",start);
+  fire("pointermove",{clientX:start.clientX+20,clientY:start.clientY-10});
+  fire("pointerup",{clientX:start.clientX+20,clientY:start.clientY-10});
+  assert.ok(tools.poses.get(object)?.offset.length() > .01, `${object.type}: non-mesh teaching objects can be dragged too`);
+}
+
 stage.ctx = null; for(const fn of stage.frames)fn();
 assert.equal(tools.poses.size,0,"page changes discard old selections");
 

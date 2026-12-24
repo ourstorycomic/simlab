@@ -596,8 +596,10 @@ export default function NativePhysicsBook({
                   <h3>Thử ngay trên mô hình</h3>
                   <p>
                     Animation tự chạy khi mở trang. Giữ một vật và kéo để đổi
-                    vị trí; giữ Shift hoặc chọn Xoay để xoay vật. Cuộn trên vật
-                    đã chọn để đổi kích thước. Phím mũi tên di chuyển vật;
+                    vị trí; giữ Shift hoặc chọn Xoay để xoay vật. Chọn Cả mô hình
+                    nếu vật nhỏ hoặc có nhiều bộ phận. Chế độ Thử nghiệm dùng
+                    để kéo bộ phận và đổi thông số. Cuộn trên vật đã chọn để đổi
+                    kích thước. Phím mũi tên di chuyển vật;
                     Escape bỏ chọn. Đặt lại vật đưa mô hình về vị trí đầu.
                   </p>
                 </div>

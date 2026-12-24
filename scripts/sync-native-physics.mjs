@@ -145,6 +145,9 @@ for (const file of [
   "book-cover.mjs",
   "book-interactions.mjs",
   "model-manipulation.mjs",
+  "model-motion.mjs",
+  "paper-content.mjs",
+  "page-preview.mjs",
 ]) {
   await save(
     file,
