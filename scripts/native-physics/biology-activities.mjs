@@ -188,6 +188,7 @@ export function biologyActivity(a) {
     a.readout = () =>
       "Cả hai có màng. Thành cellulose và lục lạp được thể hiện ở tế bào lá bên trái.";
   } else if (kind === "u-tube") {
+    for (const x of [-1, 1]) a.box(.7, .16, .6, C.gray, [x, .08, 0]);
     const columns = [
       a.cylinder(0.3, 1, C.blue, [-1, 1, 0], root, 0.45),
       a.cylinder(0.3, 1, C.blue, [1, 1, 0], root, 0.45),
@@ -275,7 +276,10 @@ export function biologyActivity(a) {
     leaf.scale.set(1.35, 0.18, 0.75);
     leaf.rotation.z = 0.22;
     a.rod([0, 0.15, 0], [0, 1.1, 0], 0.055, C.green);
+    a.cylinder(.32, .25, C.cream, [0, .125, 0]);
     const lamp = a.ball(0.2, C.gold, [-1.4, 2.3, 0]);
+    a.box(.65, .12, .55, C.gray, [-1.4, .06, 0]);
+    a.rod([-1.4, .12, 0], [-1.4, 2.3, 0], .03, C.gray);
     a.arrow([-1.3, 2.1, 0], [-0.4, 1.3, 0], C.gold);
     a.text("Ánh sáng", [-1.4, 2.65, 0], 0.15);
     if (kind === "leaf-chamber") {

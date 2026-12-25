@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { manipulationTarget, surfaceAdjustment, translatePoseInFrame } from "./model-support.mjs";
 
 const clamp = THREE.MathUtils.clamp;
 const editable = "input,textarea,select,button,summary,a,[contenteditable=true]";
@@ -48,6 +49,7 @@ export function installModelManipulation(stage) {
   status.setAttribute("aria-live", "polite");
   let mode = "move", context = null, selected = null, drag = null, wholeSelected = false;
   const poses = new Map();
+  const settling = new Map();
   const button = (text, title, action) => {
     const node = document.createElement("button");
     node.type = "button";
@@ -78,21 +80,37 @@ export function installModelManipulation(stage) {
   };
   const poseFor = () => {
     if (!selected) return null;
-    if (!poses.has(selected)) poses.set(selected, createModelPose(selected));
+    if (!poses.has(selected)) {
+      const pose = createModelPose(selected);
+      pose.support = selected.userData.readerGrounded ? stage.ctx?.group.userData.readerSurface : null;
+      poses.set(selected, pose);
+    }
     return poses.get(selected);
   };
+  const constrain = (pose, place = false) => {
+    applyModelPose(pose);
+    if (!pose.support) return 0;
+    const { delta, clearance } = surfaceAdjustment(pose.object, pose.support, place);
+    if (delta.lengthSq() > 1e-12) {
+      translatePoseInFrame(pose, pose.support.frame, delta);
+      applyModelPose(pose);
+    }
+    return clearance;
+  };
+  const release = pose => { if (pose?.support) settling.set(pose, { velocity: 0 }); };
   const resize = (ratio) => {
     const pose = poseFor();
     if (!pose) return;
     pause(selected);
     pose.scale *= ratio;
-    applyModelPose(pose);
+    constrain(pose, !!pose.support);
     stage.invalidatePicking?.();
     update();
   };
   const smaller = button("−", "Thu nhỏ vật đang chọn", () => resize(1 / 1.12));
   const larger = button("+", "Phóng to vật đang chọn", () => resize(1.12));
   const restore = button("Đặt lại vật", "Khôi phục vị trí, góc xoay và kích thước các vật", () => {
+    settling.clear();
     for (const pose of poses.values()) resetModelPose(pose);
     stage.ctx?.group.userData.resumePresentation?.();
     stage.invalidatePicking?.();
@@ -100,7 +118,7 @@ export function installModelManipulation(stage) {
   });
   const hint = document.createElement("span");
   hint.className = "reader-model-shortcuts";
-  hint.textContent = "Cầm vật: kéo để di chuyển · Shift/kéo phải: xoay · Thử nghiệm: kéo bộ phận để đổi thông số";
+  hint.textContent = "Kéo cả cụm để di chuyển · Buông tay để đặt xuống mặt đỡ · Shift/kéo phải: xoay · Thử nghiệm: đổi thông số";
   tools.append(hint);
   footer.append(tools, stage.ui.controls);
   stage.wrap.after(footer);
@@ -112,7 +130,7 @@ export function installModelManipulation(stage) {
   measure();
   function update() {
     status.textContent = selected
-      ? `Đang cầm: ${(selected.userData.hoverLabel || selected.name || "mô hình").slice(0, 80)}`
+      ? `${drag ? "Đang cầm" : settling.has(poses.get(selected)) ? "Đang đặt xuống" : "Đã chọn"}: ${(selected.userData.hoverLabel || selected.name || "mô hình").slice(0, 80)}`
       : "Chạm một vật rồi kéo để di chuyển";
     moveButton.setAttribute("aria-pressed", String(mode === "move"));
     rotateButton.setAttribute("aria-pressed", String(mode === "rotate"));
@@ -139,22 +157,14 @@ export function installModelManipulation(stage) {
   };
   const hitAt = (event) => {
     if (!stage.ctx?.alive || !stage.ctx.group.visible || !stage.isOpen || stage.flipToken || !setRay(event)) return null;
-    return ray.intersectObjects(stage.ctx.group.children, true).find(hit =>
-      (hit.object.isMesh || hit.object.isSprite || hit.object.isLine || hit.object.isPoints) &&
-      visible(hit.object) && hit.object.material?.opacity !== 0,
-    ) || null;
+    return ray.intersectObjects(stage.ctx.group.children, true).find(hit => {
+      for (let p = hit.object; p; p = p.parent) if (p.userData.readerSupport) return false;
+      return (hit.object.isMesh || hit.object.isSprite || hit.object.isLine || hit.object.isPoints) &&
+        visible(hit.object) && hit.object.material?.opacity !== 0;
+    }) || null;
   };
   const targetFor = (hit) => {
-    let pick = null, target = hit.object;
-    for (let p = target; p && p !== stage.ctx.group; p = p.parent) {
-      if (!pick && p.userData.onPick) pick = p;
-      if (p.userData.readerManipulation) return { object: p.userData.readerTarget, pick };
-      if (p.userData.readerMovable) return { object: p, pick };
-    }
-    if (pick) return { object: pick, pick };
-    while (target.parent && target.parent !== stage.ctx.group && !target.parent.userData.activityKind)
-      target = target.parent;
-    return { object: target, pick };
+    return manipulationTarget(hit.object, stage.ctx.group);
   };
   const stopEvent = event => { event.preventDefault(); event.stopImmediatePropagation(); };
   const finish = (event, cancelled = false) => {
@@ -167,6 +177,7 @@ export function installModelManipulation(stage) {
     canvas.style.cursor = "grab";
     if (!cancelled && !active.moved && active.pick && active.ctx.alive)
       active.pick.userData.onPick?.(active.pick, active.hit);
+    if (active.moved && active.ctx.alive && active.ctx === stage.ctx) release(active.pose);
     update();
   };
   window.addEventListener("pointerdown", event => {
@@ -184,6 +195,7 @@ export function installModelManipulation(stage) {
     const target = hit && (wholeSelected ? { object: selected, pick: null } : targetFor(hit));
     if (!target || performance.now() < stage.ctx.readyAt + 800) return;
     selected = target.object;
+    settling.delete(poses.get(selected));
     for (const node of stage.ui.controls.querySelectorAll?.("details[open]") || []) node.open = false;
     update();
     stopEvent(event);
@@ -200,6 +212,7 @@ export function installModelManipulation(stage) {
     canvas.style.cursor = "grabbing";
     canvas.focus({ preventScroll: true });
     canvas.setPointerCapture?.(event.pointerId);
+    update();
   }, true);
   window.addEventListener("pointermove", event => {
     if (!drag || event.pointerId !== drag.id) return;
@@ -231,7 +244,7 @@ export function installModelManipulation(stage) {
         pose.offset.z = clamp(pose.offset.z, -4.5, 4.5);
       }
     }
-    applyModelPose(pose);
+    constrain(pose);
     stage.invalidatePicking?.();
   }, { capture: true, passive: false });
   for (const name of ["pointerup", "pointercancel"])
@@ -266,11 +279,14 @@ export function installModelManipulation(stage) {
       stopEvent(event); pause(selected);
       const pose = poseFor(), d = arrows[event.key];
       if (mode === "rotate" || event.shiftKey) { pose.yaw += d[0]; pose.pitch += d[1]; }
+      else if (pose.support) translatePoseInFrame(pose, pose.support.frame, new THREE.Vector3(d[0], 0, -d[1]));
       else { pose.offset.add(new THREE.Vector3(...d)); pose.offset.y = Math.max(0, pose.offset.y); }
-      applyModelPose(pose);
+      constrain(pose, !!pose.support);
+      if (mode === "rotate" || event.shiftKey) release(pose);
     } else if (["+", "=", "-"].includes(event.key)) {
       stopEvent(event); resize(event.key === "-" ? 1 / 1.12 : 1.12);
     } else if (event.key === "Home") {
+      settling.clear();
       stopEvent(event); for (const pose of poses.values()) resetModelPose(pose);
       stage.ctx?.group.userData.resumePresentation?.();
     }
@@ -280,7 +296,18 @@ export function installModelManipulation(stage) {
   ray.params.Line.threshold = .14;
   ray.params.Points.threshold = .2;
   canvas.setAttribute("aria-label", "Mô hình 3D: kéo vật để di chuyển, Shift kéo để xoay, cuộn để đổi kích thước");
-  stage.frames.add(() => {
+  stage.frames.add((dt = 1/60) => {
+    if (context === stage.ctx && context?.alive && context.group.visible && !stage.flipToken) {
+      const step = Math.min(.05, Math.max(0, dt));
+      for (const [pose, fall] of settling) {
+        pose.pitch *= Math.exp(-18 * step);
+        if (Math.abs(pose.pitch) < .002) pose.pitch = 0;
+        fall.velocity += 9.8 * step;
+        translatePoseInFrame(pose, pose.support.frame, new THREE.Vector3(0, -fall.velocity * step, 0));
+        const clearance = constrain(pose);
+        if (clearance < .001 && pose.pitch === 0) { constrain(pose, true); settling.delete(pose); update(); }
+      }
+    }
     if (footer.hidden !== !stage.isOpen) {
       footer.hidden = !stage.isOpen;
       measure();
@@ -291,6 +318,7 @@ export function installModelManipulation(stage) {
     selected = null;
     wholeSelected = false;
     poses.clear();
+    settling.clear();
     footer.hidden = !stage.isOpen;
     update(); measure();
   });

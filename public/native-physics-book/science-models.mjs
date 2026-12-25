@@ -119,6 +119,7 @@ export function scienceModel(ctx, lesson, send, { page = 0 } = {}) {
     0xe8e4d7,
     [0, 0.04, 0],
   );
+  pedestal.userData.readerSupport = true;
   ctx.add(pedestal);
   root.position.y = 0.12;
   const visual = lesson.model

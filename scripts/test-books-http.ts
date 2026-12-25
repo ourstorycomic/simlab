@@ -107,6 +107,7 @@ async function main() {
     "book-interactions.mjs",
     "model-manipulation.mjs",
     "model-motion.mjs",
+    "model-support.mjs",
     "paper-content.mjs",
     "page-preview.mjs",
     "science-book.mjs",

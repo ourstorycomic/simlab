@@ -310,6 +310,10 @@ const { createDeskDecor } = (await moduleAt(new URL("desk-decor.mjs", base)))
 const motionModule = await moduleAt(new URL("model-motion.mjs", base));
 await motionModule.link(link); await motionModule.evaluate();
 const { installModelMotion } = motionModule.namespace;
+const supportTools = (await moduleAt(new URL("model-support.mjs", base))).namespace;
+const manipulationModule = await moduleAt(new URL("model-manipulation.mjs", base));
+await manipulationModule.link(link); await manipulationModule.evaluate();
+const { createModelPose, applyModelPose, resetModelPose } = manipulationModule.namespace;
 let animatedPages = 0;
 for (const subject of ["physics", "chemistry", "biology"]) {
   const decor = createDeskDecor(subject);
@@ -599,8 +603,11 @@ for (const book of catalog.books) {
       assert.ok(motionRig?.userData.readerMovable, `${page.title}: every page exposes a movable assembly`);
       ctx.readyAt = -10000;
       for (let frame = 0; frame < 120; frame++) tickPresentation(1/60);
-      assert.ok(presentation.time > 1.9 && motionRig.parent.position.length() > .01,
-        `${page.title}: actual page assembly animates automatically`);
+      assert.ok(presentation.time > 1.9, `${page.title}: automatic presentation lifecycle advances`);
+      if (presentation.profile === "anchored") {
+        assert.equal(motionRig.parent.position.length(), 0, `${page.title}: apparatus stays on its support`);
+        assert.equal(motionRig.parent.rotation.y, 0);
+      } else assert.ok(Math.abs(motionRig.parent.rotation.y) > .01, `${page.title}: microscopic inspection rotates`);
       const heldTime = presentation.time;
       ctx.group.userData.pausePresentation(); tickPresentation(1/60);
       assert.equal(presentation.time, heldTime, "manual takeover freezes presentation without changing the experiment");
@@ -608,6 +615,31 @@ for (const book of catalog.books) {
       presentation.time = 0; ctx.readyAt = 0;
       animatedPages++;
       const activity = lesson.activities[leaf];
+      if (supportTools.isBenchActivity(activity.kind)) {
+        assert.ok(ctx.group.userData.readerSurface, `${activity.id}: apparatus has a fixed supporting surface`);
+        assert.ok(ctx.group.getObjectByName("Mặt đỡ thí nghiệm"));
+        assert.equal(presentation.profile, "anchored");
+      }
+      if (["settling", "suspension"].includes(activity.kind)) {
+        const cup = ctx.group.getObjectByName("glass-vessel");
+        const solids = cup.children.filter(object => object.name === "contained-solid-particle");
+        assert.equal(solids.length, 16, `${activity.kind}: all grains belong to the vessel, not the page root`);
+        const target = supportTools.manipulationTarget(solids[0], ctx.group);
+        assert.equal(target.object, activity.kind === "suspension" ? controller.root : cup);
+        const pose = createModelPose(target.object), before = solids[0].getWorldPosition(new THREE.Vector3());
+        pose.offset.set(.55, .8, .2); pose.yaw = .35; pose.pitch = .2; pose.scale = 1.1; applyModelPose(pose);
+        assert.ok(solids[0].getWorldPosition(new THREE.Vector3()).distanceTo(before) > .5, "grabbing the apparatus carries its contents with it");
+        resetModelPose(pose);
+        for (const value of [activity.control.min, activity.control.max]) {
+          controller.setValue(value);
+          for (const solid of solids) {
+            assert.ok(Math.hypot(solid.position.x, solid.position.z) + .05 < .465);
+            assert.ok(solid.position.y - .05 >= .05 - 1e-8 && solid.position.y + .05 <= .75 + 1e-8,
+              `${activity.kind}: particles stay inside the actual liquid volume at both animation endpoints`);
+          }
+        }
+        controller.reset();
+      }
       activityKinds.add(activity.kind);
       for (const [questionIndex, question] of lesson.quiz.entries()) {
         const input = inputs.find(

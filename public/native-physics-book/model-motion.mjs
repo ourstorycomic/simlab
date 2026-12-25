@@ -1,20 +1,18 @@
 import * as THREE from "three";
+import { isBenchActivity, createWorkSurface } from "./model-support.mjs";
 
 export function motionProfile(key = "") {
-  const text = String(key).toLowerCase();
-  if (/specimen|atom|molecul|phan-tu|crystal|te-bao/.test(text)) return "turntable";
-  let hash = 0;
-  for (const letter of text) hash = (hash * 31 + letter.charCodeAt(0)) >>> 0;
-  return ["levitate", "sway", "drift", "inspect"][hash % 4];
+  const kind = String(key).toLowerCase();
+  if (["nucleus", "electron-shells", "ionization", "isotopes", "water-angle", "lone-pairs", "dipole", "hydration"].includes(kind)) return "turntable";
+  if (["silver-cluster", "copper-ratio", "hydrogen-network", "bond-quiz"].includes(kind)) return "inspect";
+  // Native Physics already animates its own apparatus. A vessel, specimen on a
+  // pedestal or mounted schematic must not receive decorative translation.
+  return "anchored";
 }
 
 export function presentationPose(profile, time) {
   const t = Math.max(0, time);
-  if (profile === "turntable") return { x: 0, y: .075 * (1 - Math.cos(t * 1.3)), z: 0, yaw: t * .24 };
-  if (profile === "levitate") return { x: 0, y: .12 * (1 - Math.cos(t * 1.7)), z: 0, yaw: .08 * Math.sin(t * .7) };
-  if (profile === "sway") return { x: 0, y: .045 * (1 - Math.cos(t * 1.4)), z: 0, yaw: .18 * Math.sin(t * .85) };
-  if (profile === "drift") return { x: .07 * Math.sin(t * .9), y: .08 * (1 - Math.cos(t * 1.1)), z: .04 * Math.sin(t * .6), yaw: .07 * Math.sin(t * 1.1) };
-  return { x: 0, y: .05 * (1 - Math.cos(t * 1.2)), z: 0, yaw: .26 * Math.sin(t * .55) };
+  return { x: 0, y: 0, z: 0, yaw: profile === "turntable" ? t * .18 : profile === "inspect" ? .16 * Math.sin(t * .55) : 0 };
 }
 
 /** Presentation transforms live outside simulation coordinates, on every page. */
@@ -36,7 +34,6 @@ export function installModelMotion(stage) {
       let revision = 0, lastRevision = -1;
       const directAdd = ctx.group.add.bind(ctx.group), directRemove = ctx.group.remove.bind(ctx.group);
       ctx.group.add = (...nodes) => {
-        for (const node of nodes) node.userData.readerMovable ??= true;
         revision++; objects.add(...nodes); return ctx.group;
       };
       ctx.group.remove = (...nodes) => {
@@ -56,12 +53,20 @@ export function installModelMotion(stage) {
       const add = ctx.add.bind(ctx);
       ctx.add = (object, settings = {}) => {
         const parent = settings.parent || objects;
-        if (parent === objects) object.userData.readerMovable ??= true;
         revision++;
         return add(object, { ...settings, parent });
       };
       const result = options.scene?.(ctx);
-      const state = { time: 0, paused: false, profile: motionProfile(ctx.group.userData.activityId || options.caption || options.html), boundsReady: false };
+      const kind = ctx.group.userData.activityKind || "";
+      if (isBenchActivity(kind)) {
+        ctx.group.userData.readerSurface = createWorkSurface(ctx.group, directAdd);
+        objects.userData.readerGrounded = true;
+      } else if (!kind) {
+        // The paper is the support for the original Physics apparatus.
+        ctx.group.userData.readerSurface = { frame: ctx.group, y: 0, minX: -2.9, maxX: 2.9, minZ: -3.2, maxZ: 3.2 };
+        objects.userData.readerGrounded = true;
+      }
+      const state = { time: 0, paused: false, profile: motionProfile(kind), boundsReady: false };
       ctx.group.userData.presentation = state;
       ctx.group.userData.pausePresentation = () => { state.paused = true; };
       ctx.group.userData.resumePresentation = () => { state.paused = false; };
@@ -69,6 +74,8 @@ export function installModelMotion(stage) {
       let lastChildren = -1;
       ctx.onFrame(dt => {
         if (!ctx.alive || !ctx.group.visible || stage.flipToken || state.paused || performance.now() < ctx.readyAt + 900) return;
+        state.time += Math.min(.05, Math.max(0, dt));
+        if (state.profile === "anchored") return;
         if (!state.boundsReady || lastRevision !== revision || lastChildren !== objects.children.length) {
           objects.updateWorldMatrix(true, true);
           const bounds = new THREE.Box3().setFromObject(objects);
@@ -80,7 +87,6 @@ export function installModelMotion(stage) {
           lastRevision = revision;
         }
         if (!state.boundsReady) return;
-        state.time += Math.min(.05, Math.max(0, dt));
         const pose = presentationPose(state.profile, state.time);
         // Labels and apparatus move as one assembly. Only yaw is decorative;
         // gravity, concentrations, measured values and quiz state stay intact.

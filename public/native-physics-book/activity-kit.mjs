@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { label } from "./js/engine/sketch.js";
 import { rangeCtl } from "./js/mon/vat-li/vl-ui.js";
+import { isBenchActivity, isMountedActivity } from "./model-support.mjs";
 
 export const esc = (value) =>
   String(value)
@@ -36,6 +37,10 @@ export function activityKit(ctx, lesson, spec) {
   const root = new THREE.Group();
   root.position.y = 0.14;
   root.name = `activity-${spec.kind}`;
+  root.userData.readerMovable = true;
+  root.userData.hoverLabel = spec.title;
+  root.userData.readerGrounded = isBenchActivity(spec.kind);
+  root.userData.readerAssembly = isMountedActivity(spec.kind);
   ctx.add(root);
   root.userData.activityKind = spec.kind;
   root.userData.activityId = spec.id;
@@ -59,6 +64,7 @@ export function activityKit(ctx, lesson, spec) {
     handles = [],
     materials = new Map();
   const responses = new Map();
+  const vessels = [];
   const reduced = () =>
     window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
   let parameter,
@@ -96,7 +102,9 @@ export function activityKit(ctx, lesson, spec) {
   api.group = (name, pos = [0, 0, 0], parent = root) => {
     const g = new THREE.Group();
     g.name = name;
-    g.userData.readerMovable = true;
+    // A structural subgroup is not a detachable object. Complete vessels and
+    // mounted rigs opt in below; native experiment handles keep their own mode.
+    g.userData.readerMovable = false;
     g.position.set(...pos);
     parent.add(g);
     return g;
@@ -142,6 +150,7 @@ export function activityKit(ctx, lesson, spec) {
     api.mesh(new THREE.TorusGeometry(r, 0.018, 8, 64), color, pos, parent);
   api.text = (text, pos, h = 0.17, parent = root) => {
     const o = label(text, { h, bg: "#fffdf5", border: "#b6c9b6" });
+    o.userData.readerAnnotation = true;
     o.position.set(...pos);
     parent.add(o);
     return o;
@@ -195,6 +204,11 @@ export function activityKit(ctx, lesson, spec) {
   };
   api.cup = (pos = [0, 0, 0], color = C.blue, parent = root) => {
     const g = api.group("glass-vessel", pos, parent);
+    g.userData.readerMovable = true;
+    g.userData.readerAssembly = true;
+    g.userData.readerGrounded = true;
+    g.userData.hoverLabel = "Cốc chứa mẫu";
+    api.cylinder(.48, .05, 0xbfd4ce, [0, .025, 0], g, .35);
     api.mesh(
       new THREE.CylinderGeometry(0.52, 0.48, 1.25, 28, 1, true),
       0xbfd4ce,
@@ -205,6 +219,7 @@ export function activityKit(ctx, lesson, spec) {
     const rim = api.ring(0.52, C.gray, [0, 1.295, 0], g);
     rim.rotation.x = Math.PI / 2;
     const liquid = api.cylinder(0.465, 0.7, color, [0, 0.4, 0], g, 0.5);
+    vessels.push(liquid);
     return { group: g, liquid };
   };
   api.pick = (object, id, title) => {
@@ -235,7 +250,7 @@ export function activityKit(ctx, lesson, spec) {
     handles.push({ object, axis, tap });
     object.userData.activityParameterHandle = true;
     ctx.pick(object, () => tap?.());
-    object.userData.hoverLabel = spec.prompt;
+    object.userData.hoverLabel ||= spec.prompt;
     if (object.geometry?.parameters?.radius < 0.18) {
       const proxy = api.ball(0.24, C.cream, [0, 0, 0], object, 0.001);
       proxy.castShadow = false;
@@ -258,6 +273,10 @@ export function activityKit(ctx, lesson, spec) {
   };
   const draw = () => {
     for (const fn of updates) fn();
+    for (const liquid of vessels) {
+      liquid.scale.y = clamp(liquid.scale.y, .001, 1.7);
+      liquid.position.y = .05 + .35 * liquid.scale.y;
+    }
   };
   api.setValue = (next) => {
     if (!spec.control) return;

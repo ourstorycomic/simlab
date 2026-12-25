@@ -271,6 +271,12 @@ export function chemistryActivity(a) {
     const bottom = a.cup([0.9, 0, 0], C.gray),
       top = a.cup([-1.2, 1.0, 0], C.gray);
     top.group.rotation.z = -0.35;
+    // The funnel and pouring vessel are supported by a fixed laboratory rig.
+    a.box(.8, .12, .65, C.gray, [1.8, .06, -.25]);
+    a.rod([1.8, .12, -.25], [1.8, 2.5, -.25], .035, C.gray);
+    a.rod([1.8, 1.85, -.25], [.9, 1.85, 0], .035, C.gray);
+    a.box(.65, .12, .65, C.gray, [-1.2, .06, -.3]);
+    a.rod([-1.2, .12, -.3], [-1.2, 1.1, -.3], .035, C.gray);
     a.mesh(
       new THREE.ConeGeometry(0.67, 0.72, 28, 1, true),
       C.cream,
@@ -324,26 +330,27 @@ export function chemistryActivity(a) {
   } else if (kind === "suspension" || kind === "settling") {
     const cup = a.cup([0, 0, 0]),
       dots = [];
-    for (let i = 0; i < 16; i++)
-      dots.push(
-        a.ball(0.05, C.blue, [
+    for (let i = 0; i < 16; i++) {
+      const dot = a.ball(0.05, C.blue, [
           Math.cos(i * 2.4) * 0.34,
-          0.4 + (i % 5) * 0.15,
+          0.22 + (i % 5) * 0.1,
           Math.sin(i * 2.4) * 0.3,
-        ]),
-      );
+        ], cup.group);
+      dot.name = "contained-solid-particle";
+      dots.push(dot);
+    }
     const beam = a.rod([-1.8, 0.8, 0], [1.8, 0.8, 0], 0.045, C.gold);
     a.text(
       kind === "settling" ? "Chất rắn vẫn còn" : "Hạt rắn phân tán",
-      [0, 2, 0],
+      [0, 2, 0], .17, cup.group,
     );
     u.push(() => {
       dots.forEach((o, i) => {
         o.visible = kind === "settling" || i < Math.round(v());
         o.position.y =
           kind === "settling"
-            ? 0.22 + (0.2 + (i % 5) * 0.15) * (1 - v())
-            : 0.4 + (i % 5) * 0.15;
+            ? 0.1 + (0.14 + (i % 5) * 0.1) * (1 - v())
+            : 0.22 + (i % 5) * 0.1;
       });
       beam.visible = kind === "suspension" && v() > 0;
       cup.liquid.material.opacity = 0.38;
@@ -360,6 +367,9 @@ export function chemistryActivity(a) {
         0,
         0,
       ]);
+      g.userData.readerMovable = true;
+      g.userData.readerAssembly = true;
+      g.userData.readerGrounded = true;
       a.cup([0, 0, 0], C.blue, g);
       for (let i = 0; i < 8; i++) {
         const ion = a.ball(
@@ -367,7 +377,7 @@ export function chemistryActivity(a) {
           side ? C.blue : C.gold,
           [
             Math.cos(i * 2.4) * 0.3,
-            side ? 0.22 : 0.45 + (i % 4) * 0.15,
+            side ? 0.115 : 0.25 + (i % 4) * 0.12,
             Math.sin(i * 2.4) * 0.3,
           ],
           g,
@@ -390,6 +400,7 @@ export function chemistryActivity(a) {
     a.cylinder(0.1, 1.25, C.gray, [0.4, 2.1, 0], root, 0.25);
     const liquid = a.cylinder(0.075, 1, C.blue, [0.4, 2.15, 0], root, 0.6);
     a.rod([-0.7, 0.1, 0], [-0.7, 2.75, 0], 0.035, C.gray);
+    a.box(.8, .12, .65, C.gray, [-.7, .06, 0]);
     a.rod([-0.7, 2.7, 0], [0.4, 2.7, 0], 0.025, C.gray);
     const valve = a.box(0.48, 0.1, 0.17, C.gold, [0.4, 1.43, 0]);
     a.drag(valve, "y", () => a.setValue(Math.min(20, v() + 0.5)));
@@ -522,7 +533,7 @@ export function chemistryActivity(a) {
         ),
         coat = a.box(0.18, 0.65, 0.19, C.red, [0, 0.65, 0], cup.group);
       a.pick(cup.group, String(i));
-      a.text(name, [(i - 1) * 1.35, 2.1, 0]);
+      a.text(name, [0, 2.1, 0], .17, cup.group);
       u.push(() => {
         coat.visible = s.choice === String(i) && i < 2;
         strip.rotation.z = s.choice === String(i) ? 0.1 : 0;

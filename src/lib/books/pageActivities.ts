@@ -202,14 +202,14 @@ export const SCIENCE_PAGE_ACTIVITIES: Partial<
     page(
       "suspension",
       "Nhìn chất rắn lơ lửng",
-      "Kéo lượng hạt rắn và nhìn chùm sáng minh họa.",
+      "Quan sát hạt trong cốc; chọn Thử nghiệm để đổi lượng hạt và xem chùm sáng.",
       "Hạt Cu(OH)₂ phân tán có thể làm hỗn hợp đục. Chùm sáng chỉ minh họa tán xạ; không phải phép đo kích thước hạt hay nồng độ.",
       { control: range("Hạt rắn minh họa", 0, 16, 0) },
     ),
     page(
       "settling",
       "Lắng xuống không phải hòa tan",
-      "Kéo để quan sát hạt rắn đi xuống đáy.",
+      "Quan sát hạt tự lắng. Kéo cốc để nhấc cả mẫu, thả tay để đặt xuống mặt đỡ.",
       "Khi các hạt lắng, chất rắn vẫn còn. Hòa tan là quá trình khác. Tốc độ lắng và kích thước hạt trong hình không theo số đo thực.",
       { control: range("Diễn tiến lắng", 0, 1, 0, 0.05, "phần") },
     ),

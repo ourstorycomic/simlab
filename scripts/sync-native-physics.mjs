@@ -147,6 +147,7 @@ for (const file of [
   "book-interactions.mjs",
   "model-manipulation.mjs",
   "model-motion.mjs",
+  "model-support.mjs",
   "paper-content.mjs",
   "page-preview.mjs",
 ]) {

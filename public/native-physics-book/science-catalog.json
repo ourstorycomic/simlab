@@ -676,7 +676,7 @@
               "id": "ket-tua-xanh/4",
               "kind": "suspension",
               "title": "Nhìn chất rắn lơ lửng",
-              "prompt": "Kéo lượng hạt rắn và nhìn chùm sáng minh họa.",
+              "prompt": "Quan sát hạt trong cốc; chọn Thử nghiệm để đổi lượng hạt và xem chùm sáng.",
               "why": "Hạt Cu(OH)₂ phân tán có thể làm hỗn hợp đục. Chùm sáng chỉ minh họa tán xạ; không phải phép đo kích thước hạt hay nồng độ.",
               "control": {
                 "label": "Hạt rắn minh họa",
@@ -691,7 +691,7 @@
               "id": "ket-tua-xanh/5",
               "kind": "settling",
               "title": "Lắng xuống không phải hòa tan",
-              "prompt": "Kéo để quan sát hạt rắn đi xuống đáy.",
+              "prompt": "Quan sát hạt tự lắng. Kéo cốc để nhấc cả mẫu, thả tay để đặt xuống mặt đỡ.",
               "why": "Khi các hạt lắng, chất rắn vẫn còn. Hòa tan là quá trình khác. Tốc độ lắng và kích thước hạt trong hình không theo số đo thực.",
               "control": {
                 "label": "Diễn tiến lắng",

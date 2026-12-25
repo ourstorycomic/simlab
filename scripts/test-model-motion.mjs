@@ -14,13 +14,15 @@ const motion = await moduleAt(new URL("model-motion.mjs", base));
 await motion.link(link); await motion.evaluate();
 const THREE = (await moduleAt(new URL("vendor/three/build/three.module.js", base))).namespace;
 const { motionProfile, presentationPose, installModelMotion } = motion.namespace;
-const profiles = new Set(Array.from({ length: 40 }, (_, i) => motionProfile(`page-${i}`)));
-profiles.add(motionProfile("atom"));
-assert.equal(profiles.size, 5, "five distinct presentation motions are assigned consistently");
+const profiles = new Set(["settling", "burette", "nucleus", "hydration", "silver-cluster", "specimen-heart", ""].map(motionProfile));
+assert.equal(profiles.size, 3, "motion follows the type of model rather than a page-name hash");
+assert.equal(motionProfile("settling"), "anchored"); assert.equal(motionProfile("burette"), "anchored");
+assert.equal(motionProfile(""), "anchored", "native Physics retains its authored animations and support");
 for (const profile of profiles) for (const time of [0, .5, 1, 10, 300]) {
   const pose = presentationPose(profile, time);
   assert.ok(Object.values(pose).every(Number.isFinite));
   assert.ok(pose.y >= 0, "presentation never sinks through the paper");
+  assert.equal(pose.y, 0, "decorative levitation is not applied to model pages");
 }
 
 let ctx, captionGroup;
@@ -38,11 +40,11 @@ const original = new THREE.Mesh(new THREE.BoxGeometry(1, 2, 1), new THREE.MeshBa
 original.position.set(2, 1, 0);
 const raw = original.clone(); raw.position.x = -2;
 const localPosition = original.position.clone();
-stage.showPage({ caption: "atom", scene(page) { page.add(original); page.group.add(raw); } });
+stage.showPage({ caption: "atom", scene(page) { page.group.userData.activityKind = "nucleus"; page.add(original); page.group.add(raw); } });
 const rig = ctx.group.userData.readerSceneRig;
 assert.equal(captionGroup, rig, "native caption spacing sees the actual objects after wrapping");
 assert.equal(original.parent, rig); assert.equal(raw.parent, rig, "legacy raw group.add also joins the movable presentation");
-assert.ok(original.userData.readerMovable && raw.userData.readerMovable, "individual legacy apparatus stays directly grabbable too");
+assert.ok(!original.userData.readerMovable && !raw.userData.readerMovable, "the presentation adapter does not make arbitrary structural parts detachable");
 assert.equal(rig.userData.readerMovable, true);
 const state = ctx.group.userData.presentation, tick = () => ctx.frames.forEach(fn => fn(1/60));
 const initial = original.getWorldPosition(new THREE.Vector3());
@@ -64,4 +66,4 @@ const late = original.clone(); late.position.x = 5; ctx.add(late); tick();
 assert.equal(late.parent, rig, "late-loading models participate too");
 assert.ok(rig.parent.matrix.elements.every(Number.isFinite));
 ctx.alive = false; const stopped = state.time; tick(); assert.equal(state.time, stopped);
-console.log("PASS automatic model presentation: five motions, actual geometry movement, unchanged simulation coordinates, raw/async scene additions, caption layout, drag takeover/resume and page lifecycle.");
+console.log("PASS semantic model presentation: fixed apparatus/native Physics, microscopic rotation without levitation, unchanged simulation coordinates, raw/async additions, drag takeover and lifecycle.");

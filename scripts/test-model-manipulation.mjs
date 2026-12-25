@@ -58,6 +58,8 @@ const runtime = await moduleAt(new URL("model-manipulation.mjs", base));
 await runtime.link(link); await runtime.evaluate();
 const THREE = (await moduleAt(new URL("vendor/three/build/three.module.js", base))).namespace;
 const { createModelPose, applyModelPose, resetModelPose, installModelManipulation } = runtime.namespace;
+const supportModule = await moduleAt(new URL("model-support.mjs", base));
+const { physicalBounds, surfaceAdjustment, translatePoseInFrame, manipulationTarget } = supportModule.namespace;
 const parent = new THREE.Group(); parent.scale.setScalar(1.3); parent.position.set(2, .4, -1);
 const mesh = new THREE.Mesh(new THREE.BoxGeometry(1, 2, 1), new THREE.MeshBasicMaterial());
 mesh.position.set(1, 2, .5); parent.add(mesh); parent.updateMatrixWorld(true);
@@ -71,6 +73,22 @@ assert.ok(initial.distanceTo(new THREE.Box3().setFromObject(mesh).getCenter(new 
 resetModelPose(pose);
 assert.ok(initial.distanceTo(new THREE.Box3().setFromObject(mesh).getCenter(new THREE.Vector3())) < 1e-9, "reset restores the original pose");
 assert.deepEqual([...mesh.position], [1, 2, .5], "the animation's local coordinates stay unchanged");
+
+const transformedFrame = new THREE.Group();
+transformedFrame.position.set(3,.7,-2); transformedFrame.rotation.set(.15,.5,0); transformedFrame.scale.setScalar(1.4);
+const parentRig = new THREE.Group(); parentRig.rotation.y=.4; transformedFrame.add(parentRig);
+const supported = new THREE.Mesh(new THREE.BoxGeometry(.8,1,.8),new THREE.MeshBasicMaterial());
+supported.position.y=.64; parentRig.add(supported);
+const supportedPose=createModelPose(supported), surface={frame:transformedFrame,y:.14,minX:-2.7,maxX:2.7,minZ:-2.1,maxZ:2.1};
+supportedPose.offset.set(8,-4,-6); supportedPose.scale=1.7; supportedPose.pitch=.3; applyModelPose(supportedPose);
+const correction=surfaceAdjustment(supported,surface,true);
+translatePoseInFrame(supportedPose,transformedFrame,correction.delta); applyModelPose(supportedPose);
+const correctedBounds=physicalBounds(supported,transformedFrame);
+assert.ok(Math.abs(correctedBounds.min.y-.14)<1e-7,"placement uses the support's coordinates even when the book and model are rotated/scaled");
+assert.ok(correctedBounds.min.x>=-2.7-1e-7&&correctedBounds.max.x<=2.7+1e-7&&correctedBounds.min.z>=-2.1-1e-7&&correctedBounds.max.z<=2.1+1e-7,"a vessel stays on the supported working area");
+const fixedDeck = new THREE.Group(); fixedDeck.userData.readerSupport=true;
+const deck = supported.clone(); fixedDeck.add(deck); transformedFrame.add(fixedDeck);
+assert.equal(manipulationTarget(deck,transformedFrame),null,"the supporting surface cannot be detached from its models");
 
 const group = new THREE.Group(), canvas = new Element("canvas"), wrap = new Element();
 const camera = new THREE.PerspectiveCamera(45, 800/600, .1, 100);
@@ -166,6 +184,33 @@ for (const [index,object] of [sprite,line,points].entries()) {
   assert.ok(tools.poses.get(object)?.offset.length() > .01, `${object.type}: non-mesh teaching objects can be dragged too`);
 }
 
+// A physical vessel is one assembly, including its contents. It may be held
+// above its support while dragging, but releasing it must put it down upright.
+const vessel = new THREE.Group();
+Object.assign(vessel.userData, { readerMovable: true, readerAssembly: true, readerGrounded: true });
+vessel.position.set(0, .14, 2);
+const glass = new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,.8,16),new THREE.MeshBasicMaterial());
+glass.position.y = .4;
+const grain = new THREE.Mesh(new THREE.SphereGeometry(.04),new THREE.MeshBasicMaterial()); grain.position.set(.1,.2,0);
+vessel.add(glass,grain); group.add(vessel);
+group.userData.readerSurface = { frame: group, y: .14, minX:-3,maxX:3,minZ:-3,maxZ:3 };
+start = position(glass); fire("pointerdown",start);
+fire("pointermove",{clientX:start.clientX+20,clientY:start.clientY-100});
+const held = tools.poses.get(vessel);
+assert.ok(held?.offset.y > .2, "a supported vessel can still be lifted while held");
+assert.deepEqual([...grain.position],[.1,.2,0], "the grain retains its vessel-local position");
+fire("pointerup",{clientX:start.clientX+20,clientY:start.clientY-100});
+for(let i=0;i<120;i++)for(const frame of stage.frames)frame(1/60);
+assert.ok(Math.abs(physicalBounds(vessel,group).min.y-.14)<1e-7,"release lands the vessel on its actual support instead of leaving it suspended");
+assert.equal(held.pitch,0);
+const landed = physicalBounds(vessel,group).min.y;
+start=position(glass); fire("pointerdown",start,{shiftKey:true});
+fire("pointermove",{clientX:start.clientX+60,clientY:start.clientY+35});
+fire("pointerup",{clientX:start.clientX+60,clientY:start.clientY+35});
+for(let i=0;i<120;i++)for(const frame of stage.frames)frame(1/60);
+assert.equal(held.pitch,0,"a released vessel settles upright after inspection");
+assert.ok(Math.abs(physicalBounds(vessel,group).min.y-landed)<1e-7);
+
 stage.ctx = null; for(const fn of stage.frames)fn();
 assert.equal(tools.poses.size,0,"page changes discard old selections");
 
@@ -193,4 +238,4 @@ paperWrap.fire("pointerdown",bare);
 assert.equal(previews,1,"blank outer paper can still be deliberately dragged");
 win.fire("pointerup",bare);
 assert.equal(pageTurns,0,"a bare paper tap cannot turn a page");
-console.log("PASS model manipulation: centered 3D pose, pointer capture, independent movement/rotation/scale, tap-versus-drag, autoplay handoff, arrow navigation isolation, cancellation and model-over-paper precedence.");
+console.log("PASS model manipulation: centered poses, atomic vessels/contents, pointer lift/release onto support, upright landing, transformed-frame bounds, fixed work surfaces, tap/drag and page navigation isolation.");
