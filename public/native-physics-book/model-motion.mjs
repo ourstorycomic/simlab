@@ -58,7 +58,10 @@ export function installModelMotion(stage) {
       };
       const result = options.scene?.(ctx);
       const kind = ctx.group.userData.activityKind || "";
-      if (isBenchActivity(kind)) {
+      if (ctx.group.userData.readerFixedSupport) {
+        directAdd(ctx.group.userData.readerFixedSupport);
+        objects.userData.readerGrounded = true;
+      } else if (isBenchActivity(kind)) {
         ctx.group.userData.readerSurface = createWorkSurface(ctx.group, directAdd);
         objects.userData.readerGrounded = true;
       } else if (!kind) {

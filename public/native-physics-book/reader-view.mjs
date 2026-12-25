@@ -17,7 +17,9 @@ export function installReaderView(stage) {
   const pose = stage.viewPose.bind(stage),
     setView = stage.setView.bind(stage);
   stage.viewPose = (name) => {
-    const view = pose(name);
+    let view = pose(name);
+    if (name === "model" && stage.isOpen && typeof stage.fitContent === "function")
+      view = stage.fitContent(view.pos, view.target);
     if (name !== "closed") {
       const offset = view.pos.clone().sub(view.target);
       view.pos.copy(view.target).add(offset.divideScalar(settings.zoom));
@@ -54,7 +56,7 @@ export function installReaderView(stage) {
       g.traverse((object) => {
         let visible = true;
         for (let p = object; p && p !== g.parent; p = p.parent)
-          if (!p.visible) visible = false;
+          if (!p.visible || p.userData.readerSupport || p.userData.readerAnnotation || p.userData.noFit) visible = false;
         if (
           !visible ||
           !object.isMesh ||
@@ -62,7 +64,7 @@ export function installReaderView(stage) {
           object.material?.opacity < 0.05
         )
           return;
-        object.geometry.computeBoundingBox();
+        if (!object.geometry.boundingBox) object.geometry.computeBoundingBox();
         bounds.union(
           object.geometry.boundingBox
             .clone()
@@ -71,9 +73,10 @@ export function installReaderView(stage) {
         );
       });
       if (!bounds.isEmpty()) {
-        box.union(bounds);
-        box.max.y += 0.15;
-        box.parts = null;
+        // Inspect the teaching object rather than fitting the entire worktop.
+        // The full-book view still frames both printed pages normally.
+        bounds.max.y += 0.15;
+        return bounds;
       }
     }
     return box;

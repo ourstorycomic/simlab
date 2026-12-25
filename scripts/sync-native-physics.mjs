@@ -114,7 +114,7 @@ const html = originalHtml
     '<body class="glass">',
     `<body class="simlab-reader">
   <div class="native-source"><a href="/books" target="_top">← Thư viện SimLab</a><span>Sách tương tác 3D</span></div>
-  <div id="native-loading" class="native-loading" role="status">Đang mở sách Vật lí 3D…</div>
+  <div id="native-loading" class="native-loading" role="status">Đang mở sách tương tác…</div>
   <div id="native-error" class="native-error" role="alert" hidden><h1>Chưa mở được sách 3D</h1><p></p><button type="button" onclick="location.reload()">Thử lại</button><a href="/books/physics?view=flat" target="_top">Mở bản đọc phẳng</a></div>`,
   );
 if (!html.includes('src="book-bootstrap.mjs"'))

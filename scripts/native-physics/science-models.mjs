@@ -111,7 +111,11 @@ export function scienceModel(ctx, lesson, send, { page = 0 } = {}) {
     cycleWait = 0;
   ctx.group.userData.readerAutoplay = true;
   const root = new THREE.Group();
+  root.name = lesson.model ? "biological-specimen" : "science-model";
   root.userData.readerMovable = true;
+  root.userData.readerAssembly = true;
+  root.userData.hoverLabel = lesson.title;
+  root.userData.readerGrounded = !!lesson.model;
   root.userData.pauseForManipulation = () => { playing = false; demo = false; };
   ctx.group.userData.pauseForManipulation = root.userData.pauseForManipulation;
   const pedestal = mesh(
@@ -121,7 +125,11 @@ export function scienceModel(ctx, lesson, send, { page = 0 } = {}) {
   );
   pedestal.userData.readerSupport = true;
   ctx.add(pedestal);
-  root.position.y = 0.12;
+  if (lesson.model) {
+    ctx.group.userData.readerFixedSupport = pedestal;
+    ctx.group.userData.readerSurface = { frame: ctx.group, y: .08, minX: -2.4, maxX: 2.4, minZ: -1.9, maxZ: 1.9 };
+  }
+  root.position.y = lesson.model ? .08 : .12;
   const visual = lesson.model
     ? biological(
         ctx,
@@ -613,7 +621,7 @@ function biological(ctx, lesson, root, value, clock, view) {
       clone.position.copy(center).negate();
       normalized.add(clone);
       const spin = new THREE.Group();
-      spin.position.y = (size.y * scale) / 2 + 0.12;
+      spin.position.y = (size.y * scale) / 2;
       spin.userData.halfHeight = (size.y * scale) / 2;
       spin.add(normalized);
       ctx.add(spin, { parent: root });
@@ -676,7 +684,7 @@ function biological(ctx, lesson, root, value, clock, view) {
       if (model && ["plant", "animal"].includes(lesson.scene)) {
         const z = value();
         model.scale.setScalar(z);
-        model.position.y = model.userData.halfHeight * z + 0.12;
+        model.position.y = model.userData.halfHeight * z;
       }
     },
     animate(dt) {
@@ -687,9 +695,10 @@ function biological(ctx, lesson, root, value, clock, view) {
           : lesson.scene === "lungs"
             ? 1 + 0.045 * Math.sin(((clock() * value()) / 60) * Math.PI * 2)
             : 1;
-      if (["heart", "lungs"].includes(lesson.scene))
+      if (["heart", "lungs"].includes(lesson.scene)) {
         model.scale.setScalar(pulse);
-      else model.rotation.y += dt * 0.18;
+        model.position.y = model.userData.halfHeight * pulse;
+      } else model.rotation.y += dt * 0.18;
     },
   };
 }

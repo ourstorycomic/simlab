@@ -1,7 +1,7 @@
 import * as THREE from "three";
 
-const benchKinds = new Set(["filtration", "suspension", "settling", "copper-state-quiz", "burette", "mole-cylinders", "ph-wells", "metal-comparison", "u-tube", "leaf-chamber", "limiting-light", "carbon-tracer"]);
-const mountedKinds = new Set(["filtration", "suspension", "burette", "mole-cylinders", "ph-wells", "u-tube", "leaf-chamber", "limiting-light", "carbon-tracer"]);
+const benchKinds = new Set(["filtration", "suspension", "settling", "copper-state-quiz", "burette", "mole-cylinders", "ph-wells", "metal-comparison", "u-tube", "leaf-chamber", "limiting-light", "carbon-tracer", "diaphragm"]);
+const mountedKinds = new Set(["filtration", "suspension", "burette", "mole-cylinders", "ph-wells", "u-tube", "leaf-chamber", "limiting-light", "carbon-tracer", "diaphragm"]);
 export const isBenchActivity = kind => benchKinds.has(kind);
 export const isMountedActivity = kind => mountedKinds.has(kind);
 

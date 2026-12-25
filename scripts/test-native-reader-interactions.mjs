@@ -264,6 +264,11 @@ parameter.querySelector = (selector) =>
 const divided = partitionControls([action, reset, parameter, views, video]);
 assert.deepEqual(divided.main, [action, parameter]);
 assert.deepEqual(divided.extra, [reset, views, video]);
+const instruction = new Element();
+instruction.dataset = { activityInstruction: "true" };
+const activityDock = partitionControls([instruction, action, reset, views, video]);
+assert.deepEqual(activityDock.main, [instruction], "the mobile primary row keeps the task without a permanent video/action button");
+assert.deepEqual(activityDock.extra, [action, reset, views, video], "videos and experiment settings remain available on demand");
 controls.replaceChildren(action, reset, parameter, views, video);
 stage.canvas = new Element();
 installControlDock(stage);

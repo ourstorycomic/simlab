@@ -1174,9 +1174,69 @@ body:has(.native-physics-book) {
   min-width: 300px;
 }
 .native-physics-book .physics-panel-tabs {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   padding: 7px;
   gap: 4px;
+}
+
+/* One canvas on small screens; reading opens in the host's accessible sheet. */
+.physics-reader-toolbar { flex-shrink: 0; }
+.physics-closeup-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 42px;
+  padding: 8px 14px;
+  border: 1px solid #cbdcd1;
+  border-radius: 6px;
+  background: #f7faf7;
+  color: #235b43;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.physics-closeup-button[aria-pressed="true"] { background: #e7f2e8; border-color: #6b9679; }
+.physics-illustrated-picker { margin-top: 14px; font-size: 12px; }
+@media (max-width: 1199px) {
+  .native-physics-book .app-header { flex-shrink: 0; }
+  .native-physics-book .app-subnav { display: none; }
+  .native-physics-book .app-header-main { height: 46px; padding-inline: 12px; }
+  .native-physics-book .app-brand { font-size: 24px; }
+  .native-physics-book :is(.brand-divider, .brand-caption, .header-class-link) { display: none; }
+  .native-physics-book .header-help { min-width: 36px; padding: 8px; }
+  .native-physics-book .header-help > span { display: none; }
+  .native-physics-book .header-account { gap: 5px; }
+  .native-physics-book .header-account > .ui-button-primary { padding: 7px 11px; font-size: 12px; }
+  .native-physics-book .physics-reader-sidebar,
+  .native-physics-book .book-panel-resize { display: none; }
+  .physics-reader-toolbar { min-height: 50px; padding: 5px 10px; gap: 8px; }
+  .physics-book-identity { flex: 1; min-width: 0; }
+  .physics-book-identity > a > span,
+  .physics-toolbar-divider { display: none; }
+  .physics-book-identity h1 { font-size: 15px; }
+  .physics-closeup-button { min-height: 40px; padding: 7px 10px; font-size: 12px; }
+  .physics-toolbar-actions { gap: 5px; }
+  .book-layout-settings > summary { min-height: 40px; padding: 8px; }
+  .book-layout-settings > summary span { display: none; }
+  .book-fullscreen-button { width: 40px; height: 40px; min-height: 40px; padding: 8px; }
+  .book-fullscreen-button span { display: none; }
+  .physics-stage-tools { display: none; }
+  .physics-reader-navigation { min-height: 54px; padding: 6px 8px max(6px, env(safe-area-inset-bottom)); gap: 8px; }
+  .physics-mobile-panels { gap: 5px; }
+  .physics-mobile-panels > button { min-height: 42px; padding: 8px 10px; font-size: 12px; }
+  .physics-page-buttons { gap: 5px; }
+  .physics-page-buttons > button { min-width: 42px; min-height: 42px; padding: 8px; }
+  .physics-page-buttons > button > span { display: none; }
+  .physics-navigation-label { display: none; }
+  .physics-mobile-dialog { width: min(560px, calc(100vw - 16px)); height: min(92dvh, 850px); }
+  .book-sidebar-setting { display: none !important; }
+}
+@media (max-width: 380px) {
+  .physics-reader-toolbar { padding-inline: 8px; gap: 5px; }
+  .physics-closeup-button { padding-inline: 8px; gap: 4px; }
+  .physics-mobile-panels > button { padding-inline: 8px; gap: 4px; font-size: 11px; }
+  .physics-page-buttons { gap: 3px; }
+  .physics-page-buttons > span { min-width: 26px; }
 }
 .native-physics-book .physics-panel-tabs button {
   font-size: 12px;

@@ -19,6 +19,10 @@ export function biologyActivity(a) {
   const { spec, state: s, updates: u, frames: f, root } = a,
     kind = spec.kind,
     v = () => s.value;
+  // Cell layers, membranes and flow diagrams are connected teaching models.
+  // Move the complete assembly; use their native handles to change the process.
+  root.userData.readerAssembly = true;
+  a.ctx.group.userData.readerPreferredMode = spec.control ? "experiment" : "move";
   if (kind === "cell-layers") {
     const wall = cellWall(a),
       mem = a.box(2.65, 0.12, 1.6, C.gold, [0, 0.4, 0], root, 0.6),
@@ -50,6 +54,13 @@ export function biologyActivity(a) {
       [0, 2.5, 0],
       0.2,
     );
+    const carrier = a.ball(.065, C.gold, [0, 0, .15], model.group);
+    carrier.name = "organelle-inspection-marker";
+    a.text("Điểm quan sát", [0, .25, 0], .1, carrier);
+    f.push(() => {
+      const phase = s.phase * Math.PI * 2;
+      carrier.position.set(.65 * Math.cos(phase), .12 * Math.sin(phase * 2), .25 * Math.sin(phase));
+    });
     a.readout = () =>
       kind === "chloroplast"
         ? "Vỏ lục lạp mở để nhìn các chồng túi thylakoid trong chất nền."
@@ -561,6 +572,7 @@ export function biologyActivity(a) {
     a.readout = () =>
       `${s.step}/4 chặng: đường dẫn khí phân nhánh trước vùng trao đổi.`;
   } else if (kind === "diaphragm") {
+    a.box(3, .1, 1.8, C.gray, [0, .05, 0]);
     a.mesh(
       new THREE.SphereGeometry(1.25, 28, 18, 0, Math.PI * 2, 0, Math.PI / 2),
       C.gray,
@@ -576,6 +588,8 @@ export function biologyActivity(a) {
     for (const x of [-0.47, 0.47])
       a.rod([0, 1.6, 0], [x, 1.35, 0], 0.06, C.cream);
     const diaphragm = a.cylinder(1.22, 0.06, C.gold, [0, 0.35, 0]);
+    diaphragm.name = "breathing-diaphragm";
+    balloons.forEach((balloon, i) => balloon.name = `breathing-lung-${i}`);
     a.drag(diaphragm, "y-down", () => a.setValue(v() < 0.5 ? 1 : 0));
     u.push(() => {
       diaphragm.position.y = 0.35 - v() * 0.25;

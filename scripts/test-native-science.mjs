@@ -290,6 +290,16 @@ assert.ok(
   viewStage.contentBox().max.y >= 5.2,
   "framing includes the enlarged physical apparatus above 3.2 units",
 );
+const supportingDeck = new THREE.Mesh(new THREE.BoxGeometry(5.4,.14,4.2), new THREE.MeshBasicMaterial());
+supportingDeck.userData.readerSupport = true;
+readerGroup.add(supportingDeck);
+assert.ok(viewStage.contentBox().getSize(new THREE.Vector3()).x < 1.31,
+  "close-up framing excludes the worktop so a small vessel can actually fill the viewport");
+let closeups = 0;
+viewStage.fitContent = (pos, target) => { closeups++; return {pos,target}; };
+viewStage.viewPose("model");
+viewStage.viewPose("book");
+assert.equal(closeups, 1, "only the explicit close-up action fits the actual teaching geometry");
 assert.deepEqual({ ...viewStage.uiReserve() }, { top: 12, bottom: 98 });
 viewStage.readerResizing = true;
 const callsBefore = cameraCalls.length;
@@ -615,6 +625,14 @@ for (const book of catalog.books) {
       presentation.time = 0; ctx.readyAt = 0;
       animatedPages++;
       const activity = lesson.activities[leaf];
+      if (book.id === "biology" && !controller.legacy) {
+        assert.equal(controller.root.userData.readerAssembly, true, `${activity.id}: linked biological structures move together`);
+        assert.equal(ctx.group.userData.readerPreferredMode, activity.control ? "experiment" : "move",
+          `${activity.id}: parameter pages accept direct handle gestures by default`);
+        const part = controller.root.getObjectByProperty("isMesh", true);
+        assert.equal(supportTools.manipulationTarget(part, ctx.group).object, controller.root,
+          `${activity.id}: grabbing a membrane or organelle cannot detach it from the teaching diagram`);
+      }
       if (supportTools.isBenchActivity(activity.kind)) {
         assert.ok(ctx.group.userData.readerSurface, `${activity.id}: apparatus has a fixed supporting surface`);
         assert.ok(ctx.group.getObjectByName("Mặt đỡ thí nghiệm"));
@@ -845,6 +863,15 @@ for (const book of catalog.books) {
           assert.ok(animated.visible);
         }
         if (["water-angle", "diaphragm"].includes(activity.kind)) {
+          if (activity.kind === "diaphragm") {
+            const diaphragm = controller.root.getObjectByName("breathing-diaphragm");
+            const lung = controller.root.getObjectByName("breathing-lung-0");
+            controller.setValue(0);
+            const height = diaphragm.position.y, size = lung.scale.x;
+            controller.setValue(1);
+            assert.ok(diaphragm.position.y < height && lung.scale.x > size,
+              "pulling the diaphragm down expands both lungs without detaching the bell-jar model");
+          }
           controller.reset();
           const canvas = new Element("canvas"),
             camera = new THREE.PerspectiveCamera(50, 1, 0.1, 100);
@@ -910,6 +937,8 @@ for (const book of catalog.books) {
           `${lesson.id}: real compressed GLB decoded, not a placeholder (${vertices})`,
         );
         modelVertices += vertices;
+        assert.equal(ctx.group.userData.readerFixedSupport.parent, ctx.group,
+          "the specimen pedestal is fixed outside the movable rig");
       }
       const views = ctx.buttons[3].children;
       const options = modelsModule.namespace.scienceViewOptions(lesson.scene);
@@ -987,6 +1016,15 @@ for (const book of catalog.books) {
         }
       }
       assert.ok(ctx.statusText.length > 40);
+      if (lesson.model) {
+        const specimen = ctx.group.getObjectByName("biological-specimen");
+        assert.ok(specimen.userData.readerGrounded && specimen.userData.readerAssembly);
+        for (let frame = 0; frame < 24; frame++) {
+          for (const fn of ctx.frames) fn(1 / 30);
+          assert.ok(Math.abs(supportTools.physicalBounds(specimen, ctx.group).min.y - .08) < 1e-5,
+            `${lesson.id}: the animated specimen remains in contact with its pedestal`);
+        }
+      }
       const controlsBefore = ctx.buttons;
       ctx.alive = false;
       for (const fn of ctx.frames) fn(1 / 60, 3);

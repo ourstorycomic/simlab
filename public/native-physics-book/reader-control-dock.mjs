@@ -2,7 +2,8 @@
 export function partitionControls(nodes) {
   nodes = nodes.filter((node) => !node.dataset?.readerPlayback);
   const available = nodes.filter((node) => !node.dataset?.readerSecondary);
-  const action =
+  const instruction = nodes.some(node => node.dataset?.activityInstruction);
+  const action = instruction ? null :
     available.find((node) => node.matches("button.primary")) ||
     available.find((node) => node.matches("button"));
   const parameter = nodes.find(

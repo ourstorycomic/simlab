@@ -13,7 +13,13 @@ class Element {
   disabled = false;
   captured = new Set();
   constructor(tagName = "div") { this.tagName = tagName; }
-  append(...nodes) { this.children.push(...nodes); }
+  append(...nodes) {
+    for (const node of nodes) {
+      if (node.parentElement) node.parentElement.children = node.parentElement.children.filter(child => child !== node);
+      node.parentElement = this;
+      this.children.push(node);
+    }
+  }
   after(node) { this.afterNode = node; }
   addEventListener(type, fn) {
     if (!this.listeners.has(type)) this.listeners.set(type, []);
@@ -155,7 +161,9 @@ fire("pointerdown",start); fire("pointermove",{clientX:start.clientX+25,clientY:
 fire("pointerup",{clientX:start.clientX+25,clientY:start.clientY-15});
 assert.ok(tools.poses.get(b).offset.length() > .01, "a parameter handle can also be picked up as an object");
 const toolbar = tools.footer.children[0];
-const button = text => toolbar.children.find(node => node.textContent === text);
+const descendants = node => [node, ...node.children.flatMap(descendants)];
+const button = text => descendants(toolbar).find(node => node.tagName === "button" && node.textContent === text);
+assert.ok(!toolbar.children.includes(button("Cả mô hình")), "advanced selection and scale controls do not squeeze the mobile primary row");
 button("Thử nghiệm").click();
 const passed = fire("pointerdown",position(b));
 assert.ok(!passed.stopped && !stage.modelGesture, "experiment mode leaves native lesson drag handlers reachable");
@@ -210,6 +218,14 @@ fire("pointerup",{clientX:start.clientX+60,clientY:start.clientY+35});
 for(let i=0;i<120;i++)for(const frame of stage.frames)frame(1/60);
 assert.equal(held.pitch,0,"a released vessel settles upright after inspection");
 assert.ok(Math.abs(physicalBounds(vessel,group).min.y-landed)<1e-7);
+
+group.userData.readerPreferredMode = "experiment";
+stage.ctx = { ...ctx };
+for (const fn of stage.frames) fn(1/60);
+assert.ok(!fire("pointerdown", position(glass)).stopped, "Biology opens in direct experiment mode, leaving its native handles reachable");
+button("Cầm vật").click();
+assert.ok(fire("pointerdown", position(glass)).stopped, "learners can still explicitly pick up the complete model");
+fire("pointerup", position(glass));
 
 stage.ctx = null; for(const fn of stage.frames)fn();
 assert.equal(tools.poses.size,0,"page changes discard old selections");

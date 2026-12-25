@@ -119,7 +119,18 @@ export function installModelManipulation(stage) {
   const hint = document.createElement("span");
   hint.className = "reader-model-shortcuts";
   hint.textContent = "Kéo cả cụm để di chuyển · Buông tay để đặt xuống mặt đỡ · Shift/kéo phải: xoay · Thử nghiệm: đổi thông số";
-  tools.append(hint);
+  const more = document.createElement("details");
+  more.className = "reader-object-options";
+  const summary = document.createElement("summary");
+  summary.textContent = "Thêm";
+  summary.title = "Chọn cả mô hình, đổi kích thước và đặt lại vị trí";
+  const options = document.createElement("div");
+  options.className = "reader-object-options-body";
+  options.setAttribute("role", "group");
+  options.setAttribute("aria-label", "Vị trí và kích thước mô hình");
+  options.append(wholeButton, smaller, larger, restore, hint);
+  more.append(summary, options);
+  tools.append(more);
   footer.append(tools, stage.ui.controls);
   stage.wrap.after(footer);
   document.body.classList.add("reader-has-workbench");
@@ -194,6 +205,7 @@ export function installModelManipulation(stage) {
     }
     const target = hit && (wholeSelected ? { object: selected, pick: null } : targetFor(hit));
     if (!target || performance.now() < stage.ctx.readyAt + 800) return;
+    more.open = false;
     selected = target.object;
     settling.delete(poses.get(selected));
     for (const node of stage.ui.controls.querySelectorAll?.("details[open]") || []) node.open = false;
@@ -317,6 +329,8 @@ export function installModelManipulation(stage) {
     context = stage.ctx;
     selected = null;
     wholeSelected = false;
+    mode = stage.ctx?.group.userData.readerPreferredMode === "experiment" ? "experiment" : "move";
+    more.open = false;
     poses.clear();
     settling.clear();
     footer.hidden = !stage.isOpen;

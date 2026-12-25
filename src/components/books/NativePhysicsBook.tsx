@@ -19,6 +19,8 @@ import {
   Settings2,
   ArrowUpRight,
   ChartNoAxesCombined,
+  ZoomIn,
+  ZoomOut,
 } from "lucide-react";
 import WorkspaceNavbar from "@/components/workspace/WorkspaceNavbar";
 import BookFullscreenButton from "./BookFullscreenButton";
@@ -405,13 +407,6 @@ export default function NativePhysicsBook({
           Số liệu
         </button>
         <button
-          aria-pressed={panel === "models"}
-          onClick={() => setPanel("models")}
-        >
-          <Box size={16} />
-          Mô hình
-        </button>
-        <button
           aria-pressed={panel === "help"}
           onClick={() => setPanel("help")}
         >
@@ -451,6 +446,9 @@ export default function NativePhysicsBook({
                 Mỗi trang có một mô hình và nhiệm vụ riêng. Chọn hình bên dưới
                 để mở đúng hoạt động và phần giải thích đi kèm.
               </p>
+              <button className="ui-button" onClick={() => setPanel("contents")}>
+                <List size={16} /> Trở về mục lục
+              </button>
             </div>
             {modelNavigation}
             <BookModelGallery
@@ -467,6 +465,9 @@ export default function NativePhysicsBook({
               <span>SÁCH {book.title.toLocaleUpperCase("vi")}</span>
               <h2>Chọn bài để khám phá</h2>
               <p>Mở một bài, rồi chọn hoạt động theo từng trang.</p>
+              <button className="ui-button physics-illustrated-picker" onClick={() => setPanel("models")}>
+                <Box size={16} /> Chọn bài bằng hình minh họa
+              </button>
             </div>
             <button
               className="physics-toc-home"
@@ -619,8 +620,9 @@ export default function NativePhysicsBook({
             <div className="physics-study-note">
               <h3>Trên điện thoại</h3>
               <p>
-                Mô hình ở phía trên, bài đọc bên dưới. Vuốt phần bài đọc để xem
-                tiếp; các nút Chọn bài và Bài đọc luôn ở thanh dưới.
+                Sách luôn chiếm trọn vùng xem. Chọn Xem gần để quan sát mô hình
+                lớn hơn; mở Bài đọc để đọc chữ rõ trong bảng riêng. Với Sinh học,
+                kéo phần được chỉ dẫn để thử ngay; chọn Cầm vật khi muốn di chuyển.
               </p>
             </div>
             <button
@@ -718,26 +720,21 @@ export default function NativePhysicsBook({
               {book.title} <span>· Sách tương tác</span>
             </h1>
           </div>
-          <div className="physics-view-switch" aria-label="Góc nhìn sách">
-            {[
-              { id: "book", label: "Cuốn sách", icon: BookOpen },
-              { id: "text", label: "Trang chữ", icon: List },
-              { id: "model", label: "Mô hình", icon: Box },
-            ].map(({ id, label, icon: Icon }) => (
-              <button
-                key={id}
-                disabled={!ready}
-                aria-pressed={view === id}
-                onClick={() => {
-                  setView(id);
-                  command("view", { view: id });
-                }}
-              >
-                <Icon size={15} />
-                <span>{label}</span>
-              </button>
-            ))}
-          </div>
+          <button
+            type="button"
+            className="physics-closeup-button"
+            disabled={!ready}
+            aria-pressed={view === "model"}
+            title="Đổi giữa cả cuốn sách và góc nhìn gần mô hình trên trang"
+            onClick={() => {
+              const next = view === "model" ? "book" : "model";
+              setView(next);
+              command("view", { view: next });
+            }}
+          >
+            {view === "model" ? <ZoomOut size={17} /> : <ZoomIn size={17} />}
+            <span>{view === "model" ? "Cả cuốn sách" : "Xem gần"}</span>
+          </button>
           <div className="physics-toolbar-actions">
             <details className="book-layout-settings">
               <summary className="ui-button">
@@ -746,7 +743,7 @@ export default function NativePhysicsBook({
               </summary>
               <div className="book-layout-settings-body">
                 <strong>Bố cục của bạn</strong>
-                <label>
+                <label className="book-sidebar-setting">
                   Chiều rộng bảng đọc{" "}
                   <output>{Math.round(layout.width)} px</output>
                   <input
@@ -920,14 +917,6 @@ export default function NativePhysicsBook({
           </section>
         </div>
         <footer className="physics-reader-navigation">
-          <button
-            type="button"
-            className="physics-model-picker"
-            onClick={() => openPanel("models")}
-          >
-            <Box size={17} />
-            <span>Đổi mô hình</span>
-          </button>
           <div className="physics-mobile-panels">
             <button onClick={() => openPanel("contents")}>
               <List size={17} />

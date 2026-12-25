@@ -179,11 +179,11 @@ try {
   installModelMotion(stage);
   stage.getPaperPreview = createPaperPreview(previewChapters, subjectBook, () => location.hash.slice(routeBase.length));
   installPaperContent(stage);
-  // The host has navigation above/below the iframe. A short desktop frame must
-  // not be mistaken for a landscape phone, or the physical book disappears.
-  stage.mq = (parent !== window ? parent : window).matchMedia(
-    "(max-width: 820px), (pointer: coarse) and (max-height: 520px) and (orientation: landscape)",
-  );
+  // Hosted readers already provide a full-size reading sheet. Keep one book
+  // canvas at every viewport, including landscape phones and narrow iframes.
+  // Standalone readers retain the original responsive text/model layout.
+  stage.mq = window.matchMedia(parent !== window ? "not all" :
+    "(max-width: 820px), (pointer: coarse) and (max-height: 520px) and (orientation: landscape)");
   stage.mq.addEventListener("change", () => stage.applyLayout());
   // Native desktop fitting reserved room for its own two floating toolbars.
   // SimLab places navigation outside the canvas, so fit the same book geometry
