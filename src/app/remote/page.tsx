@@ -60,7 +60,7 @@ function RemoteController() {
   const [mode, setMode] = useState<"setup" | "sensor" | "touch">("setup");
   const [trackingMode, setTrackingMode] = useState<
     NonNullable<PhoneMotion["trackingMode"]>
-  >("hand");
+  >("camera");
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [activating, setActivating] = useState(false);
   const [trackingEpoch, setTrackingEpoch] = useState(() => sessionId());
@@ -126,9 +126,10 @@ function RemoteController() {
         pourStage: action.pourStage || "calibrate",
         at: Date.now(),
       });
-    } else if(action.type === "set_tracking_mode" && action.trackingMode!==controls.current.trackingMode && (action.trackingMode === "hand" || action.trackingMode === "touch")) {
+    } else if(action.type === "set_tracking_mode" && action.trackingMode!==controls.current.trackingMode && (action.trackingMode === "camera" || action.trackingMode === "hand" || action.trackingMode === "touch")) {
       const epoch=sessionId();
-      controls.current={...controls.current,armed:false,trackingMode:action.trackingMode,trackingEpoch:epoch};
+      controls.current={...controls.current,armed:false,trackingMode:action.trackingMode,trackingEpoch:epoch,...(action.trackingMode==="camera"?{mode:"touch",manualRoll:0}:{})};
+      if(action.trackingMode==="camera"){setMode("touch");setManualRoll(0);}
       setArmed(false);setTrackingMode(action.trackingMode);setTrackingEpoch(epoch);
     } else if (action.type === "clean" || action.type === "select_chemical")
       setArmed(false);
@@ -333,7 +334,7 @@ function RemoteController() {
       body: JSON.stringify({ roomId: room, action: next }),
     });
   };
-  const activate = async (positionMode: NonNullable<PhoneMotion["trackingMode"]> = "hand") => {
+  const activate = async (positionMode: NonNullable<PhoneMotion["trackingMode"]> = "camera") => {
     if (activating) return;
     setActivating(true);
     setArmed(false);
@@ -348,6 +349,11 @@ function RemoteController() {
         action({ type: positionMode === "hand" || positionMode === "camera" ? "start_hand_tracking" : "take_control" });
       } else setError(deviceSensors.getData().permissionError);
     } finally { setActivating(false); }
+  };
+  const startCamera = () => {
+    setArmed(false);setMode("touch");setTrackingMode("camera");
+    setTrackingEpoch(sessionId());setManualRoll(0);setError("");setSettingsOpen(false);
+    action({type:"start_hand_tracking"});
   };
   const startTouch = () => {
     setArmed(false); setMode("touch"); setTrackingMode("touch");
@@ -376,7 +382,7 @@ function RemoteController() {
     : !ready ? "Chưa nhận góc nghiêng · bật cảm biến trong Cài đặt"
     : !positionTracked ? trackingMode === "hand" ? "Đưa tay cầm điện thoại vào webcam máy tính" : "Hướng dấu nhận diện về webcam máy tính"
     : !armed ? trackingMode === "hand" ? "Bấm Cầm bình, đưa bình tới cốc rồi nghiêng điện thoại"
-      : trackingMode === "camera" ? "Giữ hình bình · di chuyển dấu trước webcam"
+      : trackingMode === "camera" ? "Hướng dấu về webcam, bấm Cầm bình rồi di chuyển điện thoại"
       : "Giữ và kéo hình bình lên trên cốc để rót"
     : feedback.controlHint;
 
@@ -476,8 +482,8 @@ function RemoteController() {
             <section className="phone-start remote-setup">
               <svg viewBox="0 0 160 180" aria-hidden="true"><path d="M65 18h30v26c0 8 25 15 25 34v74q0 13-13 13H53q-13 0-13-13V78c0-19 25-26 25-34Z" fill="#e4eee8" stroke="#719582" strokeWidth="2"/><path d="M42 100h76v52q0 11-11 11H53q-11 0-11-11Z" fill={feedback.liquidColor} opacity=".65"/><rect x="51" y="106" width="58" height="32" rx="2" fill="white"/><text x="80" y="127" textAnchor="middle" fontSize="12" fill="#244c3d">{feedback.chemicalFormula || "SIMLAB"}</text></svg>
               <h1>Cầm điện thoại.<br/>Di chuyển bình.</h1>
-              <p>Di chuyển tay trước webcam để nâng và dịch bình.<br/>Nghiêng điện thoại để rót; không cần hướng màn hình vào camera.</p>
-              <button className="remote-primary" disabled={activating} onClick={() => void activate("hand")}>{activating ? "Đang bật cảm biến…" : "Theo tay + cảm biến nghiêng"}<ArrowRight size={17}/></button>
+              <p>Hướng màn hình điện thoại có dấu nhận diện về webcam.<br/>Di chuyển điện thoại để dịch bình, nghiêng sang bên để rót.</p>
+              <button className="remote-primary" disabled={activating} onClick={startCamera}>Theo điện thoại qua webcam<ArrowRight size={17}/></button>
               <button className="phone-text-button" disabled={activating} onClick={()=>void activate("touch")}>Không dùng webcam · cảm biến + kéo bình</button>
               <button className="phone-text-button" onClick={startTouch}>Chỉ dùng chạm</button>
             </section>
@@ -485,7 +491,7 @@ function RemoteController() {
             <>
               {feedbackFresh && feedback.inputMode === "desktop" && <button className="phone-reclaim" onClick={() => action({ type: "take_control" })}>Nhận điều khiển từ máy tính</button>}
               <div className="phone-position-choice" role="group" aria-label="Cách di chuyển bình">
-                <button aria-pressed={trackingMode==="hand"} disabled={activating} onClick={()=>{if(trackingMode!=="hand")void activate("hand");}}>Theo tay</button>
+                <button aria-pressed={trackingMode==="camera"} disabled={activating} onClick={()=>{if(trackingMode!=="camera")startCamera();}}>Theo điện thoại</button>
                 <button aria-pressed={trackingMode==="touch"} disabled={activating} onClick={()=>{if(mode==="touch")startTouch();else void activate("touch");}}>Kéo trên màn hình</button>
               </div>
               <PhoneBottleController
@@ -505,12 +511,11 @@ function RemoteController() {
               {settingsOpen && <section className="phone-settings" aria-label="Cài đặt điều khiển">
                 <header><h2>Điều khiển bình</h2><button aria-label="Đóng cài đặt" onClick={() => setSettingsOpen(false)}><X size={20}/></button></header>
                 <div className="phone-settings-modes">
-                  <button disabled={activating} aria-pressed={trackingMode === "hand"} onClick={() => void activate("hand")}>Theo tay cầm điện thoại<small>Webcam máy tính + cảm biến góc</small></button>
+                  <button aria-pressed={trackingMode === "camera"} onClick={startCamera}>Theo điện thoại qua webcam<small>Hướng dấu trên màn hình về camera</small></button>
                   <button disabled={activating} aria-pressed={trackingMode === "touch" && mode === "sensor"} onClick={() => void activate("touch")}>Cảm biến + kéo vị trí<small>Không cần đưa điện thoại vào webcam</small></button>
                   <button aria-pressed={trackingMode === "touch" && mode === "touch"} onClick={startTouch}>Chỉ dùng chạm</button>
                 </div>
                 <details><summary>Tùy chọn nâng cao</summary>
-                  <button onClick={() => { setArmed(false); setTrackingMode("camera"); setTrackingEpoch(sessionId()); setMode("touch"); setSettingsOpen(false); action({ type: "start_hand_tracking" }); }}>Theo dấu nhận diện trên màn hình</button>
                   {trackingMode === "camera" && <button disabled={activating} onClick={() => void activate("camera")}>Bật thêm cảm biến góc cho dấu nhận diện</button>}
                   <button disabled={activating} onClick={() => void activate("inertial")}>Ước lượng gia tốc (có thể trôi)</button>
                   <p>Để lộ cổ tay và khớp ngón trước webcam. Giữ hình bình để cầm, nâng hoặc dịch tay để di chuyển. Mất dấu tay hay mất kết nối sẽ dừng rót. Cảm biến điện thoại cần HTTPS.</p>

@@ -817,13 +817,15 @@ function SceneContent({
     const sensorData = deviceSensors.getData();
     const handPositionMode = sensorData.trackingMode === "hand";
     if (handPositionMode && !sensorData.pourArmed) phoneHandTracker.reset();
+    const markerPositionMode=sensorData.trackingMode==="camera";
+    if(markerPositionMode&&!sensorData.pourArmed)phoneMarkerTracker.reset();
     const opticalPose =
       handPositionMode && sensorData.pourArmed
         ? phoneHandTracker.pose(currentList.find(it => it.id === "bottle-reagent")?.position || [0, 0, .36], sensorData.trackingEpoch || "default")
-        : sensorData.trackingMode === "camera"
+        : markerPositionMode && sensorData.pourArmed
         ? phoneMarkerTracker.pose(
             currentList.find((it) => it.id === "bottle-reagent")
-              ?.defaultPosition || [0, 0, 0.36],
+              ?.position || [0, 0, 0.36],
             sensorData.trackingEpoch || "default",
           )
         : null;
@@ -937,8 +939,9 @@ function SceneContent({
       : handPositionMode ? !phoneHandTracker.fresh() ? "Đưa tay cầm điện thoại vào khung webcam · để lộ cổ tay và khớp ngón"
         : !sensorData.pourArmed ? "Bấm Cầm bình trên điện thoại · dịch tay rồi nghiêng về cốc"
         : !opticalPose ? "Tạm dừng · đưa tay cầm điện thoại trở lại khung webcam" : "Bình đang đi theo tay cầm điện thoại"
-      : sensorData.trackingMode === "camera" && !opticalPose
-        ? "Chưa thấy dấu trên điện thoại · bật webcam và hướng màn hình về camera"
+      : markerPositionMode ? !phoneMarkerTracker.fresh() ? "Tạm dừng · hướng dấu trên màn hình điện thoại về webcam"
+        : !sensorData.pourArmed ? "Đã thấy điện thoại · bấm Cầm bình rồi di chuyển và nghiêng sang bên"
+        : "Bình đang đi theo dấu trên điện thoại"
         : "Chạm và kéo để đưa lọ lên phía trên cốc";
     let pourStage = desktopMode ? "desktop" : !isPhoneActive ? "calibrate" : "tracking";
     if (bottle && beaker) {
@@ -992,7 +995,7 @@ function SceneContent({
         if (gate.active)
           transferControlled(bottle, beaker, gate.intensity, gate.mouth);
         stateChanged = true;
-      } else if (bottle.heldBy === "phone" && !(isPhoneActive&&sensorData.pourArmed&&handPositionMode)) {
+      } else if (bottle.heldBy === "phone" && !(isPhoneActive&&sensorData.pourArmed&&(handPositionMode||markerPositionMode))) {
         bottle.heldBy = null;
         bottle.position = keepVesselAboveTable(
           [bottle.position[0], WORKBENCH_SURFACE_Y + 0.002, bottle.position[2]],
@@ -1025,7 +1028,7 @@ function SceneContent({
           chemicalName: bottle.chemical?.name || "Lọ rỗng",
           liquidColor: bottle.chemical?.state==="solid"?(bottle.chemical.solidColor||bottle.chemical.color):bottle.liquidColor,
           controlHint,
-          cameraTracked: handPositionMode ? (sensorData.pourArmed ? Boolean(opticalPose) : phoneHandTracker.fresh()) : Boolean(opticalPose),
+          cameraTracked: handPositionMode ? phoneHandTracker.fresh() : markerPositionMode ? phoneMarkerTracker.fresh() : false,
           inputMode: desktopMode ? "desktop" : "phone",
           pourStage,
         });
@@ -1037,7 +1040,7 @@ function SceneContent({
     // Phone hand-position tracking does not invoke hand-sign commands.
     // - Dơ ngón út: Đóng / mở Tủ hóa chất
     // - Chỉ ngón trỏ: Chiếu tia laser trỏ chọn hóa chất
-    const pinkyOnly = !(isPhoneActive && handPositionMode) && handsToCheck.some(
+    const pinkyOnly = !(isPhoneActive && (handPositionMode || markerPositionMode&&sensorData.pourArmed)) && handsToCheck.some(
       ({ data }) =>
         data.isPinkyExtended &&
         !data.isMiddleExtended &&
@@ -2319,7 +2322,7 @@ export default function Lab3DScene({
                 : "Kéo để nhìn quanh · Cuộn để thu phóng · Nhấp thiết bị để tìm hiểu"}
           </div>
         </div>
-        <DesktopVesselControls selectedId={selectedItemId} onSelect={setSelectedItemId} onCommand={(action)=>desktopStep(action)} disabled={!!automaticPourRef.current} phoneMode={!desktopMode} onDesktop={takeDesktopControl} onPhone={()=>window.dispatchEvent(new CustomEvent("open-remote-pairing"))} onPhoneHand={()=>{remoteSyncService.sendActionToPhone({type:"set_tracking_mode",trackingMode:"hand",timestamp:Date.now()});window.dispatchEvent(new CustomEvent("open-phone-tracking-camera"));}} position={selectedVessel.position} tilt={selectedVessel.tiltAngle} dragMode={dragMode} onDragMode={setDragMode}/>
+        <DesktopVesselControls selectedId={selectedItemId} onSelect={setSelectedItemId} onCommand={(action)=>desktopStep(action)} disabled={!!automaticPourRef.current} phoneMode={!desktopMode} onDesktop={takeDesktopControl} onPhone={()=>window.dispatchEvent(new CustomEvent("open-remote-pairing"))} onPhoneCamera={()=>{remoteSyncService.sendActionToPhone({type:"set_tracking_mode",trackingMode:"camera",timestamp:Date.now()});window.dispatchEvent(new CustomEvent("open-phone-tracking-camera"));}} position={selectedVessel.position} tilt={selectedVessel.tiltAngle} dragMode={dragMode} onDragMode={setDragMode}/>
         <div className="studio-transport">
           <div className="studio-practice-prompt" role="status">
             <span className="practice-prompt-number">{activeReaction ? "3" : beakerItem?.chemical ? "2" : "1"}</span>

@@ -84,7 +84,7 @@ export default function PhoneBottleController(props: PhoneBottleControllerProps)
             {props.pouring && props.materialPhase!=="solid" && <path d="M255 158q30 36 19 124" fill="none" stroke={props.color} strokeWidth="5" strokeLinecap="round" className="bottle-flow"/>}
           </svg>
         )}
-        <span className="bottle-grip-caption">{props.armed ? "Đang cầm bình" : "Bấm Cầm bình bên dưới hoặc giữ hình bình"}</span>
+        <span className="bottle-grip-caption">{props.armed ? "Đang cầm bình" : props.trackingMode==="camera"?"Bấm Cầm bình bên dưới · không che dấu":"Bấm Cầm bình bên dưới hoặc giữ hình bình"}</span>
       </button>
       <button className="bottle-hold-toggle" disabled={!props.canHold&&!props.armed} aria-pressed={props.armed} onClick={()=>{latched.current=!props.armed;props.onHold(!props.armed);}}>{props.armed?"Đặt bình xuống · dừng rót":"Cầm bình · bắt đầu thao tác"}</button>
       <div className="bottle-live-row"><span>{props.trackingMode === "camera" && !props.sensorMode ? "Webcam theo dõi dấu" : `${Math.round(props.roll)}°`}</span><span>Cốc nhận <b>{Math.round(props.receiverFill * 100)}%</b></span></div>

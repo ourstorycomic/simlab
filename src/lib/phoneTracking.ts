@@ -50,46 +50,38 @@ export function markerSample(
 }
 const clamp = (v: number, min: number, max: number) =>
   Math.max(min, Math.min(max, v));
+/** A visible phone marker controls translation and roll; lost markers freeze the held pose. */
 export class PhoneMarkerTracker {
   private sample: MarkerSample | null = null;
   private baseline: MarkerSample | null = null;
   private epoch = "";
+  private anchor: Position3 = [0,0,0];
+  private interrupted=false;
+  private lift=.16;
   observe(sample: MarkerSample) {
+    if(Object.values(sample).some(v=>!Number.isFinite(v)) || (this.sample&&sample.at<this.sample.at))return;
     this.sample = sample;
   }
-  reset() {
-    this.baseline = null;
-  }
-  clear() {
-    this.sample = null;
-    this.baseline = null;
-  }
+  reset() { this.baseline=null;this.interrupted=false;this.lift=.16; }
+  clear() { this.reset();this.sample=null;this.epoch=""; }
   fresh(now = performance.now()) {
     return !!this.sample && now >= this.sample.at && now - this.sample.at < 450;
   }
   pose(rest: Position3, epoch: string, now = performance.now()) {
-    if (!this.fresh(now)) return null;
-    if (epoch !== this.epoch) {
-      this.epoch = epoch;
-      this.baseline = null;
-    }
-    const sample = this.sample!;
-    if (!this.baseline) this.baseline = { ...sample };
-    const base = this.baseline;
-    let roll = sample.roll - base.roll;
-    roll = ((((roll + 180) % 360) + 360) % 360) - 180;
-    const depth = clamp(
-      (Math.sqrt(sample.area / base.area) - 1) * 0.25,
-      -0.12,
-      0.18,
-    );
+    if (!this.fresh(now)){if(this.baseline)this.interrupted=true;return null;}
+    if(epoch!==this.epoch){this.epoch=epoch;this.baseline=null;this.interrupted=false;this.lift=.16;}
+    if(this.interrupted){this.baseline=null;this.interrupted=false;this.lift=0;}
+    const sample=this.sample!;
+    if(!this.baseline){this.baseline={...sample};this.anchor=[...rest];}
+    const base=this.baseline;
+    const roll=((((sample.roll-base.roll+180)%360)+360)%360)-180;
     return {
       position: [
-        clamp(rest[0] + (sample.x - base.x) * 1.8, -0.78, 0.78),
-        clamp(rest[1] + 0.06 + (base.y - sample.y) * 1.45, -0.03, 0.75),
-        rest[2] + depth,
+        clamp(this.anchor[0]+(sample.x-base.x)*1.8,-.78,.78),
+        clamp(this.anchor[1]+this.lift+(base.y-sample.y)*1.45,-.03,.75),
+        this.anchor[2], // apparent marker size changes when tilted; it must not push the bottle away from the cup
       ] as Position3,
-      tilt: (-clamp(roll, -75, 75) * Math.PI) / 180,
+      tilt: -clamp(roll,-75,75)*Math.PI/180,
       pitch: 0,
     };
   }

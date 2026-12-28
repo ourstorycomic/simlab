@@ -79,3 +79,11 @@
 .phone-position-choice {display:flex;flex:none;gap:4px;align-self:center;border:1px solid #cdded3;border-radius:8px;padding:3px;background:#fff;}
 .phone-position-choice button {padding:7px 13px;min-height:36px;font-size:12px;border:0;background:transparent;color:#4c6658;border-radius:5px;}
 .phone-position-choice button[aria-pressed="true"] {background:#25664b;color:#fff;}
+
+/* Leave the largest possible readable marker on small phone screens. */
+.phone-workspace[data-tracking-mode="camera"] .bottle-identity {min-height:34px;}
+.phone-workspace[data-tracking-mode="camera"] .bottle-identity h1 {font-size:20px;}
+.phone-workspace[data-tracking-mode="camera"] .bottle-identity>span {display:none;}
+.phone-workspace[data-tracking-mode="camera"] .bottle-status {min-height:32px;font-size:12px;}
+.phone-workspace[data-tracking-mode="camera"] .bottle-live-row {padding:5px 2px;}
+.phone-workspace[data-tracking-mode="camera"] .bottle-gesture-hint {display:none;}

@@ -509,13 +509,13 @@ export default function RemotePairingModal({
             <span>
               <strong>
                 {lanUrl.startsWith("https:")
-                  ? "Chọn Bắt đầu điều khiển"
-                  : "Dùng chạm hoặc mở bản HTTPS để dùng cảm biến"}
+                  ? "Chọn Theo điện thoại qua webcam"
+                  : "Chọn Theo điện thoại qua webcam"}
               </strong>
               <small>
                 {lanUrl.startsWith("https:")
-                  ? "Cho phép chuyển động. Giữ hình bình và đưa tay cầm điện thoại vào webcam máy tính."
-                  : "Chế độ dấu nhận diện trong Cài đặt nâng cao vẫn dùng được qua HTTP."}
+                  ? "Hướng màn hình có dấu nhận diện về webcam máy tính, rồi bấm Cầm bình."
+                  : "Dấu nhận diện hoạt động qua HTTP, không cần quyền cảm biến."}
               </small>
             </span>
           </li>
@@ -531,8 +531,8 @@ export default function RemotePairingModal({
           </p>
         </details>
         <p className="pairing-control-note">
-          Giữ hình bình trên điện thoại để cầm. Nâng và dịch tay trước webcam,
-          rồi nghiêng điện thoại về phía cốc để rót. Thả hình bình để đặt xuống.
+          Hướng dấu trên điện thoại về webcam rồi bấm Cầm bình. Di chuyển điện thoại
+          để nâng và dịch bình, nghiêng sang bên để rót. Bấm Đặt bình xuống để dừng.
         </p>
         </>}
         {/* Nút đóng / hoàn tất */}
