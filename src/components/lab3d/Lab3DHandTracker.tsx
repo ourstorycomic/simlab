@@ -471,13 +471,8 @@ export default function Lab3DHandTracker({
             </small>
           </div>
         )}
-        {status === "active" && (
-          <div className="hand-preview-label">
-            <span className="status-dot" />
-            {label}
-          </div>
-        )}
       </div>
+      {status==="active"&&<div className="hand-tracking-status" role="status"><span className="status-dot"/>{label}</div>}
       {(!minimized || compact) && (
         <>
           {error && (

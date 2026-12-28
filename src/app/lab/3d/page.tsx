@@ -32,6 +32,7 @@ import {
   Grid2X2,
 } from "lucide-react";
 import { PHYSICS_LESSONS, type PhysicsId } from "@/lib/physicsStudio";
+import LabPanelHands from "@/components/lab3d/LabPanelHands";
 import { createHandState, type HandState } from "@/lib/handTracking";
 import { HandDwell } from "@/lib/handDwell";
 import { deviceSensors } from "@/lib/deviceSensors";
@@ -405,6 +406,8 @@ function Studio() {
               .elementFromPoint(tip.screenX, tip.screenY)
               ?.closest<HTMLElement>("[data-hand-action]")
           : null;
+      const panelTarget=el?.closest("[data-hand-panel]");
+      if(panelTarget){dwell.current.reset();setPointingFeedback(previous=>previous?null:previous);return;}
       const selection=dwell.current.update(el||null,now);
       if(now-lastPointingUpdate.current>50){
         lastPointingUpdate.current=now;
@@ -730,7 +733,7 @@ function Studio() {
             <X size={17} />
           </button>
         </header>
-        <p>Webcam theo dõi tay cầm điện thoại; cảm biến điện thoại điều khiển góc nghiêng.</p>
+        <p>Dùng cảm biến điện thoại để nghiêng bình và kéo hình bình để đặt vị trí. Có thể bật thêm webcam để theo dõi tay.</p>
         <DeviceControls subject={subject} className="studio-device-inline" />
       </div>
       {handActive && (
@@ -740,6 +743,7 @@ function Studio() {
           onIndexTipUpdate={indexTip}
         />
       )}
+      {handActive && <LabPanelHands handStateRef={hand}/>}
       {handActive && pointingFeedback && <div className="studio-pointing-confirm" role="status"><strong>{pointingFeedback.label}</strong><span>Giữ ngón trỏ để chọn · rời mục để hủy</span><progress aria-label="Tiến trình xác nhận bằng ngón trỏ" max={1} value={pointingFeedback.progress}/></div>}
     </main>
   );

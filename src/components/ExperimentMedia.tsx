@@ -84,7 +84,7 @@ export function ExperimentVideoLibrary() {
                 dung khi m&#7903; xem.
               </p>
               <details className="video-coverage-note">
-                <summary>{coverage.summary.pairsWithVideo}/{coverage.summary.supportedPairs} cặp chất có video · Xem phần còn thiếu</summary>
+                <summary data-hand-action>{coverage.summary.pairsWithVideo}/{coverage.summary.supportedPairs} cặp chất có video · Xem phần còn thiếu</summary>
                 <p>{coverage.summary.localVideos} video có sẵn tại dự án và {coverage.summary.onlineVideos} nguồn YouTube. Hiện còn {coverage.summary.pairsMissingVideo} cặp trong bộ mô phỏng chưa có video đúng cặp. Video cùng cặp vẫn cần đối chiếu điều kiện trong ghi chú.</p>
                 <div className="video-coverage-missing" aria-label="Các cặp chưa có video">
                   {coverage.pairs.filter((pair) => !pair.videoUrl).map((pair) => <span key={pair.id}>{pair.chemicals}</span>)}
@@ -146,7 +146,7 @@ export function ReactionVideoResources({reaction,compact=false}:{reaction:Reacti
       <button className="video-resource-card" data-hand-action onClick={()=>setSelected(reaction.realVideo!)}><VideoThumbnail url={reaction.realVideo.url}/><span><strong>{reaction.realVideo.title}</strong><small>Xem video đối chiếu phản ứng</small></span></button>
     </div> : <p className="reaction-video-missing">Chưa có video đúng cặp chất này. Các video bên dưới minh họa hiện tượng liên quan, có chất hoặc điều kiện khác.</p>}
     {related.length>0 && <details open={!compact} className="reaction-related-videos">
-      <summary>Video tham khảo cùng hiện tượng</summary>
+      <summary data-hand-action>Video tham khảo cùng hiện tượng</summary>
       <div>{related.map((video)=><button key={video.url} className="video-resource-card" data-hand-action onClick={()=>setSelected(video)}><VideoThumbnail url={video.url}/><span><strong>{video.title}</strong><small>Tham khảo · khác cặp chất hoặc điều kiện</small></span></button>)}</div>
     </details>}
     {!compact && <ExperimentVideoLibrary/>}
@@ -163,10 +163,11 @@ export function ReactionFloatingNote({
   const [collapsed, setCollapsed] = useState(false);
   return (
     <>
-      <aside
+      <aside data-hand-panel
         className={`reaction-floating-note ${collapsed ? "is-collapsed" : ""}`}
         aria-label="Giải thích phản ứng"
       >
+        <p className="panel-hand-help">Hai ngón: vuốt lên / xuống · Ngón trỏ: giữ để chọn</p>
         <header>
           <span>
             {reaction.unverified

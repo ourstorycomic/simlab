@@ -13,6 +13,7 @@ interface Props {
   renderGlass?: boolean;
   tiltAngle?: number;
   isSolid?: boolean;
+  hasLiquid?: boolean;
   solidColor?: string;
   solidType?: string;
 }
@@ -24,7 +25,9 @@ export default function ResearchGlassware({
   scale = 1,
   renderGlass = true,
   isSolid = false,
+  hasLiquid = !isSolid,
   solidColor = "#8a9690",
+  solidType = "metal",
 }: Props) {
   const root = useRef<THREE.Group>(null),
     plane = useMemo(() => new THREE.Plane(new THREE.Vector3(0, -1, 0), 0), []);
@@ -235,7 +238,7 @@ export default function ResearchGlassware({
     if (
       !root.current ||
       fillLevel <= 0.001 ||
-      (isSolid && type === "reagent-bottle")
+      !hasLiquid
     )
       return;
     root.current.updateWorldMatrix(true, false);
@@ -336,7 +339,7 @@ export default function ResearchGlassware({
       )}
       {fillLevel > 0.001 &&
         liquidColor !== "transparent" &&
-        (!isSolid || type !== "reagent-bottle") && (
+        hasLiquid && (
           <>
             <mesh geometry={shape.fluid} material={liquid} castShadow />
             <mesh geometry={cap}>
@@ -375,27 +378,7 @@ export default function ResearchGlassware({
             <primitive object={glass} attach="material" />
           </mesh>
         ))}
-      {isSolid &&
-        fillLevel > 0.001 &&
-        Array.from({ length: 7 }, (_, i) => (
-          <mesh
-            key={i}
-            position={[
-              Math.sin(i * 2.4) * shape.R * 0.45,
-              0.014 + (i % 2) * 0.008,
-              Math.cos(i * 2.4) * shape.R * 0.45,
-            ]}
-            rotation={[i * 0.4, i * 0.8, i]}
-            castShadow
-          >
-            <dodecahedronGeometry args={[0.011 + (i % 3) * 0.003, 0]} />
-            <meshStandardMaterial
-              color={solidColor}
-              metalness={0.72}
-              roughness={0.38}
-            />
-          </mesh>
-        ))}
+      <SolidGrains active={isSolid} hasLiquid={hasLiquid} fill={fillLevel} radius={shape.R} color={solidColor} kind={solidType}/>
       {type === "beaker" &&
         [0.2, 0.4, 0.6, 0.8].map((f, i) => (
           <group
@@ -434,4 +417,22 @@ export default function ResearchGlassware({
       )}
     </group>
   );
+}
+
+/** Retain a visual residue briefly while a consuming reaction dissolves it. */
+function SolidGrains({active,hasLiquid,fill,radius,color,kind}:{active:boolean;hasLiquid:boolean;fill:number;radius:number;color:string;kind:string}){
+  const root=useRef<THREE.Group>(null),amount=useRef(active?1:0);
+  const last=useRef({fill:0,color,kind});
+  if(active)last.current={fill,color,kind};
+  useFrame((_,dt)=>{
+    amount.current=active?1:hasLiquid?Math.max(0,amount.current-Math.min(dt,.05)*.55):0;
+    if(root.current){root.current.visible=amount.current>0&&last.current.fill>.001;root.current.scale.setScalar(amount.current);}
+  });
+  const sample=last.current;
+  return <group ref={root} name="solid-grains-residue">
+    {Array.from({length:Math.max(0,Math.min(18,Math.ceil(sample.fill*25)))},(_,i)=><mesh key={i} position={[Math.sin(i*2.4)*radius*.45,.009+Math.floor(i/6)*.009,Math.cos(i*2.4)*radius*.45]} rotation={[i*.4,i*.8,i]} castShadow>
+      <dodecahedronGeometry args={[(sample.kind==="powder"?.004:.009)+(i%3)*.002,0]}/>
+      <meshStandardMaterial color={sample.color} metalness={sample.kind==="metal"?.72:0} roughness={sample.kind==="metal"?.38:.85}/>
+    </mesh>)}
+  </group>;
 }

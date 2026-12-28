@@ -17,6 +17,8 @@ export default function RealReactionVideoModal({
 }) {
   const [index, setIndex] = useState(0),
     [failed, setFailed] = useState(false);
+  const player = useRef<HTMLVideoElement>(null);
+  const [playing,setPlaying]=useState(false),[playNotice,setPlayNotice]=useState("");
   const close = useRef<HTMLButtonElement>(null);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
@@ -46,7 +48,7 @@ export default function RealReactionVideoModal({
       }}
     >
       <section
-        className="experiment-video-dialog"
+        data-hand-panel className="experiment-video-dialog"
         role="dialog"
         aria-modal="true"
         aria-label={video.title}
@@ -76,7 +78,7 @@ export default function RealReactionVideoModal({
               trang nguồn bên dưới.
             </p>
           ) : (
-            <video
+            <video ref={player} onPlay={()=>setPlaying(true)} onPause={()=>setPlaying(false)}
               poster={videoPoster(video.url)?.src}
               key={urls[index]}
               controls
@@ -89,6 +91,13 @@ export default function RealReactionVideoModal({
               }}
             />
           )}
+          {!embedUrl && !failed && <div className="panel-video-controls">
+            <button data-hand-action onClick={()=>{if(player.current)player.current.currentTime=Math.max(0,player.current.currentTime-10);}}>−10 giây</button>
+            <button data-hand-action onClick={()=>{const el=player.current;if(!el)return;if(el.paused)void el.play().catch(()=>setPlayNotice("Bấm Phát một lần để trình duyệt cho phép phát video có âm thanh."));else el.pause();}}>{playing?"Tạm dừng":"Phát video"}</button>
+            <button data-hand-action onClick={()=>{const el=player.current;if(el&&Number.isFinite(el.duration))el.currentTime=Math.min(el.duration,el.currentTime+10);}}>+10 giây</button>
+          </div>}
+          {playNotice&&<p role="status">{playNotice}</p>}
+          <p className="panel-hand-help">Hai ngón vuốt lên / xuống để cuộn. Giữ ngón trỏ trên nút để chọn.</p>
           <p>{video.description}</p>
           {reaction.equation && (
             <div className="experiment-video-equation">{reaction.equation}</div>

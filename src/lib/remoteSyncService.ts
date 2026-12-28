@@ -33,6 +33,7 @@ export interface RemoteActionPayload {
   chemicalName?: string;
   chemicalFormula?: string;
   liquidColor?: string;
+  materialPhase?: "solid"|"liquid"|"gas";
   bottleFill?: number;
   beakerFill?: number;
   controlHint?: string;

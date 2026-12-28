@@ -71,7 +71,8 @@ import { simulatorRestHandPoints, simulatorHoldingHandPoints } from "@/lib/simul
 import Lab3DAITeacher from "./Lab3DAITeacher";
 import Lab3DAITutorVoice from "./Lab3DAITutorVoice";
 import Lab3DReactionEffects from "./Lab3DReactionEffects";
-import RealisticWaterStream from "./RealisticWaterStream";
+import MaterialTransferStream, {type TransferAppearance} from "./MaterialTransferStream";
+import {materialTransferVisual,vesselHasLiquid} from "@/lib/materialTransfer";
 import WebGLErrorBoundary from "./WebGLErrorBoundary";
 import SceneLifecycle from "./SceneLifecycle";
 import type { SceneStatus } from "@/lib/sceneHealth";
@@ -492,6 +493,7 @@ function InteractiveVessel({
             tiltAngle={item.tiltAngle || 0}
             scale={1.22}
             isSolid={item.chemical?.state === "solid" || !!item.solidChemical}
+            hasLiquid={vesselHasLiquid(item.chemical)}
             solidColor={
               item.chemical?.solidColor ||
               item.solidChemical?.solidColor ||
@@ -603,6 +605,8 @@ interface SceneContentProps {
     from: [number, number, number];
     to: [number, number, number];
     color: string;
+    phase?: TransferAppearance["phase"];
+    solidType?: string;
   } | null;
   setPourState: React.Dispatch<React.SetStateAction<any>>;
   reactionConditions: ReactionConditions;
@@ -874,7 +878,7 @@ function SceneContent({
       const realReaction =
         found?.reaction.type !== "none" ? found?.reaction : null;
       const wasEmpty = !target.chemical && !target.solidChemical;
-      if (chemical.state === "solid") target.solidChemical = chemical;
+      if (chemical.state === "solid") target.solidChemical = realReaction?.effects.some(e=>e.type==="dissolve")?null:chemical;
       else target.chemical = chemical;
       if (wasEmpty) {
         target.liquidColor = source.liquidColor;
@@ -889,6 +893,7 @@ function SceneContent({
             (effect) => effect.type === "color_change" && effect.targetColor,
           )?.targetColor;
           if (color) target.liquidColor = color;
+          if(realReaction.effects.some(effect=>effect.type==="dissolve"))target.solidChemical=null;
           target.reacted = true;
           target.label = "Hỗn hợp sau phản ứng";
           setTeacherMode("success");
@@ -912,7 +917,7 @@ function SceneContent({
           targetId: target.id,
           from: mouth,
           to: streamTo,
-          color: source.liquidColor,
+          ...materialTransferVisual(chemical),
         });
       } else {
         pourState.from = mouth;
@@ -1016,8 +1021,9 @@ function SceneContent({
           bottleFill: bottle.fillLevel,
           beakerFill: beaker.fillLevel,
           chemicalFormula: bottle.chemical?.formula || "",
+          materialPhase: bottle.chemical?materialTransferVisual(bottle.chemical).phase:"liquid",
           chemicalName: bottle.chemical?.name || "Lọ rỗng",
-          liquidColor: bottle.liquidColor,
+          liquidColor: bottle.chemical?.state==="solid"?(bottle.chemical.solidColor||bottle.chemical.color):bottle.liquidColor,
           controlHint,
           cameraTracked: handPositionMode ? (sensorData.pourArmed ? Boolean(opticalPose) : phoneHandTracker.fresh()) : Boolean(opticalPose),
           inputMode: desktopMode ? "desktop" : "phone",
@@ -1129,7 +1135,7 @@ function SceneContent({
       {items.map((it) => (
         <InteractiveVessel
           key={it.id}
-          item={it}
+          item={automaticPourRef.current?.targetId===it.id && !it.chemical && !it.solidChemical && pourState ? {...it,chemical:pourState.phase==="solid"?null:(itemsRef.current.find(o=>o.id===pourState.sourceId)?.chemical??null),solidChemical:pourState.phase==="solid"?(itemsRef.current.find(o=>o.id===pourState.sourceId)?.chemical??null):null} : it}
           isSelected={selectedItemId === it.id}
           isHovered={hoveredItemId === it.id}
           isCabinetModalOpen={isCabinetModalOpen}
@@ -1145,10 +1151,12 @@ function SceneContent({
 
       {/* Dòng nước chảy thực tế cong trọng lực từ miệng bình này sang bình khác */}
       {pourState && (
-        <RealisticWaterStream
+        <MaterialTransferStream
           from={pourState.from}
           to={pourState.to}
           color={pourState.color}
+          phase={pourState.phase||"liquid"}
+          solidType={pourState.solidType}
           active={pourState.active}
         />
       )}
@@ -1576,16 +1584,18 @@ export default function Lab3DScene({
     from: [number, number, number];
     to: [number, number, number];
     color: string;
+    phase?: TransferAppearance["phase"];
+    solidType?: string;
   } | null>(null);
 
   // Bật/tắt âm thanh rót nước
   useEffect(() => {
-    if (pourState?.active) {
+    if (pourState?.active && pourState.phase==="liquid") {
       playLabSound("bubbles", true);
     } else {
       stopLabSound("bubbles");
     }
-  }, [pourState?.active]);
+  }, [pourState?.active,pourState?.phase]);
 
   const pourActiveRef = useRef(false);
   const automaticPourRef = useRef<PourMotion | null>(null);
@@ -1667,15 +1677,13 @@ export default function Lab3DScene({
           it.id === source.id ? { ...it, heldBy: "user" } : it,
         ),
       );
-      const streamColor =
-        source.liquidColor || source.chemical?.color || "#94a3b8";
       setPourState({
         active: false,
         sourceId: source.id,
         targetId: target.id,
         from: streamFrom,
         to: streamTo,
-        color: streamColor,
+        ...materialTransferVisual(source.chemical),
       });
 
       // 3. Sau 1.4s: Thực thi phản ứng hóa học hoặc trộn dung dịch, sau đó trả bình về bàn
@@ -2630,7 +2638,7 @@ export default function Lab3DScene({
       />
       {showReactionDetail && activeReaction && (
         <div
-          className="chemistry-result-dialog"
+          data-hand-panel className="chemistry-result-dialog"
           ref={reactionDialogRef}
           role="dialog"
           aria-modal="true"

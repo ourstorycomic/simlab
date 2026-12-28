@@ -2500,3 +2500,11 @@
   .experiment-playback { gap: 10px; padding: 8px 12px; flex-wrap: wrap; }
   .experiment-playback > small { display: none; }
 }
+.hand-tracking-status {display:flex;align-items:flex-start;gap:6px;padding:8px 10px;font-size:11px;line-height:1.6;color:#416552;background:#f5f8f6;border-top:1px solid #dbe6df;}
+.hand-tracking-status .status-dot {flex:none;margin-top:5px;}
+
+.lab-panel-hand-cursor {position:fixed;z-index:10001;pointer-events:none;transform:translate(14px,14px);padding:7px 11px;border:2px solid white;border-radius:8px;color:white;font-size:12px;box-shadow:0 2px 10px #0003;max-width:220px;}
+[data-hand-hover] {outline:3px solid #27845f!important;outline-offset:3px;}
+.panel-hand-help {font-size:12px;line-height:1.6;color:#496854;}
+.panel-video-controls {display:flex;gap:8px;flex-wrap:wrap;margin:12px 0;}
+.panel-video-controls button {padding:10px 16px;background:#edf5ef;color:#205d44;border:1px solid #c9dece;border-radius:6px;}
