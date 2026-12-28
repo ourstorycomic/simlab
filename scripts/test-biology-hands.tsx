@@ -51,16 +51,19 @@ assert.equal(pointer.hidden,false);assert.equal(outlined,true);
 h.detected=true;h.isRingExtended=h.isPinkyExtended=true;h.gesture="OPEN";h.gripStrength=0;
 hand.leftHand.isIndexExtended=false;hand.leftHand.isRingExtended=hand.leftHand.isPinkyExtended=true;hit=stage;tick();hand.leftHand.palmPos[0]-=.05;tick();
 assert.ok(events.some(e=>e.type==="bio-hand-zoom"),"two open hands can still zoom away from panels");
-// Anatomy-only index/pinky zoom: UI selection and cell raycasting keep their meanings.
+// Anatomy-only thumb/pinky zoom: UI selection and cell raycasting keep their meanings.
 const anatomy:any={closest:(q:string)=>q===".biology-workspace,[data-bio-hand-surface]"?workspace:q==="[data-bio-zoom-stage]"?anatomy:null};
-hand.leftHand.detected=false;Object.assign(h,{isIndexExtended:true,isMiddleExtended:false,isRingExtended:false,isPinkyExtended:false,gesture:"IDLE",gripStrength:0});hit=anatomy;events.length=0;tick();
+hand.leftHand.detected=false;Object.assign(h,{isThumbExtended:true,isIndexExtended:false,isMiddleExtended:false,isRingExtended:false,isPinkyExtended:false,gesture:"IDLE",gripStrength:0});hit=anatomy;events.length=0;tick();
 for(let i=0;i<6;i++)tick();assert.ok(!events.some(e=>e.type==="bio-hand-zoom"),"crossing the model on the way to a button cannot zoom immediately");
-for(let i=0;i<3;i++)tick();assert.ok(events.some(e=>e.type==="bio-hand-zoom"&&e.detail.factor<1),"index zooms anatomy in");
+for(let i=0;i<3;i++)tick();assert.ok(events.some(e=>e.type==="bio-hand-zoom"&&e.detail.factor<1),"thumb zooms anatomy in");
 assert.ok(!events.some(e=>e.type==="bio-hand-point"&&e.detail.isPointing),"anatomy zoom cannot simultaneously select a body mesh");
-h.isIndexExtended=false;h.isPinkyExtended=true;events.length=0;for(let i=0;i<10;i++)tick();
+h.isThumbExtended=false;h.isIndexExtended=false;h.isPinkyExtended=true;events.length=0;for(let i=0;i<10;i++)tick();
 assert.ok(events.some(e=>e.type==="bio-hand-zoom"&&e.detail.factor>1),"pinky zooms anatomy out");
 h.isPinkyExtended=false;events.length=0;for(let i=0;i<4;i++)tick();assert.ok(!events.some(e=>e.type==="bio-hand-zoom"),"lowering the zoom finger stops the camera");
-h.isIndexExtended=true;hit=button;events.length=0;for(let i=0;i<11;i++)tick();assert.ok(!events.some(e=>e.type==="bio-hand-zoom"),"pointing at a sidebar button never zooms");
+h.isIndexExtended=true;hit=anatomy;events.length=0;for(let i=0;i<11;i++)tick();
+assert.ok(!events.some(e=>e.type==="bio-hand-zoom"),"index no longer zooms anatomy");
+assert.ok(events.some(e=>e.type==="bio-hand-point"&&e.detail.isPointing),"index still selects anatomy structures");
+hit=button;events.length=0;for(let i=0;i<11;i++)tick();assert.ok(!events.some(e=>e.type==="bio-hand-zoom"),"pointing at a sidebar button never zooms");
 
 // Invoke the native range setter and real control callbacks, including leaving the track.
 let explode=35;const inputEvents:string[]=[];
@@ -101,4 +104,4 @@ for(const [file,ids] of [["PlantCellViewer.tsx",["cell-details-panel"]],["HumanB
 const studio=readFileSync("src/app/lab/3d/page.tsx","utf8");
 assert.ok(studio.includes('previousSubject==="biology"&&subject==="biology"'),"switching Biology entries preserves the live camera");
 assert.ok(studio.includes('<BioHandControls handStateRef={hand} tabMode={selected?.id||"catalog"}'),"one controller remains mounted in both catalog and specimen views");
-console.log("PASS Biology: central camera reach covers all edges; real controller callbacks confirm once, scroll both ways without zoom/raycast, cancel on loss, preserve model rotation; anatomy index/pinky zoom and real slider capture/native events, bounds, drift, release and loss; mobile scroll parent and panel integration.");
+console.log("PASS Biology: central camera reach covers all edges; real controller callbacks confirm once, scroll both ways without zoom/raycast, cancel on loss, preserve model rotation; anatomy thumb/pinky zoom and real slider capture/native events, bounds, drift, release and loss; mobile scroll parent and panel integration.");

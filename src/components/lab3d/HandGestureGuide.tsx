@@ -4,8 +4,9 @@ import type { HandState } from "@/lib/handTracking";
 import { labCommandSign, type LabSign } from "@/lib/labGestures";
 import "./HandGestureGuide.css";
 
-type GuideSign = LabSign | "phone" | "fist" | "shaka" | "twoHands";
+type GuideSign = LabSign | "phone" | "fist" | "shaka" | "twoHands" | "thumb";
 export function SymbolDrawing({ sign }: { sign: GuideSign }) {
+  if(sign==="thumb")return <svg viewBox="0 0 76 76" aria-hidden="true"><g fill="#dfb99c" stroke="#755c47" strokeWidth="1.5" strokeLinejoin="round"><rect x="12" y="35" width="14" height="29" rx="3"/><path d="M26 59V35l7-11V12q0-6 5-5q6 1 5 9l-1 13h13q9 0 7 9l-5 19q-1 6-8 6H32Z"/><path d="M43 38h17M42 46h16M41 54h15" fill="none"/></g></svg>;
   if(sign==="twoHands")return <svg viewBox="0 0 76 76" aria-hidden="true">{[8,43].map(x=><g key={x} transform={`translate(${x} 5)`} fill="#dfb99c" stroke="#755c47" strokeWidth="1.5"><rect x="0" y="29" width="24" height="28" rx="7"/>{[0,6,12,18].map((f,i)=><rect key={f} x={f} y={10+Math.abs(i-1)*4} width="6" height={28-Math.abs(i-1)*4} rx="3"/>)}<path d="M0 45l-5-8q-5-4-6 1l6 14"/></g>)}</svg>;
   if (sign === "phone")
     return (
@@ -100,6 +101,8 @@ export default function HandGestureGuide({
               : h.isPinkyExtended && !h.isRingExtended &&
                   !h.isIndexExtended && !h.isMiddleExtended
                 ? "pinky"
+                : h.isThumbExtended&&!h.isIndexExtended&&!h.isMiddleExtended&&!h.isRingExtended&&!h.isPinkyExtended
+                  ? "thumb"
                 : h.isIndexExtended &&
                     !h.isMiddleExtended &&
                     !h.isRingExtended &&
@@ -141,12 +144,13 @@ export default function HandGestureGuide({
             detail:
               "Đưa hai tay vào vùng mô hình rồi mở rộng hoặc khép lại để phóng to hoặc thu nhỏ.",
           },
+          {sign:"thumb",title:"Ngón cái · phóng gần",detail:"Chỉ giơ ngón cái, gập bốn ngón còn lại trong vùng cơ thể toàn thân để phóng gần. Hạ ngón để dừng."},
           {sign:"pinky",title:"Ngón út · thu xa",detail:"Chỉ giơ ngón út khi con trỏ ở vùng mô hình toàn thân để thu xa. Hạ ngón để dừng. Không áp dụng trên bảng thông tin hoặc thanh trượt."},
           {
             sign: "point",
-            title: "Ngón trỏ · chọn hoặc phóng gần",
+            title: "Ngón trỏ · chọn và kéo thanh",
             detail:
-              "Trong Giải phẫu toàn thân, giữ ngón trỏ trên vùng cơ thể để phóng gần. Trên nút, giữ 1,2 giây để chọn. Trên thanh Phân tách, giữ khoảng nửa giây rồi kéo trái/phải; gập ngón để thả.",
+              "Ngón trỏ dùng để chọn cấu trúc trên cơ thể hoặc giữ trên nút 1,2 giây để chọn. Trên thanh Phân tách, giữ khoảng nửa giây rồi kéo trái/phải; gập ngón để thả.",
           },
         ]
       : [

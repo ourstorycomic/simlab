@@ -27,7 +27,8 @@ export default function BioLive3DHandCanvas({handStateRef,active=true,tabMode}:{
       if(!hand){reset();frame=requestAnimationFrame(tick);return;}
       if(side!==hand.handedness){reset();side=hand.handedness;}
       const pinky=hand.isPinkyExtended&&!hand.isIndexExtended&&!hand.isMiddleExtended&&!hand.isRingExtended;
-      const tip=hand.landmarks[pinky?20:8];
+      const thumb=hand.isThumbExtended&&!hand.isIndexExtended&&!hand.isMiddleExtended&&!hand.isRingExtended&&!hand.isPinkyExtended;
+      const tip=hand.landmarks[thumb?4:pinky?20:8];
       if(!Number.isFinite(tip.x)||!Number.isFinite(tip.y)){reset();frame=requestAnimationFrame(tick);return;}
       const target=biologyHandPoint(tip,innerWidth,innerHeight),dt=Math.min(.05,Math.max(0,(now-lastTime)/1000));lastTime=now;
       if(!smooth)smooth=target;else{const blend=1-Math.exp(-dt/.045);smooth.x+=(target.x-smooth.x)*blend;smooth.y+=(target.y-smooth.y)*blend;}
@@ -46,11 +47,11 @@ export default function BioLive3DHandCanvas({handStateRef,active=true,tabMode}:{
         clearModel();dwell.reset();rangeDwell.reset();palm=null;span=null;
         if(!zoom||zoom.direction!==direction)zoom={direction,since:hand.lastUpdateTime};
         if(hand.lastUpdateTime-zoom.since>=350)window.dispatchEvent(new CustomEvent("bio-hand-zoom",{detail:{factor:Math.exp(direction*.55*dt)}}));
-        say(direction<0?"Ngón trỏ · phóng gần · hạ ngón để dừng":"Ngón út · thu xa · hạ ngón để dừng");
+        say(direction<0?"Ngón cái · phóng gần · hạ ngón để dừng":"Ngón út · thu xa · hạ ngón để dừng");
       };
       if(!point){rangeDwell.reset();grip=null;}
       if(grip&&(!grip.el.isConnected||grip.el.disabled)){grip=null;rangeDwell.reset();}
-      if(!(point||pinky)||!zoomStage)zoom=null;
+      if(!(thumb||pinky)||!zoomStage)zoom=null;
       if(scroll){
         clearModel();dwell.reset();palm=null;span=null;outlined?.removeAttribute("data-bio-hand-hover");outlined=null;
         if(panel&&hit){
@@ -83,12 +84,12 @@ export default function BioLive3DHandCanvas({handStateRef,active=true,tabMode}:{
         if(outlined!==enabled){outlined?.removeAttribute("data-bio-hand-hover");outlined=enabled;enabled?.setAttribute("data-bio-hand-hover","");}
         const selection=dwell.update(enabled,hand.lastUpdateTime);
         if(enabled){zoom=null;clearModel();cursor?.style.setProperty("--dwell",`${selection.progress*100}%`);say(`${enabled.getAttribute("aria-label")||enabled.getAttribute("title")||enabled.innerText?.trim()||"Chọn"} · ${Math.round(selection.progress*100)}%`);if(selection.confirmed)enabled.click();}
-        else if(zoomStage&&!panel){updateZoom(-1);}
         else if(!panel){zoom=null;pointing=true;if(now-lastModelPoint>40){lastModelPoint=now;window.dispatchEvent(new CustomEvent("bio-hand-point",{detail:{screenX:x,screenY:y,normalizedX:x/innerWidth*2-1,normalizedY:1-y/innerHeight*2,isPointing:true}}));}say("Trỏ cấu trúc · giữ để chọn");}
         else{clearModel();say("Một ngón: chọn · hai ngón: cuộn bảng");}
       }else{
         clearModel();dwell.reset();previous=null;outlined?.removeAttribute("data-bio-hand-hover");outlined=null;
-        if(pinky&&zoomStage&&!panel){updateZoom(1);}
+        if(thumb&&zoomStage&&!panel){updateZoom(-1);}
+        else if(pinky&&zoomStage&&!panel){updateZoom(1);}
         else if(panel){palm=null;span=null;say("Một ngón: chọn · hai ngón: cuộn bảng");}
         else if(hands.length===2){
           const distance=Math.hypot(hands[0].palmPos[0]-hands[1].palmPos[0],hands[0].palmPos[1]-hands[1].palmPos[1]);

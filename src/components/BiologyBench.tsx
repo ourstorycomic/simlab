@@ -278,7 +278,7 @@ export default function BiologyBench({
         </div>
       </div>
 
-      {(hideHandTracker?externalHandActive:isHandTrackingEnabled)&&<div className="bio-hand-help" role="note">{tabMode==="human"?"Trên cơ thể: ngón trỏ phóng gần · ngón út thu xa · Giữ ngón trỏ trên thanh rồi kéo để phân tách · Hai ngón: cuộn bảng":"Giữ tay trong vùng giữa webcam · Trỏ một ngón và giữ để chọn · Hai ngón vuốt ↑ ↓ để cuộn bảng · Nắm tay để xoay · Mở/khép hai tay để thu phóng"}</div>}
+      {(hideHandTracker?externalHandActive:isHandTrackingEnabled)&&<div className="bio-hand-help" role="note">{tabMode==="human"?"Trên cơ thể: ngón cái phóng gần · ngón út thu xa · Giữ ngón trỏ trên thanh rồi kéo để phân tách · Hai ngón: cuộn bảng":"Giữ tay trong vùng giữa webcam · Trỏ một ngón và giữ để chọn · Hai ngón vuốt ↑ ↓ để cuộn bảng · Nắm tay để xoay · Mở/khép hai tay để thu phóng"}</div>}
       <div className="biology-practice-prompt" role="note">
         <span><b>1</b> {tabMode === "cell" ? "Chọn mẫu tế bào" : tabMode === "human" ? "Chọn vùng hoặc hệ cơ quan" : "Chọn cơ quan"}</span>
         <span><b>2</b> Kéo để xoay · Cuộn để phóng to</span>
