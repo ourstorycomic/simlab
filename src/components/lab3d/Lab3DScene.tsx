@@ -930,8 +930,8 @@ function SceneContent({
       : !phoneMotionFresh(sensorData.lastUpdated, Date.now()) ? "Chưa có tín hiệu chuyển động mới · kiểm tra điện thoại đang mở bộ điều khiển"
       : !sensorData.calibrated ? "Đã ghép nối · chọn cách điều khiển và bật cảm biến trên điện thoại"
       : handPositionMode ? !phoneHandTracker.fresh() ? "Đưa tay cầm điện thoại vào khung webcam · để lộ cổ tay và khớp ngón"
-        : !sensorData.pourArmed ? "Giữ hình bình trên điện thoại để nhấc · di chuyển tay rồi nghiêng về phía cốc"
-        : !opticalPose ? "Mất dấu tay · thả hình bình rồi giữ lại để tiếp tục" : "Bình đang đi theo tay cầm điện thoại"
+        : !sensorData.pourArmed ? "Bấm Cầm bình trên điện thoại · dịch tay rồi nghiêng về cốc"
+        : !opticalPose ? "Tạm dừng · đưa tay cầm điện thoại trở lại khung webcam" : "Bình đang đi theo tay cầm điện thoại"
       : sensorData.trackingMode === "camera" && !opticalPose
         ? "Chưa thấy dấu trên điện thoại · bật webcam và hướng màn hình về camera"
         : "Chạm và kéo để đưa lọ lên phía trên cốc";
@@ -980,13 +980,14 @@ function SceneContent({
           receiver: beaker.position,
           sourceFill: bottle.fillLevel,
           targetFill: beaker.fillLevel,
+          sourceHeight:getVesselMouthHeight(bottle.type),targetHeight:getVesselMouthHeight(beaker.type),
         });
         controlHint = gate.hint;
         pourStage = gate.stage;
         if (gate.active)
           transferControlled(bottle, beaker, gate.intensity, gate.mouth);
         stateChanged = true;
-      } else if (bottle.heldBy === "phone") {
+      } else if (bottle.heldBy === "phone" && !(isPhoneActive&&sensorData.pourArmed&&handPositionMode)) {
         bottle.heldBy = null;
         bottle.position = keepVesselAboveTable(
           [bottle.position[0], WORKBENCH_SURFACE_Y + 0.002, bottle.position[2]],

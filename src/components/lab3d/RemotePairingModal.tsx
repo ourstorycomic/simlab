@@ -230,6 +230,10 @@ export default function RemotePairingModal({
     // 1. Kênh chính: Supabase Realtime Broadcast (WebSockets < 20ms, chạy ngầm liên tục cả khi đóng popup)
     const connection=remoteSyncService.listenOnLaptop(id, {
       onPhoneConnected: (name,sessionId) => {
+        if(phoneSessionRef.current!==sessionId){
+          deviceSensors.resetRemoteSession();
+          phoneConnectedNotifiedRef.current=false;
+        }
         phoneSessionRef.current=sessionId;
         handlePhoneConnected(name);
       },

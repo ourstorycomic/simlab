@@ -71,3 +71,7 @@
 .remote-chemicals>div button { display:flex; flex-direction:column; align-items:flex-start; text-align:left; }
 @media(max-width:420px) { .remote-header>span { display:none; } .phone-workspace { padding:0 16px; } .bottle-gesture-hint { font-size:10px; } }
 @media(max-height:620px) { .phone-start>svg { max-height:18svh; } .phone-start h1 { font-size:23px; margin:10px 0; } .phone-start p { margin-bottom:14px; } .bottle-identity { min-height:40px; } .bottle-identity h1 { font-size:21px; } .bottle-live-row { padding:5px 2px; } .bottle-status { min-height:36px; margin-top:3px; } }
+.phone-reconnect-notice {flex:none;padding:12px;background:#fff5e8;border:1px solid #e6cba8;border-radius:6px;display:grid;gap:8px;font-size:12px;line-height:1.6;color:#75532d;}
+.phone-reconnect-notice button {justify-self:start;min-height:40px;padding:8px 14px;background:white;}
+.remote-page .bottle-hold-toggle {flex:none;min-height:48px;background:#286449;color:white;border-color:#286449;font-weight:600;padding:10px;margin:0 0 8px;}
+.remote-page .bottle-hold-toggle[aria-pressed="true"] {background:#fff3e8;color:#83502e;border-color:#d6b99d;}

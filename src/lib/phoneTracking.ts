@@ -110,6 +110,7 @@ export class PhoneHandTracker {
   private side = "";
   private epoch = "";
   private interrupted = false;
+  private lift = .16;
   observe(hands: CameraHand[], at: number) {
     const candidates = hands.flatMap(hand => {
       const p = hand.landmarks;
@@ -136,17 +137,19 @@ export class PhoneHandTracker {
     return !!this.sample && now >= this.sample.at && now - this.sample.at < 450;
   }
   currentHand() { return this.side; }
-  reset() { this.baseline = null; this.side = ""; this.interrupted = false; }
+  reset() { this.baseline = null; this.side = ""; this.interrupted = false; this.lift=.16; }
   clear() { this.reset(); this.sample = null; this.epoch = ""; }
   pose(rest: Position3, epoch: string, now = performance.now()) {
     if (!this.fresh(now)) { if (this.baseline) this.interrupted = true; return null; }
-    if (this.interrupted) return null;
+    // Freeze when occluded. On return, re-anchor at the current vessel rather
+    // than locking forever or applying the accumulated hidden hand movement.
+    if (this.interrupted) { this.baseline=null;this.lift=0;this.interrupted=false; }
     if (this.epoch !== epoch) { this.epoch = epoch; this.baseline = null; }
     if (!this.baseline) { this.baseline = { ...this.sample! }; this.anchor = [...rest]; }
     return {
       position: [
         clamp(this.anchor[0] + (this.sample!.x - this.baseline.x) * 2, -.78, .78),
-        clamp(this.anchor[1] + .035 + (this.baseline.y - this.sample!.y) * 1.65, -.03, .78),
+        clamp(this.anchor[1] + this.lift + (this.baseline.y - this.sample!.y) * 1.65, -.03, .78),
         this.anchor[2], // monocular hand size does not reliably measure depth
       ] as Position3,
       tilt: 0, pitch: 0,

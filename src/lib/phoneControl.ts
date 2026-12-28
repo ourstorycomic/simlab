@@ -214,8 +214,8 @@ export function controlledPourGate(input: {
     align: Math.abs(mouth[0] - input.receiver[0]) > .055
       ? `Dịch bình sang ${mouth[0] < input.receiver[0] ? "phải" : "trái"} · đưa đường chấm vào vòng trên cốc`
       : "Đưa đường chấm vào vòng trên cốc để rót",
-    ready: "Đã canh miệng bình · giữ hình bình để rót",
-    pouring: "Đang rót · thả nút để dừng",
+    ready: "Đã canh miệng bình · bấm Cầm bình để rót",
+    pouring: "Đang rót · dựng thẳng hoặc bấm Đặt xuống để dừng",
   };
   const active = stage === "pouring";
   return {

@@ -55,7 +55,7 @@ export default function DeviceMotionControlBar({
         </li>
         <li>
           {subject === "chemistry"
-            ? "Giữ hình bình trên điện thoại. Đưa tay cầm điện thoại vào webcam, nâng và dịch tay để di chuyển bình; nghiêng điện thoại về phía cốc để rót. Thả hình bình để đặt xuống."
+            ? "Bấm Cầm bình trên điện thoại. Đưa tay cầm điện thoại vào webcam, dịch tay tới phía trên cốc rồi nghiêng để rót. Dựng thẳng để dừng dòng; bấm Đặt bình xuống để nhả bình."
             : "Chuyển động nghiêng được gửi đến bàn đang mở. Bật quyền điều khiển trong bảng thiết lập của bài nếu có."}
         </li>
       </ol>

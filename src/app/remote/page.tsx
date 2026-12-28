@@ -91,6 +91,7 @@ function RemoteController() {
     session = useRef(""),
     sequence = useRef(0);
   const joining = useRef(false),
+    connectedAt=useRef(0),
     attempted = useRef(false),
     lastAction = useRef(0);
   // `clock` schedules stale-signal checks. Its previous tick must not be used as
@@ -175,7 +176,7 @@ function RemoteController() {
             value,
             /iPhone/i.test(navigator.userAgent) ? "iPhone" : "Điện thoại",
             nextSession,
-            { onLaptopAction: receive,onMotionAck:latency=>{network.current={latency,at:Date.now()};},onError:error=>{network.current={latency:Infinity,at:Date.now()};setArmed(false);setError(error.message);} },
+            { onLaptopAction: receive,onMotionAck:latency=>{network.current={latency,at:Date.now()};setError("");},onError:error=>{network.current={latency:Infinity,at:Date.now()};setArmed(false);setError(error.message);} },
           );
           await sender.current.ready;
         }
@@ -192,6 +193,7 @@ function RemoteController() {
           stream.current = sse;
         }
         setRoom(value);
+        connectedAt.current=Date.now();
         setArmed(false);
       } catch (e) {
         sender.current?.disconnect();sender.current=null;
@@ -298,7 +300,7 @@ function RemoteController() {
     sendSnapshot(!armed, true);
   }, [armed, sendSnapshot]);
   useEffect(() => {
-    if (!ready || !feedbackFresh || settingsOpen || ((trackingMode === "hand" || trackingMode === "camera") && !feedback.cameraTracked)) setArmed(false);
+    if (!ready || !feedbackFresh || settingsOpen) {controls.current.armed=false;setArmed(false);}
   }, [ready, feedbackFresh, settingsOpen, trackingMode, feedback.cameraTracked]);
   useEffect(
     () => () => {
@@ -367,7 +369,7 @@ function RemoteController() {
     : feedback.inputMode === "desktop" ? "Máy tính đang dùng chuột · bấm Nhận điều khiển"
     : !ready ? "Chưa nhận góc nghiêng · bật cảm biến trong Cài đặt"
     : !positionTracked ? trackingMode === "hand" ? "Đưa tay cầm điện thoại vào webcam máy tính" : "Hướng dấu nhận diện về webcam máy tính"
-    : !armed ? trackingMode === "hand" ? "Giữ hình bình, nâng tay rồi nghiêng về phía cốc"
+    : !armed ? trackingMode === "hand" ? "Bấm Cầm bình, đưa bình tới cốc rồi nghiêng điện thoại"
       : trackingMode === "camera" ? "Giữ hình bình · di chuyển dấu trước webcam"
       : "Giữ và kéo hình bình lên trên cốc để rót"
     : feedback.controlHint;
@@ -459,10 +461,11 @@ function RemoteController() {
         <div className="phone-workspace" data-tracking-mode={trackingMode}>
           <div className="phone-toolbar remote-connection">
             <span className={networkReady && feedbackFresh ? "phone-online" : "phone-waiting"} />
-            <span>{networkReady && feedbackFresh ? "Đã kết nối" : "Đang kết nối…"}</span>
+            <span>{networkReady && feedbackFresh ? "Đã kết nối" : networkReady ? "Đã ghép · chờ trạng thái bàn" : "Chưa nhận phản hồi máy tính"}</span>
             <small>{room}</small>
             {mode !== "setup" && <button aria-label="Cài đặt điều khiển" aria-expanded={settingsOpen} onClick={() => { setArmed(false); setSettingsOpen(value => !value); }}><Settings2 size={19}/></button>}
           </div>
+          {!feedbackFresh&&now-connectedAt.current>5000&&<div className="phone-reconnect-notice" role="status"><span>Chưa nhận được chất và trạng thái từ bàn. Giữ trang lab trên máy tính đang mở; bấm kết nối lại hoặc quét mã mới nếu đã đổi mã.</span><button disabled={connecting} onClick={()=>void connect(room)}>{connecting?"Đang kết nối lại…":"Kết nối lại"}</button></div>}
           {mode === "setup" ? (
             <section className="phone-start remote-setup">
               <svg viewBox="0 0 160 180" aria-hidden="true"><path d="M65 18h30v26c0 8 25 15 25 34v74q0 13-13 13H53q-13 0-13-13V78c0-19 25-26 25-34Z" fill="#e4eee8" stroke="#719582" strokeWidth="2"/><path d="M42 100h76v52q0 11-11 11H53q-11 0-11-11Z" fill={feedback.liquidColor} opacity=".65"/><rect x="51" y="106" width="58" height="32" rx="2" fill="white"/><text x="80" y="127" textAnchor="middle" fontSize="12" fill="#244c3d">{feedback.chemicalFormula || "SIMLAB"}</text></svg>

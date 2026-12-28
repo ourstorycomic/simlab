@@ -26,8 +26,9 @@ export interface PhoneBottleControllerProps {
 /** A lightweight SVG handle: the phone does not render a second WebGL laboratory. */
 export default function PhoneBottleController(props: PhoneBottleControllerProps) {
   const drag = useRef<{ id: number; x: number; y: number; touch: { x: number; y: number } } | null>(null);
+  const keyboardGrip=useRef(false);
   const fill = Math.max(0, Math.min(.9, props.fill));
-  const release = () => { drag.current = null; props.onHold(false); };
+  const release = () => { if(drag.current||keyboardGrip.current){drag.current = null;keyboardGrip.current=false;props.onHold(false);} };
   return (
     <section className="bottle-controller" aria-label="Bình điều khiển">
       <div className="bottle-identity"><h1>{props.formula || "Bình thí nghiệm"}</h1><span>{props.name}</span></div>
@@ -52,7 +53,7 @@ export default function PhoneBottleController(props: PhoneBottleControllerProps)
         }}
         onPointerUp={release} onPointerCancel={release} onLostPointerCapture={release} onBlur={release}
         onContextMenu={event => event.preventDefault()}
-        onKeyDown={event => { if ((event.key === " " || event.key === "Enter") && !event.repeat) { event.preventDefault(); props.onHold(true); } }}
+        onKeyDown={event => { if ((event.key === " " || event.key === "Enter") && !event.repeat) { event.preventDefault();keyboardGrip.current=true;props.onHold(true); } }}
         onKeyUp={event => { if (event.key === " " || event.key === "Enter") { event.preventDefault(); release(); } }}
       >
         {props.trackingMode === "camera" ? <Image src="/markers/phone-37.svg" unoptimized width={280} height={280} alt="Dấu nhận diện điện thoại: hướng màn hình về webcam" draggable={false} /> : (
@@ -79,8 +80,9 @@ export default function PhoneBottleController(props: PhoneBottleControllerProps)
             {props.pouring && <path d="M255 158q30 36 19 124" fill="none" stroke={props.color} strokeWidth="5" strokeLinecap="round" className="bottle-flow"/>}
           </svg>
         )}
-        <span className="bottle-grip-caption">{props.armed ? "Đang cầm · thả để đặt xuống" : props.sensorMode ? "Giữ để nhấc · lấy tư thế này làm mốc 0°" : "Giữ bình để nhấc"}</span>
+        <span className="bottle-grip-caption">{props.armed ? "Đang cầm bình" : "Bấm Cầm bình bên dưới hoặc giữ hình bình"}</span>
       </button>
+      <button className="bottle-hold-toggle" disabled={!props.canHold&&!props.armed} aria-pressed={props.armed} onClick={()=>props.onHold(!props.armed)}>{props.armed?"Đặt bình xuống · dừng rót":"Cầm bình · bắt đầu thao tác"}</button>
       <div className="bottle-live-row"><span>{props.trackingMode === "camera" && !props.sensorMode ? "Webcam theo dõi dấu" : `${Math.round(props.roll)}°`}</span><span>Cốc nhận <b>{Math.round(props.receiverFill * 100)}%</b></span></div>
       {!props.sensorMode && props.trackingMode !== "camera" && <label className="bottle-angle">Nghiêng bình<input aria-label="Nghiêng trái phải" type="range" min="-70" max="70" value={props.roll} onChange={event => props.onRoll(Number(event.target.value))}/></label>}
       <p className="bottle-status" role="status" data-pouring={props.pouring}>{props.status}</p>

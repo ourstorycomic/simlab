@@ -348,7 +348,7 @@ export default function Lab3DHandTracker({
               const hs = handStateRef.current;
               setLabel(
                 deviceSensors.getData().trackingMode === "hand"
-                  ? phoneHandTracker.fresh(now) ? "Đã thấy tay cầm điện thoại · giữ hình bình để nhấc" : "Đưa tay cầm điện thoại vào khung · để lộ cổ tay và khớp ngón"
+                  ? phoneHandTracker.fresh(now) ? deviceSensors.getData().pourArmed ? "Đang cầm bình · dịch tay và nghiêng điện thoại về cốc" : "Đã thấy tay · bấm Cầm bình trên điện thoại" : "Tạm dừng theo dõi · đưa cổ tay và khớp ngón vào khung"
                   : hs.activeHandsCount
                   ? `${hs.activeHandsCount} tay · ${hs.isPinkyExtended && !hs.isIndexExtended && !hs.isMiddleExtended && !hs.isRingExtended ? "Ngón út · mở tủ" : hs.isIndexExtended && !hs.isMiddleExtended ? "Ngón trỏ · chọn mục" : hs.isIndexExtended && hs.isMiddleExtended && !hs.isRingExtended && !hs.isPinkyExtended ? "Hai ngón · lệnh / cuộn" : "Sẵn sàng nhận ký hiệu"}`
                   : phoneMarkerTracker.fresh(now)
