@@ -23,6 +23,12 @@ const solid=renderToStaticMarkup(<PhoneBottleController {...props} materialPhase
 assert.ok(!solid.includes('class="bottle-flow"'),"metal on the phone never uses the fluid stream");
 assert.ok(solid.includes("<circle"));
 
+for(const [phase,formula] of [["solid","Cu"],["liquid","HNO3"],["gas","CO2"]] as const){
+  const illustration=renderToStaticMarkup(<PhoneBottleController {...props} trackingMode="hand" materialPhase={phase} formula={formula}/>);
+  assert.ok(illustration.includes('class="bottle-illustration"')&&illustration.includes(formula),"phone shows the selected chemical illustration");
+  assert.ok(!illustration.includes("phone-37.svg"),"back-facing phone view must not replace the chemical with a tracking marker");
+}
+
 // Drive the actual panel component RAF with tracked landmarks and a scoped DOM.
 let at=1000,raf:(()=>void)|null=null,cleanup:(()=>void)|undefined,effect:(()=>void)|undefined;
 let clicked=0,hover=false,inside=true;

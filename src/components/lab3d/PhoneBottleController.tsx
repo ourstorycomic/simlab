@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useEffect,useRef } from "react";
-import Image from "next/image";
 import type { PhoneMotion } from "@/lib/phoneControl";
 
 export interface PhoneBottleControllerProps {
@@ -59,8 +58,7 @@ export default function PhoneBottleController(props: PhoneBottleControllerProps)
         onKeyDown={event => { if ((event.key === " " || event.key === "Enter") && !event.repeat) { event.preventDefault();keyboardGrip.current=true;props.onHold(true); } }}
         onKeyUp={event => { if (event.key === " " || event.key === "Enter") { event.preventDefault(); release(); } }}
       >
-        {props.trackingMode === "camera" ? <Image src="/markers/phone-37.svg" unoptimized width={280} height={280} alt="Dấu nhận diện điện thoại: hướng màn hình về webcam" draggable={false} /> : (
-          <svg viewBox="0 0 320 360" aria-hidden="true" className="bottle-illustration">
+          <svg viewBox="0 0 320 360" role="img" aria-label={`Lọ ${props.formula||"rỗng"} · ${props.materialPhase==="solid"?"chất rắn":props.materialPhase==="gas"?"khí":"dung dịch"}`} className="bottle-illustration">
             <defs>
               <linearGradient id="controller-glass" x1="0" x2="1"><stop stopColor="#d3e5df" stopOpacity=".8"/><stop offset=".22" stopColor="#fff" stopOpacity=".9"/><stop offset=".7" stopColor="#fff" stopOpacity=".4"/><stop offset="1" stopColor="#b6d1c7" stopOpacity=".8"/></linearGradient>
               <clipPath id="controller-bottle"><path d="M132 44h56v49c0 13 44 30 44 61v144c0 14-10 24-24 24h-96c-14 0-24-10-24-24V154c0-31 44-48 44-61Z"/></clipPath>
@@ -69,7 +67,7 @@ export default function PhoneBottleController(props: PhoneBottleControllerProps)
             <g transform={`translate(0 ${props.armed ? -10 : 0}) rotate(${props.roll} 160 183)`}>
               <path d="M132 44h56v49c0 13 44 30 44 61v144c0 14-10 24-24 24h-96c-14 0-24-10-24-24V154c0-31 44-48 44-61Z" fill="url(#controller-glass)" stroke="#7b9b8e" strokeWidth="2"/>
               <g clipPath="url(#controller-bottle)">
-                {props.materialPhase==="solid"?Array.from({length:Math.ceil(fill*22)},(_,i)=><path key={i} d={`M${100+(i%6)*20} ${308-Math.floor(i/6)*15}l8 -9l10 4l-3 9Z`} fill={props.color} stroke="#52675c"/>):<rect x="80" y={318 - fill * 215} width="160" height="235" fill={props.color} opacity=".68"/>}
+                {props.materialPhase==="solid"?Array.from({length:Math.ceil(fill*22)},(_,i)=><path key={i} d={`M${100+(i%6)*20} ${308-Math.floor(i/6)*15}l8 -9l10 4l-3 9Z`} fill={props.color} stroke="#52675c"/>):props.materialPhase==="gas"?<g fill={props.color} opacity=".35">{Array.from({length:Math.ceil(fill*20)},(_,i)=><circle key={i} cx={104+(i%5)*27} cy={140+Math.floor(i/5)*42} r="9"/>)}</g>:<rect x="80" y={318 - fill * 215} width="160" height="235" fill={props.color} opacity=".68"/>}
                 <path d="M101 155v141q0 12 12 12" fill="none" stroke="white" strokeOpacity=".85" strokeWidth="7" strokeLinecap="round"/>
                 <path d="M218 162v129" stroke="white" strokeOpacity=".6" strokeWidth="3"/>
               </g>
@@ -83,11 +81,10 @@ export default function PhoneBottleController(props: PhoneBottleControllerProps)
             {props.pouring && props.materialPhase==="solid"&&<g fill={props.color}>{[0,1,2,3,4].map(i=><circle key={i} cx={258+i*3} cy={165+i*23} r="4"/>)}</g>}
             {props.pouring && props.materialPhase!=="solid" && <path d="M255 158q30 36 19 124" fill="none" stroke={props.color} strokeWidth="5" strokeLinecap="round" className="bottle-flow"/>}
           </svg>
-        )}
-        <span className="bottle-grip-caption">{props.armed ? "Đang cầm bình" : props.trackingMode==="camera"?"Bấm Cầm bình bên dưới · không che dấu":"Bấm Cầm bình bên dưới hoặc giữ hình bình"}</span>
+        <span className="bottle-grip-caption">{props.armed ? "Đang cầm bình" : "Bấm Cầm bình bên dưới hoặc giữ hình bình"}</span>
       </button>
       <button className="bottle-hold-toggle" disabled={!props.canHold&&!props.armed} aria-pressed={props.armed} onClick={()=>{latched.current=!props.armed;props.onHold(!props.armed);}}>{props.armed?"Đặt bình xuống · dừng rót":"Cầm bình · bắt đầu thao tác"}</button>
-      <div className="bottle-live-row"><span>{props.trackingMode === "camera" && !props.sensorMode ? "Webcam theo dõi dấu" : `${Math.round(props.roll)}°`}</span><span>Cốc nhận <b>{Math.round(props.receiverFill * 100)}%</b></span></div>
+      <div className="bottle-live-row"><span>{props.trackingMode === "camera" && !props.sensorMode ? "Đang kết nối" : `${Math.round(props.roll)}°`}</span><span>Cốc nhận <b>{Math.round(props.receiverFill * 100)}%</b></span></div>
       {!props.sensorMode && props.trackingMode !== "camera" && <label className="bottle-angle">Nghiêng bình<input aria-label="Nghiêng trái phải" type="range" min="-70" max="70" value={props.roll} onChange={event => props.onRoll(Number(event.target.value))}/></label>}
       <p className="bottle-status" role="status" data-pouring={props.pouring}>{props.status}</p>
       <p className="bottle-gesture-hint">{props.trackingMode === "hand" ? "Nâng / dịch tay · dốc hoặc nghiêng điện thoại để rót" : props.trackingMode === "camera" ? "Hướng dấu về webcam · di chuyển và nghiêng điện thoại" : "Giữ và kéo bình để di chuyển · nghiêng để rót"}</p>

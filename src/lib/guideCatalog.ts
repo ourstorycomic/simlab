@@ -294,7 +294,7 @@ export const guides = {
     [
       ".remote-setup",
       "Chọn cách điều khiển",
-      "Chọn Theo điện thoại qua webcam. Hướng dấu nhận diện trên màn hình điện thoại về webcam máy tính. Chế độ này không cần quyền cảm biến; có thể chọn bảng chạm nếu không dùng camera.",
+      "Bấm Bắt đầu điều khiển và cho phép cảm biến góc nghiêng trên điện thoại. Màn hình hướng về bạn; webcam máy tính theo tay/cổ tay, không cần dấu nhận diện.",
       "phone",
     ],
     [
@@ -308,19 +308,19 @@ export const guides = {
     [
       ".phone-bottom-actions",
       "Hiệu chỉnh hướng cầm",
-      "Giữ điện thoại thẳng, hướng dấu về webcam rồi bấm Cân bằng 0°. Khi cầm bình, tư thế này làm mốc cho vị trí và góc nghiêng.",
+      "Giữ điện thoại thoải mái, màn hình hướng về bạn rồi bấm Cân bằng 0°. Khi cầm bình, tư thế này làm mốc góc nghiêng; webcam lấy vị trí tay.",
       "phone",
     ],
     [
       ".bottle-grip",
       "Nâng và di chuyển lọ",
-      "Hướng dấu trên màn hình điện thoại về webcam, bấm Cầm bình rồi di chuyển điện thoại để nâng và dịch bình. Giữ dấu trong khung; không che các ô của dấu.",
+      "Để webcam nhìn thấy tay/cổ tay đang cầm điện thoại. Bấm Cầm bình rồi dịch và nâng tay để di chuyển bình. Mặt lưng điện thoại có thể hướng về webcam; màn hình vẫn hướng về bạn.",
       "observe",
     ],
     [
       ".bottle-status",
       "Cho phép rót có chủ đích",
-      "Khi đang cầm bình, đưa miệng lọ lên trên cốc rồi nghiêng điện thoại sang trái hoặc phải, giữ dấu nhìn thấy trong camera. Bấm Đặt bình xuống để dừng. Mất dấu sẽ tạm dừng rót.",
+      "Khi đang cầm bình, đưa miệng lọ lên trên cốc rồi nghiêng điện thoại. Bấm Đặt bình xuống để dừng. Khi tay bị che hoặc cảm biến mất tín hiệu, dòng rót tạm dừng.",
       "record",
     ],
   ]),

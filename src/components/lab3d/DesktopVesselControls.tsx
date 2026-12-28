@@ -11,7 +11,7 @@ export default function DesktopVesselControls({selectedId,onSelect,onCommand,dis
 }) {
   const [trackingMode,setTrackingMode]=useState(deviceSensors.getData().trackingMode);
   useEffect(()=>deviceSensors.subscribe(data=>setTrackingMode(data.trackingMode)),[]);
-  const phoneHint=trackingMode==="hand"?"Bấm Cầm bình trên điện thoại · dịch tay để nâng và di chuyển bình · nghiêng điện thoại để rót":trackingMode==="camera"?"Hướng dấu trên điện thoại về webcam · bấm Cầm bình · di chuyển và nghiêng điện thoại để rót":trackingMode==="inertial"?"Đang dùng ước lượng gia tốc từ điện thoại":"Phiên điện thoại cũ · mở lại liên kết ghép để dùng nhận diện webcam";
+  const phoneHint=trackingMode==="hand"?"Màn hình điện thoại hướng về bạn · để lộ tay/cổ tay trong webcam · bấm Cầm bình rồi dịch tay và nghiêng điện thoại":trackingMode==="camera"?"Hướng dấu trên điện thoại về webcam · bấm Cầm bình · di chuyển và nghiêng điện thoại để rót":trackingMode==="inertial"?"Đang dùng ước lượng gia tốc từ điện thoại":"Phiên điện thoại cũ · mở lại liên kết ghép để dùng nhận diện webcam";
   return <div className="desktop-vessel-controls" aria-label="Điều khiển dụng cụ bằng chuột và bàn phím">
     <div className="desktop-control-row">
       <div className="desktop-input-mode" role="group" aria-label="Cách điều khiển dụng cụ">

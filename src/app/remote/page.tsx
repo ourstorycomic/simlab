@@ -14,14 +14,15 @@ import React, {
 } from "react";
 import PhoneBottleController from "@/components/lab3d/PhoneBottleController";
 import { useSearchParams } from "next/navigation";
+import { useDeviceSensors } from "@/hooks/useDeviceSensors";
 import { deviceSensors } from "@/lib/deviceSensors";
 import {
   localRemoteTransport,
   remoteSyncService,
   type RemoteActionPayload,
 } from "@/lib/remoteSyncService";
-import { PHONE_SIGNAL_TIMEOUT } from "@/lib/phoneControl";
-import { phoneControllerPacket, phoneHttpDue, phoneNetworkReady, PHONE_SEND_INTERVAL } from "@/lib/phoneController";
+import { assistedPhonePourPose, PHONE_SIGNAL_TIMEOUT } from "@/lib/phoneControl";
+import { phoneControllerPacket, phoneHttpDue, phoneNetworkReady, PHONE_SEND_INTERVAL, PHONE_UI_INTERVAL } from "@/lib/phoneController";
 import {
   Smartphone,
   RotateCcw,
@@ -56,9 +57,10 @@ function RemoteController() {
     [room, setRoom] = useState("");
   const [connecting, setConnecting] = useState(false),
     [error, setError] = useState("");
-  const [mode, setMode] = useState<"setup" | "touch">("setup");
-  const trackingMode = "camera" as const;
+  const [mode, setMode] = useState<"setup" | "sensor">("setup");
+  const trackingMode = "hand" as const;
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [starting,setStarting]=useState(false);
 
   const [trackingEpoch, setTrackingEpoch] = useState(() => sessionId());
   const [armed, setArmed] = useState(false);
@@ -80,7 +82,7 @@ function RemoteController() {
     pourStage: "calibrate",
     at: 0,
   });
-  const sensors = {pitch:0,roll:0,lastUpdated:0,calibrated:false};
+  const sensors = useDeviceSensors(PHONE_UI_INTERVAL);
   const sender = useRef<ReturnType<
     typeof remoteSyncService.connectFromPhone
   > | null>(null);
@@ -101,6 +103,8 @@ function RemoteController() {
   controls.current = { mode, trackingMode, trackingEpoch, touch, manualRoll, armed };
   const preview = phoneControllerPacket({ ...controls.current, sensor: sensors, networkReady, now });
   const ready = preview.calibrated;
+  const angles=assistedPhonePourPose({position:[0,0,0],tilt:-preview.roll*Math.PI/180,pitch:preview.pitch*Math.PI/180},[1,0,0],false);
+  const bottleAngle=armed?-angles.tilt*180/Math.PI:0;
 
 
   const receive = useCallback((action: RemoteActionPayload) => {
@@ -324,17 +328,28 @@ function RemoteController() {
       body: JSON.stringify({ roomId: room, action: next }),
     });
   };
-  const startCamera = () => {
-    setArmed(false);setMode("touch");
-    setTrackingEpoch(sessionId());setError("");setSettingsOpen(false);
-    action({type:"start_hand_tracking"});
+  const startCamera = async () => {
+    if(starting)return;
+    setStarting(true);setArmed(false);controls.current.armed=false;setError("");
+    try {
+      // Permission must be requested from this phone click, before any awaited network work.
+      const granted=await sensors.requestPermission();
+      if(!granted){setError(deviceSensors.getData().permissionError||"Chưa được phép đọc góc nghiêng. Cho phép Chuyển động trong cài đặt trình duyệt rồi thử lại.");return;}
+      sensors.calibrateZero();
+      const epoch=sessionId();
+      controls.current={...controls.current,mode:"sensor",trackingMode:"hand",trackingEpoch:epoch,armed:false};
+      setMode("sensor");setTrackingEpoch(epoch);setSettingsOpen(false);
+      action({type:"start_hand_tracking"});
+    } catch {setError("Không bật được cảm biến. Mở liên kết bằng Safari hoặc Chrome qua HTTPS rồi thử lại.");}
+    finally {setStarting(false);}
   };
   const positionTracked = feedback.cameraTracked;
   const canHold = ready && feedbackFresh && feedback.inputMode !== "desktop" && positionTracked && !settingsOpen;
   const holdBottle = (held: boolean) => {
     if (held) {
       if (!canHold || controls.current.armed) return;
-      // A new epoch anchors the visible marker at the current vessel pose.
+      // Capture the comfortable grip as upright; camera position re-anchors at the held vessel.
+      if(!sensors.calibrateZero())return;
 
       const epoch = sessionId();
       controls.current.trackingEpoch = epoch;
@@ -347,8 +362,8 @@ function RemoteController() {
   const controllerStatus = !networkReady ? "Đang chờ đường truyền ổn định…"
     : !feedbackFresh ? "Đang chờ bàn thực hành…"
     : feedback.inputMode === "desktop" ? "Máy tính đang dùng chuột · bấm Nhận điều khiển"
-    : !ready ? "Chưa sẵn sàng · kiểm tra kết nối với máy tính"
-    : !positionTracked ? "Hướng dấu đen trắng trên điện thoại về webcam máy tính"
+    : !ready ? "Chưa có góc nghiêng mới · giữ trang điện thoại đang mở và cho phép cảm biến"
+    : !positionTracked ? "Để lộ tay/cổ tay cầm điện thoại trong webcam; mặt lưng có thể hướng về máy tính"
     : !armed ? "Bấm Cầm bình, di chuyển điện thoại rồi nghiêng sang bên để rót"
     : feedback.controlHint;
 
@@ -448,27 +463,27 @@ function RemoteController() {
             <section className="phone-start remote-setup">
               <svg viewBox="0 0 160 180" aria-hidden="true"><path d="M65 18h30v26c0 8 25 15 25 34v74q0 13-13 13H53q-13 0-13-13V78c0-19 25-26 25-34Z" fill="#e4eee8" stroke="#719582" strokeWidth="2"/><path d="M42 100h76v52q0 11-11 11H53q-11 0-11-11Z" fill={feedback.liquidColor} opacity=".65"/><rect x="51" y="106" width="58" height="32" rx="2" fill="white"/><text x="80" y="127" textAnchor="middle" fontSize="12" fill="#244c3d">{feedback.chemicalFormula || "SIMLAB"}</text></svg>
               <h1>Cầm điện thoại.<br/>Di chuyển bình.</h1>
-              <p>Hướng màn hình điện thoại có dấu nhận diện về webcam.<br/>Di chuyển điện thoại để dịch bình, nghiêng sang bên để rót.</p>
-              <button className="remote-primary" onClick={startCamera}>Theo điện thoại qua webcam<ArrowRight size={17}/></button>
+              <p>Giữ màn hình hướng về bạn, mặt lưng hướng về webcam.<br/>Để lộ tay/cổ tay để dịch bình; nghiêng điện thoại để rót.</p>
+              <button className="remote-primary" disabled={starting} onClick={()=>void startCamera()}>{starting?"Đang bật cảm biến…":"Bắt đầu điều khiển"}<ArrowRight size={17}/></button>
             </section>
           ) : (
             <>
               {feedbackFresh && feedback.inputMode === "desktop" && <button className="phone-reclaim" onClick={() => action({ type: "take_control" })}>Nhận điều khiển từ máy tính</button>}
               <PhoneBottleController
-                trackingMode="camera" sensorMode={false}
-                roll={0} armed={armed} canHold={canHold}
+                trackingMode="hand" sensorMode
+                roll={bottleAngle} armed={armed} canHold={canHold}
                 formula={feedback.chemicalFormula} name={feedback.chemicalName}
                 materialPhase={feedback.materialPhase} color={feedback.liquidColor} fill={feedback.bottleFill} receiverFill={feedback.beakerFill}
                 pouring={armed && feedback.pourStage === "pouring"} status={controllerStatus}
                 touch={touch} onHold={holdBottle} onMove={()=>{}} onRoll={()=>{}}
               />
               <div className="phone-bottom-actions">
-                <button onClick={() => { holdBottle(false); setTrackingEpoch(sessionId()); }}><RotateCcw size={16}/>Cân bằng 0°</button>
+                <button onClick={() => { holdBottle(false); sensors.calibrateZero(); setTrackingEpoch(sessionId()); }}><RotateCcw size={16}/>Cân bằng 0°</button>
                 {!feedback.cameraTracked && <button onClick={() => action({ type: "start_hand_tracking" })}>Bật webcam máy tính</button>}
               </div>
               {settingsOpen && <section className="phone-settings" aria-label="Cài đặt điều khiển">
                 <header><h2>Điều khiển bình</h2><button aria-label="Đóng cài đặt" onClick={() => setSettingsOpen(false)}><X size={20}/></button></header>
-                <p>Hướng dấu đen trắng về webcam. Bấm Cầm bình, di chuyển điện thoại rồi nghiêng sang bên để rót. Mất dấu sẽ dừng rót.</p>
+                <p>Màn hình hướng về bạn. Bấm Cầm bình, để webcam nhìn thấy tay/cổ tay rồi di chuyển và nghiêng điện thoại. Không cần dấu trên màn hình. Mất tay hoặc mất tín hiệu cảm biến sẽ dừng rót.</p>
                 <details className="remote-chemicals"><summary>Hóa chất & bàn thực hành</summary><div>
                   {CHEMICALS.map(chemical => <button key={chemical.id} onClick={() => { action({ type: "select_chemical", chemicalId: chemical.id, chemicalName: chemical.name, chemicalFormula: chemical.formula, liquidColor: chemical.color }); setSettingsOpen(false); }}>{chemical.formula}<small>{chemical.name}</small></button>)}
                 </div><button onClick={() => { action({ type: "clean" }); setSettingsOpen(false); }}>Làm sạch bàn</button></details>
