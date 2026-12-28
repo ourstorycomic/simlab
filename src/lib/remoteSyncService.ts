@@ -16,6 +16,7 @@ export interface RemoteActionPayload {
   inputMode?: "phone" | "desktop";
   pourStage?: string;
   cameraTracked?: boolean;
+  trackingMode?: PhoneMotion["trackingMode"];
   type:
     | "pour"
     | "shake"
@@ -25,6 +26,7 @@ export interface RemoteActionPayload {
     | "select_chemical"
     | "take_control"
     | "start_hand_tracking"
+    | "set_tracking_mode"
     | "state";
   timestamp: number;
   origin?: "phone" | "laptop";

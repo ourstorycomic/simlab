@@ -60,7 +60,7 @@ function RemoteController() {
   const [mode, setMode] = useState<"setup" | "sensor" | "touch">("setup");
   const [trackingMode, setTrackingMode] = useState<
     NonNullable<PhoneMotion["trackingMode"]>
-  >("touch");
+  >("hand");
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [activating, setActivating] = useState(false);
   const [trackingEpoch, setTrackingEpoch] = useState(() => sessionId());
@@ -126,6 +126,10 @@ function RemoteController() {
         pourStage: action.pourStage || "calibrate",
         at: Date.now(),
       });
+    } else if(action.type === "set_tracking_mode" && action.trackingMode!==controls.current.trackingMode && (action.trackingMode === "hand" || action.trackingMode === "touch")) {
+      const epoch=sessionId();
+      controls.current={...controls.current,armed:false,trackingMode:action.trackingMode,trackingEpoch:epoch};
+      setArmed(false);setTrackingMode(action.trackingMode);setTrackingEpoch(epoch);
     } else if (action.type === "clean" || action.type === "select_chemical")
       setArmed(false);
   }, []);
@@ -329,7 +333,7 @@ function RemoteController() {
       body: JSON.stringify({ roomId: room, action: next }),
     });
   };
-  const activate = async (positionMode: NonNullable<PhoneMotion["trackingMode"]> = "touch") => {
+  const activate = async (positionMode: NonNullable<PhoneMotion["trackingMode"]> = "hand") => {
     if (activating) return;
     setActivating(true);
     setArmed(false);
@@ -472,13 +476,18 @@ function RemoteController() {
             <section className="phone-start remote-setup">
               <svg viewBox="0 0 160 180" aria-hidden="true"><path d="M65 18h30v26c0 8 25 15 25 34v74q0 13-13 13H53q-13 0-13-13V78c0-19 25-26 25-34Z" fill="#e4eee8" stroke="#719582" strokeWidth="2"/><path d="M42 100h76v52q0 11-11 11H53q-11 0-11-11Z" fill={feedback.liquidColor} opacity=".65"/><rect x="51" y="106" width="58" height="32" rx="2" fill="white"/><text x="80" y="127" textAnchor="middle" fontSize="12" fill="#244c3d">{feedback.chemicalFormula || "SIMLAB"}</text></svg>
               <h1>Cầm điện thoại.<br/>Di chuyển bình.</h1>
-              <p>Nghiêng điện thoại để nghiêng bình.<br/>Kéo hình bình để đặt vị trí, không cần webcam.</p>
-              <button className="remote-primary" disabled={activating} onClick={() => void activate("touch")}>{activating ? "Đang bật cảm biến…" : "Dùng cảm biến · không cần webcam"}<ArrowRight size={17}/></button>
-              <button className="phone-text-button" onClick={startTouch}>Dùng chạm, không cần webcam</button>
+              <p>Di chuyển tay trước webcam để nâng và dịch bình.<br/>Nghiêng điện thoại để rót; không cần hướng màn hình vào camera.</p>
+              <button className="remote-primary" disabled={activating} onClick={() => void activate("hand")}>{activating ? "Đang bật cảm biến…" : "Theo tay + cảm biến nghiêng"}<ArrowRight size={17}/></button>
+              <button className="phone-text-button" disabled={activating} onClick={()=>void activate("touch")}>Không dùng webcam · cảm biến + kéo bình</button>
+              <button className="phone-text-button" onClick={startTouch}>Chỉ dùng chạm</button>
             </section>
           ) : (
             <>
               {feedbackFresh && feedback.inputMode === "desktop" && <button className="phone-reclaim" onClick={() => action({ type: "take_control" })}>Nhận điều khiển từ máy tính</button>}
+              <div className="phone-position-choice" role="group" aria-label="Cách di chuyển bình">
+                <button aria-pressed={trackingMode==="hand"} disabled={activating} onClick={()=>{if(trackingMode!=="hand")void activate("hand");}}>Theo tay</button>
+                <button aria-pressed={trackingMode==="touch"} disabled={activating} onClick={()=>{if(mode==="touch")startTouch();else void activate("touch");}}>Kéo trên màn hình</button>
+              </div>
               <PhoneBottleController
                 trackingMode={trackingMode} sensorMode={mode === "sensor"}
                 roll={bottleAngle} armed={armed} canHold={canHold}

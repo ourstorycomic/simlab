@@ -27,7 +27,7 @@
     "test:practice-ux": "tsx scripts/test-practice-ux.tsx && tsx scripts/test-first-practice.tsx",
     "test:pairing": "tsx scripts/test-pairing-registry.ts && tsx scripts/test-remote-realtime.ts",
     "test:realtime:live": "node --experimental-websocket --import tsx scripts/test-remote-realtime.ts --live",
-    "test:phone:hand": "tsx scripts/test-phone-upright.ts && tsx scripts/test-phone-hand.tsx",
+    "test:phone:hand": "tsx scripts/test-phone-upright.ts && tsx scripts/test-phone-hand.tsx && tsx scripts/test-phone-mode-ui.tsx",
     "test:account:ui": "tsx scripts/test-account-dialogs.tsx",
     "test:assignments": "tsx scripts/test-assignment-practice.tsx",
     "test:physics:reader": "node scripts/test-reader-freelook.mjs && node scripts/test-physics-design.mjs",

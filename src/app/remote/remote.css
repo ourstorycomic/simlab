@@ -75,3 +75,7 @@
 .phone-reconnect-notice button {justify-self:start;min-height:40px;padding:8px 14px;background:white;}
 .remote-page .bottle-hold-toggle {flex:none;min-height:48px;background:#286449;color:white;border-color:#286449;font-weight:600;padding:10px;margin:0 0 8px;}
 .remote-page .bottle-hold-toggle[aria-pressed="true"] {background:#fff3e8;color:#83502e;border-color:#d6b99d;}
+
+.phone-position-choice {display:flex;flex:none;gap:4px;align-self:center;border:1px solid #cdded3;border-radius:8px;padding:3px;background:#fff;}
+.phone-position-choice button {padding:7px 13px;min-height:36px;font-size:12px;border:0;background:transparent;color:#4c6658;border-radius:5px;}
+.phone-position-choice button[aria-pressed="true"] {background:#25664b;color:#fff;}

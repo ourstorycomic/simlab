@@ -1,20 +1,25 @@
 "use client";
-import React from "react";
+import React,{useEffect,useState} from "react";
+import {deviceSensors} from "@/lib/deviceSensors";
 import type { DesktopVesselCommand } from "@/lib/desktopLabControls";
 import { WORKBENCH_SURFACE_Y } from "@/lib/handWorkbench";
 
 export type VesselDragMode = "auto" | "move" | "lift" | "tilt";
-export default function DesktopVesselControls({selectedId,onSelect,onCommand,disabled,phoneMode,onDesktop,onPhone,position,tilt,dragMode="auto",onDragMode}:{
+export default function DesktopVesselControls({selectedId,onSelect,onCommand,disabled,phoneMode,onDesktop,onPhone,position,tilt,dragMode="auto",onDragMode,onPhoneHand}:{
   selectedId:string;onSelect:(id:string)=>void;onCommand:(action:DesktopVesselCommand)=>void;disabled:boolean;phoneMode:boolean;onDesktop:()=>void;onPhone:()=>void;position:[number,number,number];tilt:number;
-  dragMode?:VesselDragMode;onDragMode?:(mode:VesselDragMode)=>void;
+  onPhoneHand?:()=>void;dragMode?:VesselDragMode;onDragMode?:(mode:VesselDragMode)=>void;
 }) {
+  const [trackingMode,setTrackingMode]=useState(deviceSensors.getData().trackingMode);
+  useEffect(()=>deviceSensors.subscribe(data=>setTrackingMode(data.trackingMode)),[]);
+  const phoneHint=trackingMode==="hand"?"Bấm Cầm bình trên điện thoại · dịch tay để nâng và di chuyển bình · nghiêng điện thoại để rót":trackingMode==="camera"?"Di chuyển dấu nhận diện trước webcam để dịch bình":trackingMode==="inertial"?"Đang dùng ước lượng gia tốc từ điện thoại":"Đang kéo vị trí trên điện thoại · chọn Bình theo tay để dùng webcam";
   return <div className="desktop-vessel-controls" aria-label="Điều khiển dụng cụ bằng chuột và bàn phím">
     <div className="desktop-control-row">
       <div className="desktop-input-mode" role="group" aria-label="Cách điều khiển dụng cụ">
         <button aria-pressed={!phoneMode} disabled={disabled} onClick={onDesktop}>Chuột & bàn phím</button>
         <button aria-pressed={phoneMode} disabled={disabled} onClick={onPhone}>Điện thoại</button>
       </div>
-      <span className="desktop-direct-hint">{phoneMode ? "Giữ hình bình trên điện thoại · di chuyển tay trước webcam để nâng và dịch bình · nghiêng điện thoại để rót" : "Giữ thân bình và kéo để nhấc, di chuyển · Cuộn khi giữ để nghiêng · Buông để đặt xuống"}</span>
+      <span className="desktop-direct-hint">{phoneMode ? phoneHint : "Giữ thân bình và kéo để nhấc, di chuyển · Cuộn khi giữ để nghiêng · Buông để đặt xuống"}</span>
+      {phoneMode&&onPhoneHand&&<button className="phone-follow-hand" aria-pressed={trackingMode==="hand"} disabled={disabled||trackingMode==="hand"} onClick={onPhoneHand}>Bình theo tay</button>}
       <output aria-label="Vị trí dụng cụ">Cao {(Math.max(0,position[1]-WORKBENCH_SURFACE_Y)*100).toFixed(0)} cm · Nghiêng {(tilt*180/Math.PI).toFixed(0)}°</output>
       <details className="desktop-auxiliary-controls" onKeyDown={event=>{if(event.key==="Escape"){event.preventDefault();event.currentTarget.open=false;}}}>
         <summary>Điều khiển phụ & phím</summary>
