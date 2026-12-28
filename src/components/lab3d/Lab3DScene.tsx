@@ -2322,7 +2322,7 @@ export default function Lab3DScene({
                 : "Kéo để nhìn quanh · Cuộn để thu phóng · Nhấp thiết bị để tìm hiểu"}
           </div>
         </div>
-        <DesktopVesselControls selectedId={selectedItemId} onSelect={setSelectedItemId} onCommand={(action)=>desktopStep(action)} disabled={!!automaticPourRef.current} phoneMode={!desktopMode} onDesktop={takeDesktopControl} onPhone={()=>window.dispatchEvent(new CustomEvent("open-remote-pairing"))} onPhoneCamera={()=>{remoteSyncService.sendActionToPhone({type:"set_tracking_mode",trackingMode:"camera",timestamp:Date.now()});window.dispatchEvent(new CustomEvent("open-phone-tracking-camera"));}} position={selectedVessel.position} tilt={selectedVessel.tiltAngle} dragMode={dragMode} onDragMode={setDragMode}/>
+        <DesktopVesselControls selectedId={selectedItemId} onSelect={setSelectedItemId} onCommand={(action)=>desktopStep(action)} disabled={!!automaticPourRef.current} phoneMode={!desktopMode} onDesktop={takeDesktopControl} onPhone={()=>window.dispatchEvent(new CustomEvent("open-remote-pairing"))} position={selectedVessel.position} tilt={selectedVessel.tiltAngle} dragMode={dragMode} onDragMode={setDragMode}/>
         <div className="studio-transport">
           <div className="studio-practice-prompt" role="status">
             <span className="practice-prompt-number">{activeReaction ? "3" : beakerItem?.chemical ? "2" : "1"}</span>

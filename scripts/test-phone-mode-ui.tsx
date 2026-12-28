@@ -26,7 +26,7 @@ runInNewContext(code,{module,exports:module.exports,require:(id:string)=>{
   if(id.includes("PhoneBottleController"))return{__esModule:true,default:Handle};
   if(id.includes("guideCatalog"))return{guides:{}};
   return new Proxy({__esModule:true,default:stub},{get:(obj:any,key:string)=>obj[key]??stub});
-},URLSearchParams,Date,crypto:{randomUUID},fetch:async(_url:string,input:any)=>{requests.push(JSON.parse(input.body));return{ok:true,json:async()=>({})};}});
+},document:{hidden:false},performance:{now:()=>0},setTimeout,clearTimeout,AbortController,URLSearchParams,Date,crypto:{randomUUID},fetch:async(_url:string,input:any)=>{requests.push(JSON.parse(input.body));return{ok:true,json:async()=>({})};}});
 function render(){stateIndex=0;refIndex=0;callbacks.length=0;return module.exports.TestController();}
 function all(node:any):any[]{return!node||typeof node!=="object"?[]:[node,...React.Children.toArray(node.props?.children).flatMap(all)];}
 async function main(){
@@ -38,15 +38,29 @@ async function main(){
   assert.equal(all(tree).find(n=>n.type===Handle).props.trackingMode,"camera","primary start uses the visible phone marker, not stationary touch coordinates");
   assert.equal(requests.at(-1).action.type,"start_hand_tracking","primary start also requests the desktop camera");
   assert.equal(permissionRequests,0,"marker control does not block on phone motion permissions");
-  const choose=(label:string)=>all(tree).find(n=>n.type==="button"&&n.props.children===label);
-  await choose("Kéo trên màn hình").props.onClick();await new Promise(resolve=>setImmediate(resolve));tree=render();
-  assert.equal(all(tree).find(n=>n.type===Handle).props.trackingMode,"touch","camera-free control stays an explicit accessible option");
-  assert.equal(requests.at(-1).action.type,"take_control");
-  slots[9]=true;tree=render();
-  callbacks[0]({type:"set_tracking_mode",origin:"laptop",trackingMode:"camera",timestamp:Date.now()+1});tree=render();
-  const handle=all(tree).find(n=>n.type===Handle);
-  assert.equal(handle.props.trackingMode,"camera","desktop can repair an already connected touch-mode session without reconnecting");
-  assert.equal(handle.props.armed,false,"changing position source releases before the new grip anchor");
-  console.log("PASS real phone UI: default marker translation, camera-start action without sensor permission, explicit camera-free option, desktop mode correction and safe release.");
+  const labels=all(tree).filter(n=>n.type==="button").map(n=>n.props.children).filter(v=>typeof v==="string");
+  assert.ok(!labels.includes("Kéo trên màn hình"),"active controller has no conflicting touch-position mode");
+  assert.ok(!labels.includes("Theo tay"),"active controller has one camera workflow");
+  callbacks[0]({type:"set_tracking_mode",origin:"laptop",trackingMode:"touch",timestamp:Date.now()+1});tree=render();
+  assert.equal(all(tree).find(n=>n.type===Handle).props.trackingMode,"camera","a late mode command cannot switch the page back to stationary touch input");
+  callbacks[2](false,true);await new Promise(resolve=>setImmediate(resolve));
+  const motion=requests.find(r=>r.sensorData)?.sensorData;
+  assert.equal(motion.trackingMode,"camera","actual controller network callback sends the camera position mode");
+  assert.equal(motion.orientationTracked,false,"marker rotation is not overridden by a phone sensor");
+  const networkRef=refs.find(r=>r.current&&Object.prototype.hasOwnProperty.call(r.current,"latency"));
+  networkRef.current={latency:20,at:Date.now()};
+  callbacks[0]({type:"state",origin:"laptop",cameraTracked:true,inputMode:"phone",timestamp:Date.now()+10,bottleFill:.65,beakerFill:0});tree=render();
+  let handle=all(tree).find(n=>n.type===Handle);
+  assert.equal(handle.props.canHold,true,"visible marker and fresh laptop acknowledgement enable pickup");
+  handle.props.onHold(true);tree=render();
+  assert.equal(all(tree).find(n=>n.type===Handle).props.armed,true);
+  const held=requests.filter(r=>r.sensorData).at(-1).sensorData;
+  assert.equal(held.pourArmed,true,"the real pickup callback sends a held packet immediately");
+  assert.equal(held.trackingMode,"camera");assert.equal(held.calibrated,true);
+  all(tree).find(n=>n.props["aria-label"]==="Cài đặt điều khiển").props.onClick();tree=render();
+  const serialized=all(tree).map(n=>typeof n.props.children==="string"?n.props.children:"").join(" ");
+  assert.ok(!serialized.includes("Kéo trên màn hình")&&!serialized.includes("Cảm biến + kéo")&&!serialized.includes("Ước lượng gia tốc"),"settings cannot reintroduce competing positioning modes");
+  console.log("PASS real phone UI: one marker workflow in page/settings, no permission or late mode override, outgoing camera packets, fresh marker enables pickup and immediate held packet.");
+
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});

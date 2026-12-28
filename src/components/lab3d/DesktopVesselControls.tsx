@@ -5,13 +5,13 @@ import type { DesktopVesselCommand } from "@/lib/desktopLabControls";
 import { WORKBENCH_SURFACE_Y } from "@/lib/handWorkbench";
 
 export type VesselDragMode = "auto" | "move" | "lift" | "tilt";
-export default function DesktopVesselControls({selectedId,onSelect,onCommand,disabled,phoneMode,onDesktop,onPhone,position,tilt,dragMode="auto",onDragMode,onPhoneCamera}:{
+export default function DesktopVesselControls({selectedId,onSelect,onCommand,disabled,phoneMode,onDesktop,onPhone,position,tilt,dragMode="auto",onDragMode}:{
   selectedId:string;onSelect:(id:string)=>void;onCommand:(action:DesktopVesselCommand)=>void;disabled:boolean;phoneMode:boolean;onDesktop:()=>void;onPhone:()=>void;position:[number,number,number];tilt:number;
-  onPhoneCamera?:()=>void;dragMode?:VesselDragMode;onDragMode?:(mode:VesselDragMode)=>void;
+  dragMode?:VesselDragMode;onDragMode?:(mode:VesselDragMode)=>void;
 }) {
   const [trackingMode,setTrackingMode]=useState(deviceSensors.getData().trackingMode);
   useEffect(()=>deviceSensors.subscribe(data=>setTrackingMode(data.trackingMode)),[]);
-  const phoneHint=trackingMode==="hand"?"Bấm Cầm bình trên điện thoại · dịch tay để nâng và di chuyển bình · nghiêng điện thoại để rót":trackingMode==="camera"?"Hướng dấu trên điện thoại về webcam · bấm Cầm bình · di chuyển và nghiêng điện thoại để rót":trackingMode==="inertial"?"Đang dùng ước lượng gia tốc từ điện thoại":"Đang kéo vị trí trên điện thoại · chọn Theo điện thoại để dùng webcam";
+  const phoneHint=trackingMode==="hand"?"Bấm Cầm bình trên điện thoại · dịch tay để nâng và di chuyển bình · nghiêng điện thoại để rót":trackingMode==="camera"?"Hướng dấu trên điện thoại về webcam · bấm Cầm bình · di chuyển và nghiêng điện thoại để rót":trackingMode==="inertial"?"Đang dùng ước lượng gia tốc từ điện thoại":"Phiên điện thoại cũ · mở lại liên kết ghép để dùng nhận diện webcam";
   return <div className="desktop-vessel-controls" aria-label="Điều khiển dụng cụ bằng chuột và bàn phím">
     <div className="desktop-control-row">
       <div className="desktop-input-mode" role="group" aria-label="Cách điều khiển dụng cụ">
@@ -19,7 +19,7 @@ export default function DesktopVesselControls({selectedId,onSelect,onCommand,dis
         <button aria-pressed={phoneMode} disabled={disabled} onClick={onPhone}>Điện thoại</button>
       </div>
       <span className="desktop-direct-hint">{phoneMode ? phoneHint : "Giữ thân bình và kéo để nhấc, di chuyển · Cuộn khi giữ để nghiêng · Buông để đặt xuống"}</span>
-      {phoneMode&&onPhoneCamera&&<button className="phone-follow-marker" aria-pressed={trackingMode==="camera"} disabled={disabled||trackingMode==="camera"} onClick={onPhoneCamera}>Theo điện thoại</button>}
+
       <output aria-label="Vị trí dụng cụ">Cao {(Math.max(0,position[1]-WORKBENCH_SURFACE_Y)*100).toFixed(0)} cm · Nghiêng {(tilt*180/Math.PI).toFixed(0)}°</output>
       <details className="desktop-auxiliary-controls" onKeyDown={event=>{if(event.key==="Escape"){event.preventDefault();event.currentTarget.open=false;}}}>
         <summary>Điều khiển phụ & phím</summary>
