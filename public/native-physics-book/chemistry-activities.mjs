@@ -84,6 +84,18 @@ export function chemistryActivity(a) {
   } else if (["water-angle", "lone-pairs", "dipole"].includes(kind)) {
     const molecule = waterMolecule(a, [0, kind === "dipole" ? 1.7 : 1.1, 0]);
     molecule.group.scale.setScalar(1.6);
+    if(kind==="water-angle"){
+      const arc=a.mesh(new THREE.TorusGeometry(.9,.012,5,48,Math.PI),C.gray,[0,1.1,.05]);
+      for(let i=0;i<=8;i++){const t=i*Math.PI/8;a.rod([.83*Math.cos(t),1.1+.83*Math.sin(t),.05],[.98*Math.cos(t),1.1+.98*Math.sin(t),.05],.012,C.gray);}
+      a.text("Đo góc H–O–H",[0,.3,0],.16);
+    }else if(kind==="lone-pairs"){
+      // Volumes are electron-domain symbols, not classical electron trajectories.
+      for(const sign of [-1,1]){const cloud=a.ball(.33,C.purple,[sign*.45,.55,.18],root,.22);cloud.scale.set(.8,1.4,.65);}
+      a.text("Hai miền electron không liên kết",[0,2.55,0],.16);
+    }else{
+      for(const sign of [-1,1]){a.box(.08,1.7,.8,sign<0?C.red:C.blue,[sign*1.6,1.35,0]);a.text(sign<0?"+":"−",[sign*1.6,2.5,0],.25);}
+      a.text("Mômen lưỡng cực là tổng vector",[0,.3,0],.16);
+    }
     const pairs = [
       [-0.37, -0.35, 0.25],
       [0.37, -0.35, 0.25],
@@ -187,6 +199,15 @@ export function chemistryActivity(a) {
       a.box(1.95, 1.55, 1.1, C.green, [1.05, 0.9, 0], root, 0.08);
       a.text("AgNO₃", [-1.05, 2.3, 0]);
       a.text("NaCl", [1.05, 2.3, 0]);
+    }else if(kind==="spectator-silver"){
+      const lattice=a.group("agcl-crystal-lattice",[0,.25,.5]);
+      for(let x=0;x<4;x++)for(let z=0;z<3;z++)a.ball(.09,(x+z)%2?C.white:C.green,[(x-1.5)*.25,0,(z-1)*.25],lattice);
+      a.text("Mạng tinh thể AgCl rắn",[0,.07,.6],.14);
+    }else{
+      a.cup([0,0,.8],C.blue).group.scale.setScalar(.55);
+      a.box(.15,.65,.25,C.gray,[0,.5,.8]);
+      a.arrow([-.8,.5,.7],[-.2,.5,.7],C.gold);
+      a.text("Fe → Fe²⁺ · SO₄²⁻ còn trong dung dịch",[0,2.35,0],.15);
     }
     a.readout = () =>
       kind === "silver-ions"
@@ -340,6 +361,19 @@ export function chemistryActivity(a) {
       dots.push(dot);
     }
     const beam = a.rod([-1.8, 0.8, 0], [1.8, 0.8, 0], 0.045, C.gold);
+    if(kind==="suspension"){
+      a.box(.4,.45,.45,C.ink,[-1.7,.8,0]);
+      a.box(.55,.12,.6,C.gray,[-1.7,.06,0]);a.rod([-1.7,.12,0],[-1.7,.6,0],.035,C.gray);
+      a.box(.1,1.3,.8,C.cream,[1.65,.75,0]);
+      a.text("Tán xạ chùm sáng",[0,2.4,0],.17);
+    }else{
+      // A clock and sampling tube distinguish settling from the optical test.
+      a.cylinder(.09,.95,C.gray,[.75,.7,0],root,.25);
+      const dial=a.ring(.35,C.ink,[-1.25,1.15,0]);
+      const needle=a.group("settling-clock-hand",[-1.25,1.15,0]);a.rod([0,0,0],[0,.27,0],.02,C.red,needle);
+      a.frames.push(()=>needle.rotation.z=-v()*Math.PI*1.7);
+      a.text("Thời gian lắng",[-1.25,1.75,0],.15);
+    }
     a.text(
       kind === "settling" ? "Chất rắn vẫn còn" : "Hạt rắn phân tán",
       [0, 2, 0], .17, cup.group,

@@ -136,6 +136,7 @@ for (const file of [
   "reader-freelook.mjs",
   "physics-design.mjs",
   "authored-kit.mjs",
+  "page-apparatus.mjs",
   "authored-thermal.mjs",
   "authored-electric.mjs",
   "authored-waves.mjs",

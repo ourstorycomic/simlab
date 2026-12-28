@@ -150,7 +150,7 @@ export function scienceModel(ctx, lesson, send, { page = 0 } = {}) {
           )
         : lesson.scene === "osmosis"
           ? osmosis(root, () => value)
-          : reaction(root, lesson, () => value);
+          : reaction(root, lesson, () => value, () => clock);
   ctx.add(root, { pop: !lesson.model });
   const show = (index) => {
     const point = lesson.hotspots[index];
@@ -428,9 +428,10 @@ function water(root, value, view) {
     },
   };
 }
-function reaction(root, lesson, value) {
+function reaction(root, lesson, value, clock) {
   const neutral = lesson.scene === "neutralization",
     redox = lesson.scene === "redox";
+  const mainX=neutral ? .35 : redox ? 0 : -.85;
   const cups = [
     beaker({
       rCm: 5,
@@ -442,9 +443,53 @@ function reaction(root, lesson, value) {
     beaker({ rCm: 5, hCm: 13, levelCm: 7, liquid: 0xdce7e4, mlStep: 100 }),
   ];
   cups.forEach((cup, i) => {
-    cup.obj.position.x = i ? 1.16 : -1.16;
+    cup.obj.position.x = i ? 1.3 : mainX;
     root.add(cup.obj);
   });
+  // Four introductory pages use four different supported experiment assemblies.
+  // The contents remain attached to their receiving vessel.
+  const add=(o)=>{root.add(o);return o;};
+  const tube=(r,h,pos,color=0xa8cbd8)=>add(mesh(new THREE.CylinderGeometry(r,r,h,24,1,true),color,pos,{transparent:true,opacity:.3,depthWrite:false,side:THREE.DoubleSide}));
+  const rod=(a,b,r=.035,c=colors.ink)=>add(bond(a,b,r,c));
+  const title=(text,pos)=>{const tag=label(text,{h:.16});tag.position.set(...pos);root.add(tag);};
+  let drop=null,stirrer=null;
+  if(neutral){
+    cups[1].obj.visible=false;
+    cups[0].obj.visible=false;
+    const profile=[[.36,0],[.61,.12],[.61,.45],[.18,1.12],[.18,1.5]].map(p=>new THREE.Vector2(...p));
+    const flask=add(mesh(new THREE.LatheGeometry(profile,32),0xb4d2d5,[mainX,.06,0],{transparent:true,opacity:.23,depthWrite:false,side:THREE.DoubleSide}));
+    const fluid=add(mesh(new THREE.CylinderGeometry(.51,.57,.35,32),0x9bb89c,[mainX,.28,0],{transparent:true,opacity:.55}));
+    cups[0].setColor=c=>fluid.material.color.set(c);
+    cups[0].setLevel=cm=>{fluid.scale.y=.6+cm*.06;fluid.position.y=.1+fluid.scale.y*.175;};
+    tube(.09,1.35,[mainX,2.55,0]);
+    rod([-1.15,.1,0],[-1.15,3.25,0]);rod([-1.15,3.1,0],[mainX,3.1,0]);
+    add(mesh(new THREE.BoxGeometry(.8,.12,.7),0x8c9d98,[-1.15,.06,0]));
+    add(mesh(new THREE.BoxGeometry(.45,.1,.16),colors.copper,[mainX,1.85,0]));
+    drop=add(ball(.06,0xa7c5de,[mainX,1.75,0]));
+    title("Burette → bình tam giác",[0,3.55,0]);
+  }else if(redox){
+    cups[1].obj.visible=false;cups[0].obj.scale.set(1.15,.9,1.15);
+    rod([-1.2,.1,0],[-1.2,2.35,0]);rod([-1.2,2.3,0],[0,2.3,0]);rod([0,2.3,0],[0,1.45,0],.015);
+    add(mesh(new THREE.BoxGeometry(.6,.12,.6),0x87928d,[-1.2,.06,0]));
+    title("Đinh sắt treo trong dung dịch CuSO₄",[0,2.7,0]);
+  }else if(lesson.scene==="silver"){
+    cups[1].obj.visible=false;
+    const rack=add(mesh(new THREE.BoxGeometry(.85,.15,.65),0xb39b6d,[1.2,.15,0]));
+    for(const x of [.95,1.45]){
+      tube(.15,1.35,[x,.95,0]);add(mesh(new THREE.CylinderGeometry(.13,.13,.65,24),0xc7dad7,[x,.6,0],{transparent:true,opacity:.5}));
+    }
+    rod([.8,1.5,-.15],[1.6,1.5,-.15]);title("Dung dịch AgNO₃ / NaCl",[1.15,2,0]);
+    drop=add(ball(.065,0xe3eadf,[mainX,1.9,0]));
+    rod([-1.8,.1,0],[-1.8,2.5,0]);rod([-1.8,2.4,0],[mainX,2.4,0]);tube(.12,.6,[mainX,2.25,0]);
+  }else{
+    cups[1].obj.visible=false;
+    add(mesh(new THREE.BoxGeometry(1.65,.22,1.45),0x536d68,[mainX,.11,0]));
+    cups[0].obj.position.y=.22;
+    stirrer=rod([mainX-.35,.5,0],[mainX+.4,2.2,0],.035,0xc3d7d7);
+    tube(.17,.85,[1.2,1.4,0]);add(mesh(new THREE.SphereGeometry(.21,16,12),0x506d5f,[1.2,1.95,0]));
+    rod([1.2,.1,0],[1.2,.8,0]);title("Kết tủa Cu(OH)₂ trên máy khuấy",[0,2.8,0]);
+    drop=add(ball(.065,0xd9e9e0,[mainX,1.95,0]));
+  }
   const caption = label(
     neutral
       ? "HCl + NaOH"
@@ -455,45 +500,38 @@ function reaction(root, lesson, value) {
           : "CuSO₄ + NaOH",
     { h: 0.22 },
   );
-  caption.position.set(0, 2.1, 0);
+  caption.position.set(0, .1, 1.15);
   root.add(caption);
   const sediment = mesh(
     new THREE.CylinderGeometry(0.52, 0.52, 1, 40),
     lesson.scene === "silver" ? 0xf3f1df : 0x579bc5,
-    [-1.16, 0.08, 0],
+    [mainX, 0.08, 0],
     { roughness: 1 },
   );
   root.add(sediment);
   const nail = mesh(
     new THREE.CylinderGeometry(0.055, 0.08, 1.2, 12),
     0x87928d,
-    [-1.16, 0.8, 0],
+    [mainX, 0.8, 0],
     { metalness: 0.5, roughness: 0.5 },
   );
   const coating = mesh(
     new THREE.CylinderGeometry(0.085, 0.1, 0.78, 16),
     colors.copper,
-    [-1.16, 0.65, 0],
+    [mainX, 0.65, 0],
     { metalness: 0.5, roughness: 0.55 },
   );
   if (redox) {
     root.add(nail, coating);
-  }
-  if (neutral) {
-    const stem = mesh(
-      new THREE.CylinderGeometry(0.045, 0.045, 2, 16),
-      0xc7d5cd,
-      [1.16, 1.5, 0],
-      { transparent: true, opacity: 0.45 },
-    );
-    root.add(stem);
   }
   return {
     update() {
       const ratio = value() / lesson.control.max;
       sediment.visible = !neutral && !redox && ratio > 0;
       sediment.scale.y = Math.max(0.001, ratio * 0.22);
-      sediment.position.y = 0.04 + ratio * 0.11;
+      sediment.position.y = (lesson.scene==="copper"?.26:.04) + ratio * 0.11;
+      if(drop){drop.visible=ratio>0&&ratio<1;drop.position.y=1.85-(clock()*.7%1)*.4;}
+      if(stirrer)stirrer.rotation.y=Math.sin(clock()*2)*.12;
       if (redox) {
         coating.visible = ratio > 0;
         coating.scale.y = Math.max(0.001, ratio);

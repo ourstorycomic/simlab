@@ -66,6 +66,18 @@ export function biologyActivity(a) {
         ? "Vỏ lục lạp mở để nhìn các chồng túi thylakoid trong chất nền."
         : "Màng trong gấp nếp; phần vỏ ngoài được tách ra để quan sát.";
   } else if (kind === "vacuole" || kind === "plasmolysis") {
+    if(kind==="plasmolysis"){
+      // Context: a strip of adjacent tissue, rather than another isolated vacuole.
+      for(const side of [-1,1]){
+        const g=a.group("neighboring-epidermal-cell",[side*1.85,.8,-.3]);g.scale.set(.38,.55,.55);
+        cellWall(a,[0,0,0],g);a.box(2.4,1.35,1.4,C.gold,[0,0,0],g,.18);
+        const neighbor=a.ball(.65,C.blue,[0,0,0],g,.35);neighbor.scale.set(1.8,1,1);
+      }
+      a.text("Mô biểu bì · khối nguyên sinh co khỏi thành",[0,2.55,0],.15);
+    }else{
+      const osmotic=a.arrow([-.5,2.35,0],[.5,2.35,0],C.blue);
+      a.text("Áp suất trương / thể tích không bào",[0,2.7,0],.15);
+    }
     cellWall(a);
     const protoplast = a.box(2.65, 1.4, 1.45, C.gold, [0, 1.1, 0], root, 0.18),
       vacuole = a.ball(0.65, C.blue, [0, 1.05, 0], root, 0.5);
@@ -125,6 +137,13 @@ export function biologyActivity(a) {
       "Ba mẫu có hình dạng và cấu trúc trong khác nhau. Tìm chồng thylakoid của lục lạp.";
   } else if (kind === "lipid-membrane" || kind === "water-channel") {
     membrane(a);
+    if(kind==="lipid-membrane"){
+      // Magnified amphiphilic molecule, connected to the membrane cross section.
+      const lipid=a.group("phospholipid-detail",[-1.2,2.35,0]);
+      a.ball(.17,C.gold,[0,0,0],lipid);
+      for(const sign of [-1,1])a.rod([sign*.06,-.12,0],[sign*.13,-.65,.08],.035,C.gray,lipid);
+      a.text("Đầu ưa nước · đuôi kỵ nước",[.5,2.7,0],.15);
+    }
     if (kind === "water-channel") {
       const pore = a.group("water-selective-protein", [0, 1.2, 0]);
       for (const x of [-0.2, 0.2]) {
@@ -307,6 +326,10 @@ export function biologyActivity(a) {
         `Đường vào đang chọn: ${spec.choices[Number(s.choice)].label}.`;
     } else if (kind === "limiting-light") {
       const output = a.cylinder(0.14, 1, C.gold, [1.4, 0.7, 0]);
+      a.box(.75,.1,.65,C.cream,[1.4,.05,0]);
+      for(let i=0;i<6;i++)a.rod([1.8,.3+i*.25,0],[1.95,.3+i*.25,0],.012,C.gray);
+      const shutter=a.box(.15,.85,.9,C.ink,[-.75,1.65,0]);
+      u.push(()=>shutter.position.y=1.3+(1-v()/100)*.8);
       a.text("Mức minh họa", [1.25, 2.4, 0], 0.15);
       a.drag(lamp, "y", () => a.setValue(100));
       u.push(() => {
@@ -332,7 +355,9 @@ export function biologyActivity(a) {
       const sugar = a.group("carbon-skeleton", [1.3, 1.4, 0]);
       for (let i = 0; i < 6; i++) {
         a.ball(0.09, C.ink, [(i - 2.5) * 0.17, (i % 2) * 0.12, 0], sugar);
+        if(i)a.rod([(i-3.5)*.17,((i-1)%2)*.12,0],[(i-2.5)*.17,(i%2)*.12,0],.025,C.gray,sugar);
       }
+      a.text("Theo dấu carbon → khung chất hữu cơ",[.5,2.55,0],.15);
       u.push(() => {
         sugar.visible = s.correct;
       });

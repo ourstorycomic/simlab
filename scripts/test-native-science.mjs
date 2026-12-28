@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { createContext, SourceTextModule } from "node:vm";
+import { createHash } from "node:crypto";
 const base = new URL("../public/native-physics-book/", import.meta.url);
 const publicBase = new URL("../public/", import.meta.url);
 const catalog = JSON.parse(
@@ -515,6 +516,7 @@ assert.ok(Math.abs(math.titrationPH(15, 0.015, 0.01, 10) - 7) < 1e-8);
 assert.equal(math.reactionUnits(4, 7, 2), 3);
 let pageCount = 0,
   modelVertices = 0;
+const modelGeometryFingerprints=new Map();
 for (const book of catalog.books) {
   const messages = [];
   const mon = await loadScienceSubject(book.id, (type, data) =>
@@ -607,6 +609,17 @@ for (const book of catalog.books) {
       const motionStage = { showPage(options) { return options.scene(ctx); } };
       installModelMotion(motionStage);
       const controller = motionStage.showPage(page);
+      ctx.group.updateMatrixWorld(true);
+      const shape=[];
+      ctx.group.traverse(o=>{
+        if(!o.isMesh)return;
+        for(let p=o;p;p=p.parent)if(!p.visible)return;
+        shape.push([o.geometry.type,o.geometry.parameters,o.matrixWorld.elements.map(n=>Math.round(n*1000)/1000)]);
+      });
+      const fingerprint=createHash("sha256").update(JSON.stringify(shape)).digest("hex");
+      const pageId=`${book.id}/${lesson.id}/${leaf+1}`;
+      assert.ok(!modelGeometryFingerprints.has(fingerprint),`Repeated visible apparatus: ${pageId} = ${modelGeometryFingerprints.get(fingerprint)} (ignoring names, text, colour)`);
+      modelGeometryFingerprints.set(fingerprint,pageId);
       const presentation = ctx.group.userData.presentation;
       const motionRig = ctx.group.userData.readerSceneRig;
       const tickPresentation = ctx.frames.at(-1);

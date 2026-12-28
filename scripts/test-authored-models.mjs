@@ -6,6 +6,8 @@ import {heatingState} from "./native-physics/authored-thermal.mjs";
 import {magneticForce,flux,acValues} from "./native-physics/authored-electric.mjs";
 import {harmonicState} from "./native-physics/authored-waves.mjs";
 import {decayFraction,massEnergyMeV} from "./native-physics/authored-nuclear.mjs";
+import {PHYSICS_PAGE_MODELS} from "./native-physics/page-apparatus.mjs";
+import {createHash} from "node:crypto";
 class Element {
   children=[];listeners={};style={};dataset={};value="";
   setAttribute(key,value){this[key]=value}
@@ -16,6 +18,7 @@ class Element {
 globalThis.document={createElement:()=>new Element()};
 const metadata=JSON.parse(await readFile('src/data/native-physics-chapters.json','utf8'));
 let sceneCount=0,vertices=0,maxVertices=0;
+const geometries=new Map(), kinds=new Set();
 for(const chapter of metadata){
   assert.equal(chapter.pages.length,AUTHORED_PHYSICS_CHAPTERS[chapter.id].count);
   for(let i=0;i<chapter.pages.length;i++){
@@ -25,6 +28,12 @@ for(const chapter of metadata){
     const factory=authoredPhysicsScene(chapter.id,i+1,chapter.pages[i]);
     assert.equal(factory.modelSource,"procedural-original");
     const model=factory(ctx);assert.ok(model.root.children.length>=2,factory.modelId+" apparatus and support");
+    const kind=model.root.userData.apparatusKind;
+    assert.equal(kind,PHYSICS_PAGE_MODELS[chapter.id][i]);assert.ok(!kinds.has(kind),`repeated apparatus ${kind}`);kinds.add(kind);
+    model.root.updateMatrixWorld(true);
+    const shape=[];model.root.traverse(o=>{if(o.isMesh&&o.visible)shape.push([o.geometry.type,o.geometry.parameters,o.matrixWorld.elements.map(n=>Math.round(n*1000)/1000)]);});
+    const fingerprint=createHash('sha256').update(JSON.stringify(shape)).digest('hex');
+    assert.ok(!geometries.has(fingerprint),`identical geometry: ${factory.modelId} and ${geometries.get(fingerprint)}`);geometries.set(fingerprint,factory.modelId);
     assert.ok(ctx.buttons.length>=3 && ctx.frames.length>0,`${factory.modelId} has genuine controls/animation`);
     for(let frame=0;frame<30;frame++)for(const tick of ctx.frames)tick(1/30);
     const inputs=ctx.buttons.flatMap(e=>e.children||[]).filter(e=>e.type==='range');
