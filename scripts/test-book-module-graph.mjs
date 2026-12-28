@@ -48,6 +48,10 @@ assert.equal(typeof main.namespace.startBook, "function", "the exact module from
 const science = await moduleAt(new URL("science-book.mjs", base));
 await science.link(link); await science.evaluate();
 assert.equal(typeof science.namespace.loadScienceSubject, "function");
+const authored = await moduleAt(new URL("authored-physics.mjs", base));
+await authored.link(link);await authored.evaluate();
+assert.equal(typeof authored.namespace.useAuthoredPhysicsModels,"function");
+assert.equal(Object.values(authored.namespace.AUTHORED_PHYSICS_CHAPTERS).reduce((n,c)=>n+c.count,0),95);
 // Recovery is a distinct complete graph path, not just a query on main.js.
 const retry = new URL(`/native-physics-book/runtime/${version}-1/js/main.js`, origin);
 const retryResponse = await fetch(retry);

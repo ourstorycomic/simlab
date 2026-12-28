@@ -1,4 +1,5 @@
 "use client";
+import BiologyLoading from "./BiologyLoading";
 
 import React, {
   useEffect,
@@ -1483,24 +1484,7 @@ export default function HumanBodyAtlasViewer({
       className={`anatomy-viewer relative w-full h-full overflow-hidden select-none bg-[#f7f9f4] ${systemsOpen ? "atlas-systems-open" : ""} ${detailsOpen ? "atlas-details-open" : ""} ${expanded && !onExpandedChange ? "atlas-expanded" : ""} ${className}`}
     >
       {/* Loading Stream Overlay */}
-      {isLoading && (
-        <div className="absolute inset-0 z-30 flex flex-col items-center justify-center bg-[#f7f9f4] backdrop-blur-md">
-          <div className="w-16 h-16 border-4 border-cyan-500 border-t-transparent rounded-full animate-spin mb-4" />
-          <p className="text-cyan-700 font-bold text-sm tracking-wide">
-            Đang giải nén mô hình giải phẫu 3D ({loadProgress.percent}%)
-          </p>
-          <div className="w-64 h-2 bg-[#edf2e8] rounded-full mt-3 overflow-hidden border border-[#dce4d5]">
-            <div
-              className="h-full bg-gradient-to-r from-cyan-500 to-emerald-400 transition-all duration-200"
-              style={{ width: `${loadProgress.percent}%` }}
-            />
-          </div>
-          <span className="text-[11px] text-[#3d584a] mt-2">
-            Đang nạp khối dữ liệu nhị phân: {loadProgress.current}/
-            {loadProgress.total} Chunks
-          </span>
-        </div>
-      )}
+      {isLoading && <BiologyLoading title="Mở bản đồ cơ thể người" current={loadProgress.current} total={loadProgress.total}/>}
 
       {/* Error Message */}
       {loadError && (

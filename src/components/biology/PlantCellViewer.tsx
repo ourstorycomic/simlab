@@ -1,4 +1,5 @@
 "use client";
+import BiologyLoading from "./BiologyLoading";
 
 import React, { useEffect, useRef, useState, useCallback } from "react";
 import * as THREE from "three";
@@ -219,7 +220,7 @@ export default function PlantCellViewer({
       ctx.arc(64, 64, 34, 0, 2 * Math.PI);
       ctx.fillStyle = colorHex;
       ctx.shadowColor = colorHex;
-      ctx.shadowBlur = 24;
+      ctx.shadowBlur = 10;
       ctx.fill();
       ctx.shadowBlur = 0;
 
@@ -401,7 +402,7 @@ export default function PlantCellViewer({
                         float organelleId = floor(texture2D(organelleMask, vMapUv).r * 255.0 + 0.5);
                         if (organelleSelected > 0.5) {
                           if (abs(organelleId - organelleSelected) < 0.5) {
-                            float pulse = 0.85 + 0.35 * sin(organelleTime * 4.0);
+                            float pulse = 1.0;
                             totalEmissiveRadiance += organelleFade * pulse * (diffuseColor.rgb * 0.45 + organelleColor * 0.75);
                           } else {
                             // Giữ mô hình sáng rõ tự nhiên, chỉ làm dịu nhẹ (72% luma, blend 35%)
@@ -439,12 +440,12 @@ export default function PlantCellViewer({
           for (const spot of org.hotspots) {
             const sprite = new THREE.Sprite(mat);
             sprite.position.fromArray(spot.position);
-            sprite.scale.setScalar(0.07);
+            sprite.scale.setScalar(0.085);
             sprite.renderOrder = 20;
             sprite.userData = {
               organelleId: org.id,
               normal: new THREE.Vector3().fromArray(spot.normal),
-              baseScale: 0.07,
+              baseScale: 0.085,
             };
             hotspotsGroupRef.current.add(sprite);
             spritesRef.current.push(sprite);
@@ -851,7 +852,7 @@ export default function PlantCellViewer({
       if (hotspotsGroupRef.current) {
         hotspotsGroupRef.current.visible = showHotspotsRef.current;
         if (showHotspotsRef.current) {
-          const pulse = 1 + 0.08 * Math.sin(elapsed * 3.0);
+          const pulse = 1;
           for (const sprite of spritesRef.current) {
             const isSel = sprite.userData.organelleId === selectedIdRef.current;
             const targetScale = isSel
@@ -907,10 +908,9 @@ export default function PlantCellViewer({
     updateSurfaceSelection(
       surfaceSelectionRef.current,
       points,
-      Math.max(0.08, size * 0.075),
+      Math.max(0.08, size * 0.11),
       selected?.color || "#52d999",
-      glowEnabled &&
-        !(currentCellType.maskKeys || []).includes(selectedId || ""),
+      glowEnabled && points.length > 0,
     );
     const maskKeys = currentCellType.maskKeys || [];
     if (selectedId && glowEnabled && maskKeys.length > 0) {
@@ -1081,17 +1081,7 @@ export default function PlantCellViewer({
       className={`relative w-full h-full flex flex-col overflow-hidden select-none bg-[#f7f9f4] ${className}`}
     >
       {/* Loading Overlay */}
-      {isLoading && (
-        <div className="absolute inset-0 z-30 flex flex-col items-center justify-center bg-[#f7f9f4] backdrop-blur-md">
-          <div className="w-14 h-14 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin mb-4" />
-          <p className="text-emerald-700 font-bold text-sm tracking-wide">
-            Đang tải dữ liệu 3D {currentCellType.name}…
-          </p>
-          <span className="text-xs text-[#3d584a] mt-1">
-            Đang chuẩn bị mô hình và chú giải cấu trúc
-          </span>
-        </div>
-      )}
+      {isLoading && <BiologyLoading title="Mở mô hình tế bào"/>}
 
       {/* Error state */}
       {loadError && (
@@ -1153,7 +1143,7 @@ export default function PlantCellViewer({
         >
           {/* Badge Bào quan đang chọn trên góc trái */}
           {selectedOrganelle && (
-            <div className="absolute top-3 left-3 sm:top-4 sm:left-4 z-10 pointer-events-none flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#f7f9f4] backdrop-blur-md border border-[#dce4d5] shadow-lg">
+            <div className="cell-selection-badge absolute top-3 left-3 sm:top-4 sm:left-4 z-10 pointer-events-none flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#f7f9f4] backdrop-blur-md border border-[#dce4d5] shadow-lg">
               <span
                 className="w-2.5 h-2.5 rounded-full shadow-sm animate-pulse"
                 style={{ backgroundColor: selectedOrganelle.color }}
@@ -1170,7 +1160,7 @@ export default function PlantCellViewer({
           {/* Nút bật Panel chi tiết trên Mobile (Góc phải trên) */}
           <button
             onClick={toggleInfo}
-            className="lg:hidden absolute top-3 right-3 z-20 px-3 py-1.5 rounded-full bg-[#f7f9f4] backdrop-blur-md border border-emerald-500/50 text-emerald-700 text-xs font-bold flex items-center gap-1.5 shadow-xl active:scale-95 transition-all"
+            className="cell-mobile-detail-button lg:hidden absolute top-3 right-3 z-20 px-3 py-1.5 rounded-full bg-[#f7f9f4] backdrop-blur-md border border-emerald-500/50 text-emerald-700 text-xs font-bold flex items-center gap-1.5 shadow-xl active:scale-95 transition-all"
             title="Mở danh sách và chi tiết bào quan"
           >
             <span>Bào quan ({organellesList.length})</span>
@@ -1193,7 +1183,7 @@ export default function PlantCellViewer({
           {selectedOrganelle && !infoVisible && (
             <div
               onClick={() => setMobileInfoOpen(true)}
-              className="lg:hidden absolute bottom-16 left-3 right-3 z-10 p-2.5 rounded-2xl bg-[#f7f9f4] backdrop-blur-md border border-emerald-500/40 shadow-2xl flex items-center justify-between gap-3 cursor-pointer active:scale-98 transition-all"
+              className="cell-mobile-summary lg:hidden absolute bottom-16 left-3 right-3 z-10 p-2.5 rounded-2xl bg-[#f7f9f4] backdrop-blur-md border border-emerald-500/40 shadow-2xl flex items-center justify-between gap-3 cursor-pointer active:scale-98 transition-all"
             >
               <div className="flex items-center gap-2.5 min-w-0">
                 <span

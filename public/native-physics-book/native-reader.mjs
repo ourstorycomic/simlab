@@ -141,6 +141,10 @@ try {
     if (!module.loadLessons) { previewChapters = module.LESSONS || []; return module; }
     return { ...module, async loadLessons(...args) {
       previewChapters = await module.loadLessons(...args);
+      if (subject === "physics") {
+        const {useAuthoredPhysicsModels} = await import("./authored-physics.mjs");
+        useAuthoredPhysicsModels(previewChapters);
+      }
       return previewChapters;
     } };
   } };
@@ -177,10 +181,6 @@ try {
   installReaderView(stage);
   installReaderAutoplay(stage);
   installModelMotion(stage);
-  if (subject === "physics") {
-    const {installPhysicsDesign} = await import("./physics-design.mjs");
-    installPhysicsDesign(stage);
-  }
   stage.getPaperPreview = createPaperPreview(previewChapters, subjectBook, () => location.hash.slice(routeBase.length));
   installPaperContent(stage);
   // Hosted readers already provide a full-size reading sheet. Keep one book

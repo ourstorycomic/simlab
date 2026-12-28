@@ -250,3 +250,11 @@
     min-height: 420px;
   }
 }
+.anatomy-viewer .atlas-systems-panel button,.anatomy-viewer .atlas-details-panel button {min-height:42px;line-height:1.5;}
+.anatomy-viewer .atlas-systems-panel p,.anatomy-viewer .atlas-details-panel p {font-size:14px;line-height:1.75;overflow-wrap:anywhere;}
+.anatomy-viewer .atlas-systems-panel input[type="search"] {min-height:42px;font-size:14px;}
+.anatomy-viewer .atlas-details-panel dl {display:grid;gap:12px;}
+.anatomy-viewer .atlas-details-panel dd {font-size:14px;line-height:1.7;white-space:normal;}
+.atlas-workspace-toolbar .ui-button {min-height:40px;font-size:12px!important;}
+@media(min-width:1150px){.anatomy-viewer .atlas-systems-panel {width:300px!important;}.anatomy-viewer .atlas-details-panel {width:340px!important;}}
+@media(max-width:640px){.atlas-workspace-toolbar {align-items:stretch;}.atlas-workspace-tools {flex-wrap:wrap;}.atlas-workspace-tools .ui-button {flex:1 1 auto;}.atlas-navigation-dock {gap:10px!important;padding:12px!important;}.atlas-view-controls button {min-height:40px;}}

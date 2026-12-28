@@ -158,8 +158,7 @@ const context = createContext({
     setItem: (key, value) => memory.set(key, value),
     removeItem: (key) => memory.delete(key),
   },
-  // Decode real GLB geometry and local Meshopt WASM. Image bitmap pixels are a
-  // placeholder in this test; it makes no GPU or texture appearance claim.
+  // Legacy image fixtures remain available; active book specimens must not fetch GLB.
   createImageBitmap: async () => ({ width: 1, height: 1, close() {} }),
   Image: class {
     height = 1;
@@ -172,6 +171,7 @@ const context = createContext({
     const raw = typeof input === "string" ? input : input.url || String(input);
     if (raw.startsWith("blob:")) return fetch(raw);
     const url = new URL(raw, "http://simlab.test/native-physics-book/");
+    assert.ok(!/\.glb$/i.test(url.pathname),"authored book specimens do not load external model geometry");
     const file = url.pathname.startsWith("/native-physics-book/")
       ? new URL(url.pathname.slice("/native-physics-book/".length), base)
       : new URL(url.pathname.slice(1), publicBase);
@@ -947,7 +947,7 @@ for (const book of catalog.books) {
         });
         assert.ok(
           vertices > 1000,
-          `${lesson.id}: real compressed GLB decoded, not a placeholder (${vertices})`,
+          `${lesson.id}: original procedural specimen contains detailed geometry (${vertices})`,
         );
         modelVertices += vertices;
         assert.equal(ctx.group.userData.readerFixedSupport.parent, ctx.group,
@@ -1068,5 +1068,5 @@ assert.equal(
   false,
 );
 console.log(
-  `PASS shared native Chemistry/Biology: ${pageCount} distinct page activities (${customCount} new apparatus/microstructure scenes), model-dependent controls, objectives, choice/sequence feedback, real 3D handle drag with camera isolation and cleanup; four GLB specimens decoded (${modelVertices} vertices). Geometry budgets, finite transforms and exact-page resume passed. GPU appearance still needs browser validation.`,
+  `PASS shared native Chemistry/Biology: ${pageCount} distinct page activities (${customCount} new apparatus/microstructure scenes), model-dependent controls, objectives, choice/sequence feedback, real 3D handle drag with camera isolation and cleanup; procedural biological specimens generated (${modelVertices} vertices). Geometry budgets, finite transforms and exact-page resume passed. GPU appearance still needs browser validation.`,
 );

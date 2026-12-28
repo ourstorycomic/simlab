@@ -81,3 +81,8 @@
     padding: 7px;
   }
 }
+.bio-hotspot-target {min-width:44px;min-height:44px;border-radius:50%;touch-action:manipulation;}
+.bio-hotspot-target:focus-visible {outline:3px solid #1f765c;outline-offset:3px;}
+.bio-hotspot-dot {box-shadow:0 0 0 5px #ffffff80,0 0 0 8px #257fa630,0 2px 8px #173d4b40;}
+.bio-hotspot-halo {position:absolute;inset:-7px;border:2px solid #fff9;border-radius:50%;pointer-events:none;}
+.bio-hotspot-target[aria-pressed="true"] .bio-hotspot-dot {box-shadow:0 0 0 6px #e6fff5cc,0 0 0 10px #23816066,0 2px 8px #173d4b40;}

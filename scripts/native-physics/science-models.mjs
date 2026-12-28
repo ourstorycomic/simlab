@@ -1,13 +1,10 @@
 import * as THREE from "three";
-import { GLTFLoader } from "./vendor/science/loaders/GLTFLoader.js";
-import { MeshoptDecoder } from "./vendor/science/meshopt_decoder.module.js";
+import {authoredBiological} from "./authored-biology.mjs";
 import { label } from "./js/engine/sketch.js";
-import { beaker } from "./js/mon/vat-li/vl-lab.js";
+import {authoredBeaker as beaker} from "./authored-vessel.mjs";
 import { rangeCtl } from "./js/mon/vat-li/vl-ui.js";
 import { escapeHtml as e } from "./science-book.mjs";
 
-const models = new Map();
-const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const colors = {
   blue: 0x427da5,
   copper: 0xb26d46,
@@ -573,132 +570,5 @@ function osmosis(root, value) {
   };
 }
 function biological(ctx, lesson, root, value, clock, view) {
-  const status = label("Đang tải mô hình chi tiết…", { h: 0.22 });
-  status.position.set(0, 1.3, 0);
-  root.add(status);
-  let model = null;
-  const annotations = [];
-  const load = () => {
-    if (!models.has(lesson.model))
-      models.set(
-        lesson.model,
-        loader.loadAsync(lesson.model).catch((error) => {
-          models.delete(lesson.model);
-          throw error;
-        }),
-      );
-    return models.get(lesson.model);
-  };
-  load()
-    .then((gltf) => {
-      if (!ctx.alive) return;
-      root.remove(status);
-      status.material.map.dispose();
-      status.material.dispose();
-      const clone = gltf.scene.clone(true);
-      // Native page disposal owns these instances; cached source data stays intact.
-      clone.traverse((o) => {
-        if (o.isMesh) {
-          o.geometry = o.geometry.clone();
-          o.material = Array.isArray(o.material)
-            ? o.material.map((m) => m.clone())
-            : o.material.clone();
-          for (const m of Array.isArray(o.material)
-            ? o.material
-            : [o.material]) {
-            for (const v of Object.values(m))
-              if (v?.isTexture) v.userData.shared = true;
-          }
-          o.castShadow = o.receiveShadow = true;
-        }
-      });
-      const box = new THREE.Box3().setFromObject(clone),
-        center = box.getCenter(new THREE.Vector3()),
-        size = box.getSize(new THREE.Vector3());
-      const scale = Math.min(3.7 / size.x, 2.65 / size.y, 3.5 / size.z);
-      const normalized = new THREE.Group();
-      normalized.scale.setScalar(scale);
-      clone.position.copy(center).negate();
-      normalized.add(clone);
-      const spin = new THREE.Group();
-      spin.position.y = (size.y * scale) / 2;
-      spin.userData.halfHeight = (size.y * scale) / 2;
-      spin.add(normalized);
-      ctx.add(spin, { parent: root });
-      model = spin;
-      lesson.hotspots.forEach((point, i) => {
-        const position = point.position
-          ? new THREE.Vector3(...point.position)
-              .sub(center)
-              .multiplyScalar(scale)
-          : new THREE.Vector3(i ? 0.6 : -0.6, 0.5 - i * 0.6, 0.6);
-        const marker = ball(0.075, 0x438c80, position.toArray());
-        const tag = label(String(i + 1), { h: 0.15 });
-        tag.position.y = 0.1;
-        marker.add(tag);
-        marker.userData.onPick = () =>
-          ctx.info(point.label, e(point.description));
-        marker.userData.hoverLabel = point.label;
-        spin.add(marker);
-        const annotation = label(point.label, {
-          h: 0.14,
-          bg: "#fffdf5",
-          border: "#8ca88d",
-        });
-        annotation.name = "science-annotation";
-        annotation.position.copy(position);
-        annotation.position.y += 0.25;
-        annotation.visible = view() === "labels";
-        spin.add(annotation);
-        annotations.push(annotation);
-      });
-      ctx.stage.refitSoon(ctx.wait + 1300);
-      ctx.stage.invalidatePicking?.();
-    })
-    .catch((failure) => {
-      console.error(`Không tải được model ${lesson.model}:`, failure);
-      if (!ctx.alive) return;
-      root.remove(status);
-      const error = label("Chưa tải được mô hình · Bấm Thử lại", { h: 0.2 });
-      error.position.set(0, 1, 0);
-      root.add(error);
-      ctx.controls([
-        {
-          label: "Thử tải lại mô hình",
-          primary: true,
-          onClick: () => {
-            location.reload();
-          },
-        },
-      ]);
-      ctx.info(
-        "Mô hình chưa tải được",
-        "Nội dung và câu hỏi vẫn đọc được. Kiểm tra kết nối rồi chọn Thử tải lại mô hình.",
-      );
-    });
-  return {
-    update() {
-      annotations.forEach((annotation) => {
-        annotation.visible = view() === "labels";
-      });
-      if (model && ["plant", "animal"].includes(lesson.scene)) {
-        const z = value();
-        model.scale.setScalar(z);
-        model.position.y = model.userData.halfHeight * z;
-      }
-    },
-    animate(dt) {
-      if (!model) return;
-      const pulse =
-        lesson.scene === "heart"
-          ? 1 + 0.025 * Math.sin(((clock() * value()) / 60) * Math.PI * 2)
-          : lesson.scene === "lungs"
-            ? 1 + 0.045 * Math.sin(((clock() * value()) / 60) * Math.PI * 2)
-            : 1;
-      if (["heart", "lungs"].includes(lesson.scene)) {
-        model.scale.setScalar(pulse);
-        model.position.y = model.userData.halfHeight * pulse;
-      } else model.rotation.y += dt * 0.18;
-    },
-  };
+  return authoredBiological(ctx, lesson, root, value, clock, view);
 }

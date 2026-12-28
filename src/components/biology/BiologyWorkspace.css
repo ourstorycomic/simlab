@@ -560,3 +560,29 @@
     padding: 7px;
   }
 }
+.biology-loading {position:absolute;inset:0;z-index:35;display:grid;place-items:center;background:#f7faf8;padding:24px;}
+.biology-loading > div {width:min(420px,100%);padding:28px;border:1px solid #d2e0d8;background:white;border-radius:8px;}
+.biology-loading-label {font-size:11px;letter-spacing:.08em;color:#527063;}
+.biology-loading h2 {font-size:21px;line-height:1.4;margin:10px 0 22px;color:#173e32;}
+.biology-loading progress {display:block;width:100%;height:7px;accent-color:#24795b;border:0;border-radius:0;}
+.biology-loading p {font-size:14px;line-height:1.6;margin:15px 0 8px;color:#365b4b;}
+.biology-loading small {font-size:13px;line-height:1.7;color:#697d73;display:block;}
+.organ-inspector-scroll {scrollbar-gutter:stable;overscroll-behavior:contain;}
+.organ-inspector-scroll p {font-size:14px;line-height:1.8;overflow-wrap:anywhere;}
+.organ-structure-list button {min-height:48px;padding:12px;gap:12px;border-radius:5px;}
+.organ-structure-list button > span:nth-child(2) {font-size:14px;line-height:1.5;white-space:normal;text-align:left;}
+.organ-structure-list button[aria-pressed="true"] {background:#e5f2ea;border-color:#428164;color:#174e37;box-shadow:inset 3px 0 #287654;}
+.cell-details-panel > .custom-scrollbar {scrollbar-gutter:stable;overscroll-behavior:contain;}
+.cell-details-panel p,.cell-details-panel dd {font-size:14px;line-height:1.8;white-space:normal;overflow-wrap:anywhere;}
+.cell-structure-button {min-height:48px;border-radius:5px!important;padding:11px 12px!important;font-size:13px!important;gap:12px;}
+.cell-structure-button > div {white-space:normal;line-height:1.55;}
+.cell-structure-button[aria-pressed="true"] {border-color:#4e8d6f;background:#e8f4ec;}
+@media(min-width:1024px){.cell-specimen-workspace > .cell-details-panel {width:clamp(320px,27vw,390px);}.organ-study-workspace {grid-template-columns:218px minmax(0,1fr) clamp(310px,25vw,390px);}.organ-inspector {width:100%;min-width:0;}}
+@media(max-width:639px){
+  .cell-selection-badge {max-width:calc(100% - 24px);top:12px!important;left:12px!important;border-radius:5px!important;box-shadow:none!important;}
+  .cell-selection-badge span {font-size:12px;line-height:1.5;white-space:normal;}
+  .cell-mobile-detail-button {top:52px!important;right:12px!important;min-height:40px;border-radius:5px!important;box-shadow:none!important;}
+  .cell-mobile-summary {display:none!important;}
+  .biology-workspace-actions .ui-button,.cell-view-toolbar .ui-button {font-size:12px!important;min-height:40px;}
+  .cell-details-panel {max-height:84dvh;top:auto!important;bottom:0;border-radius:12px 12px 0 0;box-shadow:0 -8px 30px #183e3020;}
+}

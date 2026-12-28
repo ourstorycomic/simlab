@@ -660,7 +660,9 @@ function Model({
           <div className="relative group">
             <button
               type="button"
-              className="p-3 -m-3 flex items-center justify-center cursor-pointer focus:outline-none"
+              className="bio-hotspot-target p-3 -m-3 flex items-center justify-center cursor-pointer focus:outline-none"
+              aria-label={`Xem cấu trúc ${hotspot.label}`}
+              aria-pressed={activeHotspot === hotspot.id}
               onClick={(e) => {
                 e.stopPropagation();
                 setActiveHotspot(hotspot.id);
@@ -679,7 +681,7 @@ function Model({
               }}
             >
               <div
-                className={`w-4 h-4 rounded-full border-2 border-white shadow-md transition-all duration-300 ${
+                className={`bio-hotspot-dot relative w-4 h-4 rounded-full border-2 border-white shadow-md transition-all duration-200 ${
                   activeHotspot === hotspot.id
                     ? "bg-emerald-500 scale-125"
                     : hotspot.isInternal
@@ -688,7 +690,7 @@ function Model({
                 }`}
               >
                 <div
-                  className={`absolute inset-0 rounded-full animate-ping opacity-40 ${hotspot.isInternal ? "bg-amber-400" : "bg-blue-400"}`}
+                  className="bio-hotspot-halo"
                 ></div>
               </div>
             </button>
