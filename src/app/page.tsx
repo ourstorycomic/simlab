@@ -259,6 +259,12 @@ function SpecimenDrawing({ kind }: { kind: string }) {
 export default function Home() {
   const root = useRef<HTMLDivElement>(null);
   const [method, setMethod] = useState(0);
+  const [user, setUser] = useState<User | null>(null);
+  useEffect(() => {
+    const refresh = () => setUser(getCurrentUser());
+    refresh();
+    return onDataChange(refresh);
+  }, []);
   useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) =>
@@ -514,12 +520,12 @@ export default function Home() {
               </li>
             </ul>
             <div className="classroom-actions">
-              <Link className="home-primary" href="/dashboard/teacher">
-                Không gian giáo viên <ArrowUpRight size={16} />
+              <Link className="home-primary" href={`/dashboard/${user?.role || "teacher"}`}>
+                {user?.role === "student" ? "Bài tập của tôi" : "Không gian giáo viên"} <ArrowUpRight size={16} />
               </Link>
-              <Link className="home-text-link" href="/dashboard/student">
+              {!user && <Link className="home-text-link" href="/dashboard/student">
                 Tôi là học sinh <ArrowRight size={15} />
-              </Link>
+              </Link>}
             </div>
           </div>
         </section>

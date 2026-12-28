@@ -14,29 +14,29 @@ import {
   Play,
   UserRound,
 } from "lucide-react";
-import { getCurrentUser, logout, onDataChange, type User } from "@/lib/storage";
+import { getCurrentUser, onDataChange, type User } from "@/lib/storage";
 
 type Audience = "student" | "teacher";
 
 export default function HeroStart() {
   const router = useRouter();
-  const [audience, setAudience] = useState<Audience>("student");
+  const [guestAudience, setAudience] = useState<Audience>("student");
   const [user, setUser] = useState<User | null>(null);
+  const [authReady, setAuthReady] = useState(false);
+  const audience = user?.role ?? guestAudience;
   useEffect(() => {
     const update = () => {
       const current = getCurrentUser();
       setUser(current);
-      if (current) setAudience(current.role);
+      setAuthReady(true);
     };
     update();
     return onDataChange(update);
   }, []);
-  const switchAccount = !!user && user.role !== audience;
   const enterWorkspace = () => {
-    if (switchAccount) logout();
     router.push(
-      user && !switchAccount
-        ? `/dashboard/${audience}`
+      user
+        ? `/dashboard/${user.role}`
         : `/login?role=${audience}`,
     );
   };
@@ -46,7 +46,7 @@ export default function HeroStart() {
       <p className="home-eyebrow">
         <span className="home-signal" /> PHÒNG THỰC HÀNH DÀNH CHO NHÀ TRƯỜNG
       </p>
-      <div
+      {authReady && !user && <div
         className="audience-switch"
         role="group"
         aria-label="Bạn sử dụng SimLab với vai trò nào?"
@@ -57,7 +57,7 @@ export default function HeroStart() {
         <button aria-pressed={teacher} onClick={() => setAudience("teacher")}>
           <GraduationCap size={16} /> Tôi là giáo viên
         </button>
-      </div>
+      </div>}
       <h1>
         {teacher ? (
           <>
@@ -82,9 +82,7 @@ export default function HeroStart() {
         {teacher ? (
           <button className="home-primary" onClick={enterWorkspace}>
             <GraduationCap size={17} />
-            {switchAccount
-              ? "Đổi sang tài khoản giáo viên"
-              : user
+            {user
                 ? "Vào không gian giáo viên"
                 : "Đăng nhập để giao bài"}
             <ArrowRight size={16} />
@@ -110,9 +108,7 @@ export default function HeroStart() {
         ) : (
           <button className="home-secondary" onClick={enterWorkspace}>
             <BookOpen size={16} />
-            {switchAccount
-              ? "Đổi sang tài khoản học sinh"
-              : user
+            {user
                 ? "Bài tập của tôi"
                 : "Vào lớp học"}
           </button>
@@ -120,11 +116,11 @@ export default function HeroStart() {
       </div>
       {!teacher && <Link href="/books" className="hero-book-entry"><BookOpen size={18}/><span><b>Sách tương tác Hóa · Lý · Sinh</b><small>Đọc bài và chạm vào mô hình để hiểu.</small></span><ArrowRight size={17}/></Link>}
       <p className="hero-action-hint">
-        {switchAccount
-          ? `Bạn đang dùng tài khoản ${user?.role === "teacher" ? "giáo viên" : "học sinh"}. Nút đổi tài khoản sẽ đưa bạn đến trang đăng nhập.`
-          : teacher
+        {teacher
             ? "Tạo lớp → Giao bài thực hành → Theo dõi kết quả"
-            : "Chọn Hóa, Lý hoặc Sinh · Có bài mẫu để làm quen · Không cần đăng nhập"}
+            : user
+              ? "Chọn môn để thực hành · Mở Bài tập của tôi để xem nhiệm vụ được giao"
+              : "Chọn Hóa, Lý hoặc Sinh · Có bài mẫu để làm quen · Không cần đăng nhập"}
       </p>
       {!teacher && (
         <div className="hero-subject-shortcuts">

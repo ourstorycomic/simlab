@@ -128,7 +128,7 @@ export default function GlobalAIChatWidget() {
     <aside aria-label="Hộp thoại hỏi đáp AI" className="fixed bottom-6 right-6 z-50 flex flex-col items-end select-none">
       {/* ─── HỘP THƯ NHỎ (CHAT BOX POPUP) ─── */}
       {isOpen && (
-        <div ref={floating.cardRef} role="dialog" aria-label="Trợ lý học tập AI" style={floating.position ? { position: "fixed", left: floating.position.x, top: floating.position.y } : undefined} className="product-chat-card bg-white border rounded-lg flex flex-col mb-3 overflow-hidden text-slate-900">
+        <div id="global-ai-chat-dialog" ref={floating.cardRef} role="dialog" aria-label="Trợ lý học tập AI" style={floating.position ? { position: "fixed", left: floating.position.x, top: floating.position.y } : undefined} className="product-chat-card bg-white border rounded-lg flex flex-col mb-3 overflow-hidden text-slate-900">
           <button {...floating.handle} className="product-chat-move" aria-label="Di chuyển hộp trợ giúp; dùng phím mũi tên hoặc kéo">Kéo để di chuyển · Dùng phím mũi tên khi chọn thanh này</button>
           {/* Header */}
           <div className="px-4 py-3 bg-slate-50    border-b border-slate-200 flex items-center justify-between">
@@ -280,13 +280,15 @@ export default function GlobalAIChatWidget() {
           setIsOpen(!isOpen);
           setUnreadAlert(false);
         }}
-        aria-label="Mở Trợ Lý AI SimLab"
+        aria-label={isOpen ? "Đóng Trợ Lý AI SimLab" : "Mở Trợ Lý AI SimLab"}
+        aria-expanded={isOpen}
+        aria-controls={isOpen ? "global-ai-chat-dialog" : undefined}
+        title={isOpen ? "Đóng trợ giúp" : "Trợ giúp"}
         className="product-chat-trigger relative group"
       >
         <div className="flex items-center justify-center transition-transform duration-300 group-hover:scale-110">
-          {isOpen ? <X className="w-4 h-4" /> : <BookOpen className="w-4 h-4" />}
+          {isOpen ? <X className="w-5 h-5" /> : <BookOpen className="w-5 h-5" />}
         </div>
-        <span>Trợ giúp</span>
 
         {/* Chấm thông báo có tin mới */}
         {unreadAlert && !isOpen && (
@@ -296,12 +298,6 @@ export default function GlobalAIChatWidget() {
           </span>
         )}
 
-        {/* Tooltip khi rê chuột */}
-        {!isOpen && (
-          <span className="absolute right-16 px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-800 text-xs whitespace-nowrap shadow-sm opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none">
-            Trợ lý AI SimLab (Toán • Lý • Hóa • Sinh • Văn)
-          </span>
-        )}
       </button>
     </aside>
   );
