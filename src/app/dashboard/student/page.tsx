@@ -1,4 +1,5 @@
 "use client";
+import {answerCorrect, answerLabel} from "@/lib/assessment";
 import { WorkspaceGuide } from "@/components/workspace/GuideProvider";
 import { dashboardGuides } from "@/lib/guideCatalog";
 
@@ -824,7 +825,7 @@ export default function StudentDashboard() {
               []
             ).map((q, index) => {
               const answer = review.submission.answers[index];
-              const correct = answer === q.correctIndex;
+              const correct = answerCorrect(q, answer);
               return (
                 <section
                   key={index}
@@ -837,9 +838,7 @@ export default function StudentDashboard() {
                     className={`text-xs ${correct ? "text-emerald-700" : "text-rose-600"}`}
                   >
                     Bạn chọn:{" "}
-                    {Number.isInteger(answer)
-                      ? q.options[answer] || "Chưa trả lời"
-                      : "Chưa trả lời"}{" "}
+                    {answerLabel(q, answer)}{" "}
                     · {correct ? "Chính xác" : "Chưa chính xác"}
                   </p>
                   {!correct && (

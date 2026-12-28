@@ -2662,6 +2662,18 @@ function getReactionCore(
     };
   }
 
+  if (pair("cacl2", "na2co3")) {
+    return {
+      type: "precipitation",
+      equation: "CaCl₂ + Na₂CO₃ → CaCO₃↓ + 2NaCl",
+      equationHtml: "CaCl₂ + Na₂CO₃ → CaCO₃↓ + 2NaCl",
+      description: "Ion calcium và carbonate tạo kết tủa calcium carbonate màu trắng.",
+      effects: [{type:"precipitate",intensity:"medium",duration:3000,targetColor:"#eeeeee"}],
+      products: ["caco3", "nacl"],
+      observations: ["Xuất hiện chất rắn trắng CaCO₃ trong dung dịch", "Không sinh khí trong bước trộn hai dung dịch này"],
+      heatChange: "none",
+    };
+  }
   // BaCl₂ / Ba(OH)₂ + Na₂CO₃ → BaCO₃↓ + ...
   if (pair("bacl2", "na2co3")) {
     return {

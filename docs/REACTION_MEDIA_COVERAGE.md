@@ -3,8 +3,8 @@
 Báo cáo sinh bằng `npm run audit:media`.
 
 - 84 video WebM lưu tại dự án, 109 nguồn YouTube phát qua trình phát của nhà cung cấp.
-- 142/182 cặp được mô tả có nguồn cùng cặp chất (31 nguồn tại dự án, 111 nguồn YouTube).
-- **40 cặp chưa có video đúng cặp**; giao diện ghi rõ và chỉ gợi ý video khác dưới nhãn tham khảo.
+- 142/183 cặp được mô tả có nguồn cùng cặp chất (31 nguồn tại dự án, 111 nguồn YouTube).
+- **41 cặp chưa có video đúng cặp**; giao diện ghi rõ và chỉ gợi ý video khác dưới nhãn tham khảo.
 - 10/14 trường hợp gia nhiệt có nguồn video.
 
 Các cặp đã được bộ quy tắc mô tả; không bao gồm cặp chưa có dữ liệu. Nguồn YouTube được đối chiếu tiêu đề, tác giả và metadata công khai; chưa kiểm tra toàn bộ nội dung phát lại. Cùng cặp chất vẫn cần đối chiếu nồng độ, trạng thái và thuốc thử bổ sung trong ghi chú video.
@@ -169,6 +169,7 @@ Có nguồn cùng cặp không có nghĩa mọi điều kiện đều trùng kh�
 | AgNO₃ + CuCl₂ | [AgNO₃ + CuCl₂](https://www.youtube.com/watch?v=o1ueorl2Wbc) | Nguồn HyperSquarePlasmid giới thiệu thí nghiệm Bạc Nitrat + Đồng(II) Clorua. Đối chiếu nồng độ, trạng thái, lượng chất và điều kiện trong video trước khi so sánh hiện tượng với mô phỏng. |
 | KMnO₄ + C₂H₄ | [Br₂ + C₂H₄ · C₂H₄ + KMnO₄](https://www.youtube.com/watch?v=RkPQS5iELLk) | Nguồn Hóa học ABC giới thiệu thí nghiệm Nước Brom + Khí Etilen, Khí Etilen + Kali Pemanganat. Video gồm nhiều phép thử ethylene; chọn phần Br₂ hoặc KMnO₄ tương ứng. |
 | Na₂CO₃ + BaCl₂ | [BaCl₂ + Na₂CO₃](https://www.youtube.com/watch?v=vZyDT0CJviM) | Nguồn Vũ Thị Lê giới thiệu thí nghiệm Bari Clorua + Natri Cacbonat. Đối chiếu nồng độ, trạng thái, lượng chất và điều kiện trong video trước khi so sánh hiện tượng với mô phỏng. |
+| Na₂CO₃ + CaCl₂ | **Chưa có video đúng cặp** | — |
 | BaCl₂ + Na₂SO₄ | [BaCl₂ + Na₂SO₄](https://www.youtube.com/watch?v=HHctVwfKwVs) | Nguồn Vũ Thị Lê giới thiệu thí nghiệm Bari Clorua + Natri Sunfat. Đối chiếu nồng độ, trạng thái, lượng chất và điều kiện trong video trước khi so sánh hiện tượng với mô phỏng. |
 | Pb(NO₃)₂ + KI | [Kết tủa và tinh thể mưa vàng](https://commons.wikimedia.org/wiki/File:Golden_rain_demonstration.webm) | Mưa vàng còn có bước hòa tan nóng và làm nguội; không chỉ là trộn hai dung dịch. |
 | KI + Cl₂ | [Cl₂ + KI](https://www.youtube.com/watch?v=pttqoyl4tCc) | Nguồn HÓA HỌC CƠ BẢN giới thiệu thí nghiệm Khí Clo + Kali Iodua. Đối chiếu nồng độ, trạng thái, lượng chất và điều kiện trong video trước khi so sánh hiện tượng với mô phỏng. |

@@ -42,6 +42,8 @@ import {
   type ClassRoom,
   type Submission,
 } from "@/lib/storage";
+import AssignmentQuestionEditor from "@/components/AssignmentQuestionEditor";
+import {answerCorrect, questionValid} from "@/lib/assessment";
 import { experiments, type QuizQuestion } from "@/lib/experiments";
 import {
   exportCSV,
@@ -213,7 +215,7 @@ export default function TeacherDashboard() {
       customEnabled &&
       (!customQuiz.length ||
         customQuiz.some(
-          (q) => !q.question.trim() || q.options.some((o) => !o.trim()),
+          (q) => !questionValid(q),
         ))
     ) {
       setError(
@@ -303,7 +305,7 @@ export default function TeacherDashboard() {
               ...questions
                 .filter(
                   (question, i) =>
-                    submission.answers[i] !== question.correctIndex,
+                    !answerCorrect(question, submission.answers[i]),
                 )
                 .map((question) => question.question),
             ],
@@ -1179,6 +1181,7 @@ export default function TeacherDashboard() {
                   onChange={(e) => {
                     setAssignmentClass(e.target.value);
                     setExperimentId("");
+                    setCustomQuiz([]);
                   }}
                   required
                 >
@@ -1199,7 +1202,7 @@ export default function TeacherDashboard() {
               Thí nghiệm
               <select
                 value={experimentId}
-                onChange={(e) => setExperimentId(e.target.value)}
+                onChange={(e) => {setExperimentId(e.target.value);setCustomQuiz([]);}}
                 required
               >
                 <option value="">Chọn thí nghiệm</option>
@@ -1243,9 +1246,9 @@ export default function TeacherDashboard() {
                 placeholder="Mục tiêu và kết quả cần đạt..."
               />
             </label>
-            <details className="mb-4">
+            <details className="mb-4" open>
               <summary className="text-xs text-slate-500 cursor-pointer mb-3">
-                Tiêu chí an toàn và câu hỏi riêng
+                Soạn phiếu đánh giá và tiêu chí an toàn
               </summary>
               <label className="form-field">
                 Tiêu chí an toàn
@@ -1263,117 +1266,7 @@ export default function TeacherDashboard() {
                 />{" "}
                 Sử dụng bộ câu hỏi riêng
               </label>
-              {customEnabled && (
-                <>
-                  {customQuiz.map((q, index) => (
-                    <div className="quiz-editor" key={index}>
-                      <div className="flex justify-between items-center mb-3">
-                        <strong className="text-xs">Câu {index + 1}</strong>
-                        <button
-                          type="button"
-                          className="icon-button"
-                          aria-label={`Xóa câu ${index + 1}`}
-                          onClick={() =>
-                            setCustomQuiz(
-                              customQuiz.filter((_, i) => i !== index),
-                            )
-                          }
-                        >
-                          <Trash2 size={14} />
-                        </button>
-                      </div>
-                      <label className="form-field">
-                        Nội dung câu hỏi
-                        <input
-                          value={q.question}
-                          onChange={(e) =>
-                            setCustomQuiz(
-                              customQuiz.map((item, i) =>
-                                i === index
-                                  ? { ...item, question: e.target.value }
-                                  : item,
-                              ),
-                            )
-                          }
-                        />
-                      </label>
-                      <div className="quiz-options">
-                        {q.options.map((option, oi) => (
-                          <label key={oi}>
-                            <input
-                              type="radio"
-                              name={`answer-${index}`}
-                              checked={q.correctIndex === oi}
-                              aria-label={`Đáp án đúng ${String.fromCharCode(65 + oi)} câu ${index + 1}`}
-                              onChange={() =>
-                                setCustomQuiz(
-                                  customQuiz.map((item, i) =>
-                                    i === index
-                                      ? { ...item, correctIndex: oi }
-                                      : item,
-                                  ),
-                                )
-                              }
-                            />
-                            <input
-                              type="text"
-                              placeholder={`Đáp án ${String.fromCharCode(65 + oi)}`}
-                              aria-label={`Lựa chọn ${String.fromCharCode(65 + oi)} câu ${index + 1}`}
-                              value={option}
-                              onChange={(e) =>
-                                setCustomQuiz(
-                                  customQuiz.map((item, i) =>
-                                    i === index
-                                      ? {
-                                          ...item,
-                                          options: item.options.map((o, j) =>
-                                            j === oi ? e.target.value : o,
-                                          ),
-                                        }
-                                      : item,
-                                  ),
-                                )
-                              }
-                            />
-                          </label>
-                        ))}
-                      </div>
-                      <label className="form-field mt-3">
-                        Giải thích
-                        <input
-                          value={q.explanation}
-                          onChange={(e) =>
-                            setCustomQuiz(
-                              customQuiz.map((item, i) =>
-                                i === index
-                                  ? { ...item, explanation: e.target.value }
-                                  : item,
-                              ),
-                            )
-                          }
-                        />
-                      </label>
-                    </div>
-                  ))}
-                  <button
-                    type="button"
-                    className="ui-button ui-button-small"
-                    onClick={() =>
-                      setCustomQuiz([
-                        ...customQuiz,
-                        {
-                          question: "",
-                          options: ["", "", "", ""],
-                          correctIndex: 0,
-                          explanation: "",
-                        },
-                      ])
-                    }
-                  >
-                    <Plus size={14} /> Thêm câu hỏi
-                  </button>
-                </>
-              )}
+              {customEnabled && <AssignmentQuestionEditor experiment={selectedExperiment} questions={customQuiz} onChange={setCustomQuiz}/>}
             </details>
             <div className="form-actions">
               <button

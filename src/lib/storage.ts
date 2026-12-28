@@ -3,6 +3,7 @@
 // Dữ liệu được cache trong memory, đồng bộ ngầm với Supabase qua các helper async.
 
 import { supabase } from "./supabase";
+import type { QuizQuestion } from "./experiments";
 
 export type Role = "teacher" | "student";
 
@@ -38,7 +39,7 @@ export interface Assignment {
   dueDate?: string;
   targetCondition?: string;
   safetyRubric?: string[];
-  customQuiz?: any[];
+  customQuiz?: QuizQuestion[];
   createdAt: number;
 }
 
@@ -51,7 +52,7 @@ export interface Submission {
   processScore: number;
   safetyErrors: string[];
   actionsLog: string[];
-  answers: number[];
+  answers: (number | string)[];
   submittedAt: number;
   feedback?: string;
 }
@@ -506,7 +507,7 @@ export function getAssignments(): Assignment[] { return [...store.assignments]; 
 
 export function createAssignment(data: {
   classId: string; teacherId: string; experimentId: string; title: string;
-  dueDate?: string; targetCondition?: string; safetyRubric?: string[]; customQuiz?: any[];
+  dueDate?: string; targetCondition?: string; safetyRubric?: string[]; customQuiz?: QuizQuestion[];
 }): Assignment {
   const a: Assignment = {
     id: uid("a"), classId: data.classId, teacherId: data.teacherId,
@@ -548,7 +549,7 @@ export function getSubmissions(): Submission[] { return [...store.submissions]; 
 
 export function submitAssignment(data: {
   assignmentId: string; studentId: string; correctCount: number; totalQuestions: number;
-  answers: number[]; processScore: number; safetyErrors: string[]; actionsLog: string[];
+  answers: (number | string)[]; processScore: number; safetyErrors: string[]; actionsLog: string[];
 }): Submission {
   const now = Date.now();
   const existingIdx = store.submissions.findIndex(

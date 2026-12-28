@@ -177,6 +177,10 @@ try {
   installReaderView(stage);
   installReaderAutoplay(stage);
   installModelMotion(stage);
+  if (subject === "physics") {
+    const {installPhysicsDesign} = await import("./physics-design.mjs");
+    installPhysicsDesign(stage);
+  }
   stage.getPaperPreview = createPaperPreview(previewChapters, subjectBook, () => location.hash.slice(routeBase.length));
   installPaperContent(stage);
   // Hosted readers already provide a full-size reading sheet. Keep one book
@@ -209,6 +213,8 @@ try {
   installReaderInteractions(stage, parent !== window ? send : null);
   installModelManipulation(stage);
   installPageDrag(stage);
+  const {installReaderFreelook} = await import("./reader-freelook.mjs");
+  installReaderFreelook(stage);
   let lastReported = "";
   const report = () => {
     const parts = location.hash
@@ -305,7 +311,7 @@ try {
         stage.flatPage.scrollIntoView({ behavior: "smooth", block: "start" });
       else {
         window.scrollTo({ top: 0, behavior: "smooth" });
-        stage.setView(stage.flat ? "model" : data.view);
+        stage.requestReaderView(stage.flat ? "model" : data.view);
       }
     }
     if (data.action === "scene" && ["desk", "none"].includes(data.scene)) {

@@ -10,6 +10,7 @@ import {
   ReactionResult,
 } from "../src/lib/reactions";
 import { experiments } from "../src/lib/experiments";
+import {questionValid} from "../src/lib/assessment";
 import { biologyResources } from "../src/lib/experimentResources";
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
@@ -108,13 +109,7 @@ for (const exp of experiments) {
     }
   }
   exp.quiz.forEach((question, index) => {
-    if (
-      !question.question.trim() ||
-      question.options.length < 2 ||
-      !Number.isInteger(question.correctIndex) ||
-      question.correctIndex < 0 ||
-      question.correctIndex >= question.options.length
-    ) {
+    if (!questionValid(question)) {
       errors.push(`[${exp.name}] Câu hỏi ${index + 1} không hợp lệ.`);
     }
   });

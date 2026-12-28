@@ -2,11 +2,11 @@
   "summary": {
     "localVideos": 84,
     "onlineVideos": 109,
-    "supportedPairs": 182,
+    "supportedPairs": 183,
     "pairsWithVideo": 142,
     "pairsWithLocalVideo": 31,
     "pairsWithOnlineVideo": 111,
-    "pairsMissingVideo": 40,
+    "pairsMissingVideo": 41,
     "heatingCases": 14,
     "heatingWithVideo": 10
   },
@@ -3105,6 +3105,26 @@
       "provider": "youtube",
       "match": "different-conditions",
       "note": "Nguồn Vũ Thị Lê giới thiệu thí nghiệm Bari Clorua + Natri Cacbonat. Đối chiếu nồng độ, trạng thái, lượng chất và điều kiện trong video trước khi so sánh hiện tượng với mô phỏng.",
+      "conditions": [
+        "Nhiệt độ phòng",
+        "Đun nóng",
+        "Axit đặc",
+        "Đặc + đun nóng",
+        "Có mồi"
+      ]
+    },
+    {
+      "id": "cacl2+na2co3",
+      "chemicals": "Na₂CO₃ + CaCl₂",
+      "names": "Natri Cacbonat + Canxi Clorua",
+      "equation": "CaCl₂ + Na₂CO₃ → CaCO₃↓ + 2NaCl",
+      "mediaStatus": "missing",
+      "videoTitle": null,
+      "videoUrl": null,
+      "sourceUrl": null,
+      "provider": null,
+      "match": null,
+      "note": null,
       "conditions": [
         "Nhiệt độ phòng",
         "Đun nóng",

@@ -1,4 +1,6 @@
 "use client";
+import AssessmentAnswerField from "./AssessmentAnswerField";
+import {answerComplete, answerCorrect, type AssessmentAnswer} from "@/lib/assessment";
 import {
   WorkspaceGuide,
   GuideButton,
@@ -50,7 +52,7 @@ export interface ScienceLabProps {
   assignment?: Assignment | null;
   studentId?: string | null;
   submitted?: Submission | null;
-  onSubmit?: (score: number, answers: number[], log: string[]) => void;
+  onSubmit?: (score: number, answers: AssessmentAnswer[], log: string[]) => void;
 }
 
 // ─── Biology Organ Definitions with Hotspots ───
@@ -1355,7 +1357,7 @@ export default function ScienceLab({
   // Quiz State
   const quizList = assignment?.customQuiz || experiment.quiz || [];
   const [selectedAnswers, setSelectedAnswers] = useState<
-    Record<number, number>
+    Record<number, AssessmentAnswer>
   >({});
   const [quizSubmitted, setQuizSubmitted] = useState<boolean>(!!submitted);
   const [score, setScore] = useState<number>(() => {
@@ -1367,19 +1369,19 @@ export default function ScienceLab({
     return 0;
   });
 
-  const handleSelectOption = (qIdx: number, optIdx: number) => {
+  const handleSelectOption = (qIdx: number, optIdx: AssessmentAnswer) => {
     if (quizSubmitted) return;
     setSelectedAnswers((prev) => ({ ...prev, [qIdx]: optIdx }));
   };
 
   const handleQuizSubmit = () => {
-    if (quizList.length === 0) return;
+    if (!quizList.length || quizSubmitted || quizList.some((q, i) => !answerComplete(q, selectedAnswers[i]))) return;
     let correct = 0;
-    const answerArr: number[] = [];
+    const answerArr: AssessmentAnswer[] = [];
     quizList.forEach((q, idx) => {
       const chosen = selectedAnswers[idx] ?? -1;
       answerArr.push(chosen);
-      if (chosen === q.correctIndex) correct++;
+      if (answerCorrect(q, chosen)) correct++;
     });
 
     const calculatedScore = Math.round((correct / quizList.length) * 10);
@@ -1761,7 +1763,7 @@ export default function ScienceLab({
               <div className="space-y-6">
                 {quizList.map((q: QuizQuestion, qIdx: number) => {
                   const selected = selectedAnswers[qIdx];
-                  const isCorrect = selected === q.correctIndex;
+                  const isCorrect = answerCorrect(q, selected);
                   return (
                     <div
                       key={qIdx}
@@ -1782,41 +1784,7 @@ export default function ScienceLab({
                         </h4>
                       </div>
 
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                        {q.options.map((opt: string, optIdx: number) => {
-                          const isChecked = selected === optIdx;
-                          let btnStyle =
-                            "bg-white border-slate-200 text-slate-700 hover:bg-white";
-                          if (quizSubmitted) {
-                            if (optIdx === q.correctIndex) {
-                              btnStyle =
-                                "bg-emerald-600/30 border-emerald-500 text-emerald-700 font-bold";
-                            } else if (isChecked && !isCorrect) {
-                              btnStyle =
-                                "bg-rose-600/30 border-rose-500 text-rose-700";
-                            }
-                          } else if (isChecked) {
-                            btnStyle =
-                              "bg-cyan-600 border-cyan-400 text-white font-bold";
-                          }
-
-                          return (
-                            <button
-                              key={optIdx}
-                              type="button"
-                              disabled={quizSubmitted}
-                              onClick={() => handleSelectOption(qIdx, optIdx)}
-                              className={`p-3 rounded-lg border text-left transition-all flex items-center gap-2.5 ${btnStyle}`}
-                            >
-                              <span className="w-5 h-5 rounded-full bg-white flex items-center justify-center font-bold text-[10px]">
-                                {String.fromCharCode(65 + optIdx)}
-                              </span>
-                              <span className="flex-1">{opt}</span>
-                            </button>
-                          );
-                        })}
-                      </div>
-
+                      <AssessmentAnswerField question={q} index={qIdx} answer={selected} finished={quizSubmitted} onChange={answer => handleSelectOption(qIdx, answer)}/>
                       {quizSubmitted && q.explanation && (
                         <div className="mt-3 p-3 bg-white border border-slate-200 rounded-lg text-xs text-slate-600">
                           <span className="font-bold text-amber-700 flex items-center gap-1.5 mb-1">
@@ -1835,11 +1803,11 @@ export default function ScienceLab({
                     <button
                       onClick={handleQuizSubmit}
                       disabled={
-                        Object.keys(selectedAnswers).length < quizList.length
+                        quizList.some((q, i) => !answerComplete(q, selectedAnswers[i]))
                       }
                       className="px-8 py-3 rounded-lg bg-slate-50     text-slate-900 font-bold text-sm transition-all shadow-sm shadow-cyan-500/20 disabled:opacity-50 disabled:cursor-not-allowed"
                     >
-                      {Object.keys(selectedAnswers).length < quizList.length
+                      {quizList.some((q, i) => !answerComplete(q, selectedAnswers[i]))
                         ? `Trả lời ${Object.keys(selectedAnswers).length}/${quizList.length}`
                         : "Nộp bài thí nghiệm"}
                     </button>

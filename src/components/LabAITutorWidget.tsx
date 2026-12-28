@@ -268,19 +268,18 @@ export default function LabAITutorWidget({
           setIsOpen(!isOpen);
           setHasAlert(false);
         }}
-        aria-label="Mở Trợ lý ảo AI Tutor"
+        aria-label={isOpen ? "Đóng trợ giảng Hóa học" : "Mở trợ giảng Hóa học"}
+        aria-expanded={isOpen}
+        title={isOpen ? "Đóng trợ giảng Hóa học" : "Mở trợ giảng Hóa học"}
         className="product-chat-trigger relative group"
       >
         <div className="flex items-center justify-center transition-transform duration-300 group-hover:scale-110">
           {isOpen ? <X className="w-6 h-6 text-slate-900" /> : <Bot className="w-6 h-6 text-slate-900" />}
         </div>
-        <span>Trợ giảng</span>
         {hasAlert && (
           <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-rose-500 border-2 border-slate-950 animate-bounce" />
         )}
-        <span className="absolute right-full mr-3 px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-900 text-[11px] font-semibold whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none shadow-md">
-          Trợ lý AI Tutor SGK 2018
-        </span>
+
       </button>
     </aside>
   );

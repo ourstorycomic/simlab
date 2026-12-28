@@ -133,6 +133,8 @@ for (const file of [
   "reader-interactions.mjs",
   "reader-observations.mjs",
   "reader-view.mjs",
+  "reader-freelook.mjs",
+  "physics-design.mjs",
   "reader-autoplay.mjs",
   "reader-control-dock.mjs",
   "desk-decor.mjs",

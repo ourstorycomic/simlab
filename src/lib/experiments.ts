@@ -2,7 +2,13 @@
 // Mỗi thí nghiệm mô tả cách bố trí hóa chất, hiện tượng quan sát được,
 // metadata chương trình SGK và bộ câu hỏi đánh giá.
 
+import {additionalExperiments} from "./additionalExperiments";
+
 export type QuizQuestion = {
+  kind?: "choice" | "equation" | "short";
+  /** Các cách viết khác được giáo viên chấp nhận cho đáp án nhập. */
+  acceptedAnswers?: string[];
+  caseSensitive?: boolean;
   question: string;
   options: string[];
   /** Chỉ số đáp án đúng (bắt đầu từ 0) */
@@ -47,6 +53,7 @@ export interface Experiment {
 }
 
 export const experiments: Experiment[] = [
+  ...additionalExperiments,
   // ════════════════════════════════════════════
   // VẬT LÝ (Physics)
   // ════════════════════════════════════════════

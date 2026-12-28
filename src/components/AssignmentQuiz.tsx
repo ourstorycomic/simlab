@@ -2,6 +2,8 @@
 import React, { useState } from "react";
 import { CheckCircle2, Send } from "lucide-react";
 import Modal from "./workspace/Modal";
+import AssessmentAnswerField from "./AssessmentAnswerField";
+import {answerComplete, answerCorrect, type AssessmentAnswer} from "@/lib/assessment";
 import type { Experiment, QuizQuestion } from "@/lib/experiments";
 import type { Submission } from "@/lib/storage";
 
@@ -14,7 +16,7 @@ interface AssignmentQuizProps {
   onSubmit: (
     correctCount: number,
     totalQuestions: number,
-    answers: number[],
+    answers: AssessmentAnswer[],
   ) => void;
   onClose: () => void;
 }
@@ -28,15 +30,15 @@ export default function AssignmentQuiz({
   onClose,
 }: AssignmentQuizProps) {
   const questions = customQuiz?.length ? customQuiz : experiment.quiz;
-  const [answers, setAnswers] = useState<number[]>(
+  const [answers, setAnswers] = useState<AssessmentAnswer[]>(
     initialSubmission?.answers || [],
   );
   const [finished, setFinished] = useState(!!initialSubmission);
   const answered = questions.filter((_, index) =>
-    Number.isInteger(answers[index]),
+    answerComplete(questions[index], answers[index]),
   ).length;
   const correct = questions.reduce(
-    (sum, q, index) => sum + Number(answers[index] === q.correctIndex),
+    (sum, q, index) => sum + Number(answerCorrect(q, answers[index])),
     0,
   );
   const score = questions.length
@@ -71,36 +73,7 @@ export default function AssignmentQuiz({
             <legend>
               <span>Câu {qi + 1}</span> {q.question}
             </legend>
-            <div className="assessment-options">
-              {q.options.map((option, oi) => (
-                <label
-                  key={oi}
-                  className={`assessment-choice ${answers[qi] === oi ? "is-selected" : ""} ${finished && oi === q.correctIndex ? "is-correct" : ""} ${finished && answers[qi] === oi && oi !== q.correctIndex ? "is-incorrect" : ""}`}
-                >
-                  <input
-                    type="radio"
-                    name={`question-${qi}`}
-                    value={oi}
-                    checked={answers[qi] === oi}
-                    disabled={finished}
-                    onChange={() =>
-                      setAnswers((previous) => {
-                        const next = [...previous];
-                        next[qi] = oi;
-                        return next;
-                      })
-                    }
-                  />
-                  <span className="choice-letter">
-                    {String.fromCharCode(65 + oi)}
-                  </span>
-                  <span>{option}</span>
-                  {finished && oi === q.correctIndex && (
-                    <CheckCircle2 size={16} />
-                  )}
-                </label>
-              ))}
-            </div>
+            <AssessmentAnswerField question={q} index={qi} answer={answers[qi]} finished={finished} onChange={answer => setAnswers(previous => {const next = [...previous]; next[qi] = answer; return next;})}/>
             {finished && q.explanation && (
               <p className="assessment-explanation">{q.explanation}</p>
             )}

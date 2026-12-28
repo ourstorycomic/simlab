@@ -38,7 +38,7 @@ export default function ExperimentPanel({ open, onClose, onRun }: ExperimentPane
                         </div>
                         <div>
                             <h2 className="text-sm font-bold text-gray-800">Thí nghiệm mẫu</h2>
-                            <p className="text-[10px] text-gray-400">Chọn một thí nghiệm để thực hiện nhanh</p>
+                            <p className="text-[10px] text-gray-400">Chọn bài, tự chuẩn bị hóa chất và làm theo hướng dẫn</p>
                         </div>
                     </div>
                     <button
@@ -54,7 +54,7 @@ export default function ExperimentPanel({ open, onClose, onRun }: ExperimentPane
 
                 {/* Experiment list */}
                 <div className="p-4 space-y-3">
-                    {experiments.map((exp) => {
+                    {experiments.filter(exp => exp.subject === "chemistry").map((exp) => {
                         const style = BADGE_STYLES[exp.badge];
                         return (
                             <div

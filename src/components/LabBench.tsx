@@ -27,6 +27,8 @@ import {
   Submission,
   BadgeDef,
   getAssignmentById,
+  initStore,
+  onDataChange,
   getCurrentUser,
   getSubmission,
   submitAssignment,
@@ -35,6 +37,8 @@ import {
 import Beaker from "./Beaker";
 import ChemistryBenchWelcome from "./workspace/ChemistryBenchWelcome";
 import PracticeSteps from "./workspace/PracticeSteps";
+import GuidedChemistryPractice from "./workspace/GuidedChemistryPractice";
+import {practiceCanSubmit} from "@/lib/guidedPractice";
 import { chemistryNextStep } from "@/lib/practiceStarters";
 import PracticeFooter from "./workspace/PracticeFooter";
 import { ExperimentVideoLibrary } from "./ExperimentMedia";
@@ -180,6 +184,9 @@ export default function LabBench() {
   const [studentId, setStudentId] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState<Submission | null>(null);
   const [showQuiz, setShowQuiz] = useState(false);
+  const [guidedExperiment, setGuidedExperiment] = useState<Experiment | null>(null);
+  const [observation, setObservation] = useState("");
+  const loadedAssignment = useRef("");
 
   // Logging & Grading for MVP Requirements
   const [processScore, setProcessScore] = useState<number>(10);
@@ -420,6 +427,7 @@ export default function LabBench() {
   const prevChem2Ref = useRef<Chemical | null>(null);
   useEffect(() => {
     if (
+      !assignment && !guidedExperiment &&
       chemical1 &&
       chemical2 &&
       !activeReaction &&
@@ -434,10 +442,11 @@ export default function LabBench() {
       return () => clearTimeout(timer);
     }
     prevChem2Ref.current = chemical2;
-  }, [chemical2, chemical1, activeReaction, triggerReaction]);
+  }, [chemical2, chemical1, activeReaction, triggerReaction, assignment, guidedExperiment]);
 
   const handleReact = useCallback(() => {
     if (chemical1 && chemical2 && !activeReaction) {
+      setActionsLog(previous => [...previous, "Tự thực hiện: trộn hai chất và quan sát phản ứng"]);
       triggerReaction(chemical1, chemical2);
     }
   }, [chemical1, chemical2, activeReaction, triggerReaction]);
@@ -454,6 +463,11 @@ export default function LabBench() {
     tubeVisibleRef.current = false;
     prevChem2Ref.current = null;
     setSafetyModal(null);
+    setObservation("");
+    setActionsLog([]);
+    setSafetyErrors([]);
+    setProcessScore(10);
+    safetyAcceptedRef.current = false;
   }, []);
 
   const handleReplayReaction = useCallback(() => {
@@ -475,7 +489,7 @@ export default function LabBench() {
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       const key = e.key.toLowerCase();
-      if (key === "t") {
+      if (key === "t" && !assignment) {
         setShowExperiments((prev) => !prev);
       } else if (key === "l") {
         handleClearAll();
@@ -486,7 +500,7 @@ export default function LabBench() {
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, [handleClearAll]);
+  }, [handleClearAll, assignment]);
 
   const handleClearSlot = useCallback(
     (slot: 1 | 2) => {
@@ -538,6 +552,7 @@ export default function LabBench() {
     if (!displayChemical || activeReaction) return;
     const result = getHeatingReaction(displayChemical);
     if (!result) return;
+    setActionsLog(previous => [...previous, "Tự thực hiện: đốt nóng chất trên bàn"]);
     setLabStatus("reacting");
     setActiveReaction({ result, startTime: Date.now() });
     if (reactionTimerRef.current) clearTimeout(reactionTimerRef.current);
@@ -549,71 +564,65 @@ export default function LabBench() {
     (exp: Experiment) => {
       handleClearAll();
       setShowExperiments(false);
-      const chems = exp.chemicalIds
-        .map((id) => getChemicalById(id))
-        .filter((c): c is Chemical => c !== undefined && c !== null);
-      if (chems.length === 0) return;
-      setActionsLog([
-        `Mở thí nghiệm mẫu: ${exp.name}`,
-        ...chems.map(
-          (chemical) =>
-            `Thiết lập tự động: ${chemical.name} (${chemical.formula})`,
-        ),
-      ]);
-      setChemical1(chems[0]);
-      triggerPourAnim(chems[0]);
-      triggerTransaction(chems[0]);
-      if (chems.length > 1) setChemical2(chems[1]);
+      setGuidedExperiment(exp);
+      setActionsLog([`Bắt đầu tự thực hành: ${exp.name}`]);
     },
-    [handleClearAll, triggerPourAnim, triggerTransaction],
+    [handleClearAll],
   );
 
-  // ─── Chế độ bài tập: đọc /lab?assignment=... và tự chạy thí nghiệm được giao ───
+  // Chỉ mở nhiệm vụ; học sinh tự chuẩn bị và khởi động phản ứng.
   useEffect(() => {
+    let active = true;
     const assignmentId = searchParams.get("assignment");
     if (!assignmentId) {
-      setAssignment(null);
-      setSubmitted(null);
-      setStudentId(null);
-      const selected = experiments.find(
-        (e) => e.id === searchParams.get("experiment"),
-      );
+      loadedAssignment.current = "";
+      setAssignment(null); setSubmitted(null); setStudentId(null);
+      const selected = experiments.find(e => e.id === searchParams.get("experiment"));
       if (selected) runExperiment(selected);
       else {
+        setGuidedExperiment(null);
         const first = getChemicalById(searchParams.get("first") || "");
         const second = getChemicalById(searchParams.get("second") || "");
         if (first && second && first.id !== second.id) {
-          handleClearAll();
-          setChemical1(first);
-          setChemical2(second);
+          handleClearAll(); setChemical1(first); setChemical2(second);
           setActionsLog([`Từ sách tương tác: ${first.name} + ${second.name}`]);
         }
       }
       return;
     }
-    const a = getAssignmentById(assignmentId);
-    if (!a) return;
-    setAssignment(a);
-    const user = getCurrentUser();
-    if (user && user.role === "student") {
-      setStudentId(user.id);
-      setSubmitted(getSubmission(a.id, user.id));
-    }
-    const exp = experiments.find((e) => e.id === a.experimentId);
-    if (exp) {
-      const timer = setTimeout(() => runExperiment(exp), 400);
-      return () => clearTimeout(timer);
-    }
+    const loadAssignment = () => {
+      if (!active) return;
+      const item = getAssignmentById(assignmentId);
+      if (!item) return;
+      setAssignment(item);
+      const user = getCurrentUser();
+      setStudentId(user?.role === "student" ? user.id : null);
+      setSubmitted(user?.role === "student" ? getSubmission(item.id, user.id) : null);
+      if (loadedAssignment.current === item.id) return;
+      loadedAssignment.current = item.id;
+      const experiment = experiments.find(e => e.id === item.experimentId);
+      if (experiment) runExperiment(experiment);
+    };
+    const unsubscribe = onDataChange(loadAssignment);
+    loadAssignment();
+    void initStore().then(loadAssignment);
+    return () => {active = false; unsubscribe();};
   }, [searchParams, runExperiment, handleClearAll]);
 
   const hasBothChemicals = chemical1 !== null && chemical2 !== null;
   const hasAnyChemical = chemical1 !== null || chemical2 !== null;
-  const nextStep = chemistryNextStep(hasAnyChemical, hasBothChemicals, labStatus === "reacting", labStatus === "complete");
+  const freeStep = chemistryNextStep(hasAnyChemical, hasBothChemicals, labStatus === "reacting", labStatus === "complete");
+  const nextStep = guidedExperiment ? {...freeStep, title: labStatus === "complete" ? "Ghi nhận hiện tượng và giải thích" : labStatus === "reacting" ? "Theo dõi phản ứng đang diễn ra" : hasAnyChemical ? "Tiếp tục theo hướng dẫn thực hành" : "Tự chuẩn bị hóa chất", description: "Làm theo các bước phía trên; em chủ động bắt đầu mô phỏng."} : freeStep;
 
   const activeExperiment = assignment
     ? (experiments.find((e) => e.id === assignment.experimentId) ?? null)
-    : (experiments.find((e) => e.id === searchParams.get("experiment")) ??
-      null);
+    : guidedExperiment;
+  const selectedIds = [chemical1?.id, chemical2?.id].filter((id): id is string => !!id);
+  const canSubmitPractice = !activeExperiment || (!!activeReaction && practiceCanSubmit(activeExperiment, selectedIds, labStatus, observation, !!activeReaction.result.pendingConditions));
+  const openAssignmentQuiz = () => {
+    if (submitted || canSubmitPractice) setShowQuiz(true);
+    else showToast("Hãy tự thực hiện đúng thí nghiệm và ghi nhật ký quan sát trước khi trả lời câu hỏi.", "info");
+  };
 
   // ── Chuyển tiếp sang Lab Sinh học 3D chuyên sâu nếu là bài tập Sinh học ──
   if (activeExperiment && activeExperiment.subject === "biology") {
@@ -642,7 +651,7 @@ export default function LabBench() {
           assignment={assignment}
           studentId={studentId}
           submitted={submitted}
-          onSubmit={(score: number, answers: number[], log: string[]) => {
+          onSubmit={(score: number, answers: (number | string)[], log: string[]) => {
             if (!assignment || !studentId) return;
             const quizLen =
               assignment?.customQuiz?.length ||
@@ -723,7 +732,7 @@ export default function LabBench() {
             <div className="flex items-center gap-2">
               {assignment && (
                 <button
-                  onClick={() => setShowQuiz(true)}
+                  onClick={openAssignmentQuiz}
                   className="lab-btn-primary px-3 py-1.5 text-xs flex items-center gap-1"
                   title="Trả lời câu hỏi và nộp bài"
                 >
@@ -744,7 +753,7 @@ export default function LabBench() {
                 </button>
               )}
               <button
-                onClick={() => setShowExperiments(true)}
+                onClick={() => {if (assignment) showToast("Đang làm bài được giao. Hoàn thành bài trước khi đổi thí nghiệm.", "info"); else setShowExperiments(true);}}
                 className="lab-btn px-3 py-1.5 text-xs flex items-center gap-1.5"
                 title="Xem thí nghiệm mẫu (T)"
               >
@@ -852,7 +861,7 @@ export default function LabBench() {
               )}
             </div>
             <button
-              onClick={() => setShowQuiz(true)}
+              onClick={openAssignmentQuiz}
               className="flex-shrink-0 font-semibold inline-flex items-center gap-1 underline underline-offset-2 hover:text-blue-600"
             >
               {submitted ? "Xem lại bài làm" : "Nộp bài"}
@@ -1030,10 +1039,12 @@ export default function LabBench() {
             )}
 
             {/* Lab Bench — Full Width & Spacious for iPad and Desktop */}
+            {activeExperiment?.subject === "chemistry" && <GuidedChemistryPractice experiment={activeExperiment} selectedIds={selectedIds} status={labStatus} observation={observation} onObservation={setObservation} target={assignment?.targetCondition} pending={!!activeReaction?.result.pendingConditions}/>}
             <section className={`chemistry-next-action ${!hasAnyChemical ? "is-empty" : ""}`} aria-label="Bước thực hành hiện tại">
               <PracticeSteps steps={["Chuẩn bị hóa chất", "Quan sát", "Xem kết quả"]} current={nextStep.step}/>
-              <div className="practice-next-row"><div role="status" aria-live="polite"><strong>{nextStep.title}</strong><p>{nextStep.description}</p></div>
+              <div className="practice-next-row"><div role="status" aria-live="polite"><strong>{nextStep.title}</strong><p>{guidedExperiment && !activeReaction ? (hasBothChemicals ? "Bấm Phản ứng để tự bắt đầu. Mô phỏng không tự chạy trong bài thực hành." : "Tự chọn từng chất trong kho theo hướng dẫn ở trên.") : nextStep.description}</p></div>
                 {labStatus === "complete" ? <button className="ui-button ui-button-primary" onClick={()=>{const target=document.getElementById("reaction-details-area");target?.focus({preventScroll:true});target?.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth",block:"start"});}}>Xem kết quả <span aria-hidden="true">↓</span></button>
+                  : hasAnyChemical && guidedExperiment?.chemicalIds.length === 1 ? <button className="ui-button ui-button-primary" onClick={handleHeat}>Đốt nóng</button>
                   : hasAnyChemical && !hasBothChemicals ? <button className="ui-button ui-button-primary" onClick={()=>{ if(window.innerWidth<768 || sidebarCollapsed || isTheaterMode) setMobileSidebarOpen(true); else document.querySelector<HTMLInputElement>('.chemical-register input[type="search"]')?.focus(); }}>Chọn chất thứ hai</button>
                   : hasBothChemicals && !activeReaction ? <button className="ui-button ui-button-primary" onClick={handleReact}>Phản ứng</button> : null}
               </div>
@@ -1054,7 +1065,7 @@ export default function LabBench() {
                   disabled={labStatus === "reacting"}
                   onChange={(mode) => {
                     setConditionMode(mode);
-                    if (chemical1 && chemical2) triggerReaction(chemical1, chemical2, conditionsForMode(mode));
+                    if (chemical1 && chemical2) { if (!assignment && !guidedExperiment) triggerReaction(chemical1, chemical2, conditionsForMode(mode)); else {setActiveReaction(null); setLabStatus("idle");} }
                   }}
                 />
                 </details>
@@ -1158,7 +1169,7 @@ export default function LabBench() {
                   onDrop={handleDrop}
                 >
                   {/* Empty state with drop hint */}
-                  {!hasAnyChemical && !dragOver && (
+                  {!hasAnyChemical && !dragOver && !activeExperiment && (
                     <ChemistryBenchWelcome
                       onOpen={() => setMobileSidebarOpen(true)}
                       onExamples={() => setShowExperiments(true)}
@@ -1269,7 +1280,7 @@ export default function LabBench() {
                         )}
 
                         <button
-                          onClick={() => setShowExperiments(true)}
+                          onClick={() => {if (assignment) showToast("Đang làm bài được giao. Hoàn thành bài trước khi đổi thí nghiệm.", "info"); else setShowExperiments(true);}}
                           className="px-3.5 py-2.5 rounded-lg bg-purple-50 hover:bg-purple-100 text-purple-700 text-xs font-semibold flex items-center gap-1.5 transition-all active:scale-95 border border-purple-200 shadow-xs"
                           title="Khám phá các bài thí nghiệm mẫu"
                         >
@@ -1379,13 +1390,13 @@ export default function LabBench() {
 
         {/* Sample experiments panel */}
         <ExperimentPanel
-          open={showExperiments}
+          open={showExperiments && !assignment}
           onClose={() => setShowExperiments(false)}
           onRun={runExperiment}
         />
 
         {/* Assignment quiz overlay */}
-        {assignment && showQuiz && activeExperiment && (
+        {assignment && showQuiz && activeExperiment && (submitted || canSubmitPractice) && (
           <AssignmentQuiz
             experiment={activeExperiment}
             assignmentTitle={assignment.title}
@@ -1403,7 +1414,7 @@ export default function LabBench() {
                     answers,
                     processScore,
                     safetyErrors,
-                    actionsLog,
+                    actionsLog: [...actionsLog, `Nhật ký quan sát: ${observation.trim()}`],
                   }),
                 );
                 // Gamification: ghi nhận nộp bài → mở khóa huy hiệu

@@ -584,8 +584,22 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
   font-size: 12px;
 }
+.product-chat-trigger > div { flex-shrink: 0; }
+.guided-chemistry-practice {width:100%;padding:20px 24px;background:#fff;border:1px solid #cbdcd3;border-left:4px solid #21654f;border-radius:8px;color:#24483b;}
+.guided-chemistry-practice header {display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;}
+.guided-chemistry-practice h2 {font-size:20px;font-weight:700;margin-top:5px;}
+.guided-chemistry-practice p {font-size:14px;line-height:1.7;margin:12px 0;}
+.guided-chemistry-practice summary {cursor:pointer;font-size:14px;font-weight:600;padding:10px 0;}
+.guided-chemistry-practice ol {list-style:decimal;padding-left:22px;font-size:14px;line-height:1.8;}
+.guided-materials {display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;list-style:none;}
+.guided-materials li {padding:8px 12px;border:1px solid #d4dfd9;border-radius:5px;font-size:13px;}
+.guided-materials li[data-ready="true"] {background:#eaf5ee;border-color:#8bbb9a;}
+.assignment-question-editor {display:grid;gap:16px;}
+.assignment-question-editor fieldset {min-width:0;}
+@media(max-width:640px) {.guided-chemistry-practice {padding:14px;}.guided-chemistry-practice header {align-items:flex-start;flex-direction:column;}.guided-chemistry-practice h2 {font-size:17px;}}
 .product-chat-card {
   width: min(390px, calc(100vw - 28px));
   height: min(520px, calc(100dvh - 108px));

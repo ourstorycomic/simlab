@@ -213,7 +213,6 @@ export default function NativePhysicsBook({
             : [],
         });
         if (entry) setExpanded(entry.id);
-        setView("book");
         const url = new URL(location.href);
         url.searchParams.delete(isPhysics ? "lesson" : "chapter");
         url.searchParams.set(isPhysics ? "chapter" : "lesson", data.chapter);
