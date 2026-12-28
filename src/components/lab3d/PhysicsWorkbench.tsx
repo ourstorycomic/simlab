@@ -2,6 +2,7 @@
 import {retunePhysicsState} from "@/lib/physicsLiveParameters";
 import DesktopCameraControls from "./DesktopCameraControls";
 import { ExperimentVideoLibrary } from "@/components/ExperimentMedia";
+import {biologyHandPoint} from "@/lib/biologyHandControls";
 import { labCommandSign, SignLatch } from "@/lib/labGestures";
 
 import React, {
@@ -123,8 +124,13 @@ function FrameClock({
   useFrame((_, delta) => {
     const now = performance.now(),
       hand = handStateRef.current;
+    const overPanel=[hand.rightHand,hand.leftHand].some(h=>{
+      if(!h.detected||now-h.lastUpdateTime>350||!h.landmarks[8])return false;
+      const p=biologyHandPoint(h.landmarks[8],innerWidth,innerHeight);
+      return Boolean(document.elementFromPoint(p.x,p.y)?.closest("[data-hand-panel],button,input"));
+    });
     const command = commandLatch.current.update(
-      labCommandSign(hand),
+      overPanel?"neutral":labCommandSign(hand),
       now,
       hand.detected,
     );
@@ -133,7 +139,7 @@ function FrameClock({
     );
     if (!modalOpen && command === "victory") onHandSet("@toggle", 0);
     if (!modalOpen && command === "palm") onHandSet("@pause", 0);
-    if (!modalOpen && command === "pinky") onHandSet("@catalog", 0);
+
     if (running) {
       state.current = advanceSimulation(id, p, state.current, delta);
       const result = evaluatePhysics(id, p, state.current);
@@ -246,7 +252,7 @@ function VariableInput({
       </fieldset>
     );
   return (
-    <label className="studio-variable">
+    <label className="studio-variable" data-bio-range-zone>
       <span>{variable.label}</span>
       <div>
         <input
@@ -281,7 +287,7 @@ function VariableInput({
         >
           −
         </button>
-        <small>Trỏ giữ để chỉnh từng bước</small>
+        <small>Giữ ngón trỏ trên thanh rồi kéo để chỉnh</small>
         <button
           type="button"
           data-hand-action
@@ -302,6 +308,7 @@ function VariableInput({
       <input
         aria-label={`${variable.label} — thanh trượt`}
         type="range"
+        data-bio-hand-range
         min={variable.min}
         max={variable.max}
         step={variable.step}
@@ -356,6 +363,25 @@ export default function PhysicsWorkbench({
     else offset.setLength(THREE.MathUtils.clamp(offset.length()*(action==="in"?.85:1.18),orbit.minDistance,orbit.maxDistance));
     camera.position.copy(orbit.target).add(offset);orbit.update();
   };
+  useEffect(() => {
+    const rotate = (event:Event) => {
+      const orbit=controlsRef.current;if(!orbit)return;
+      const {dx,dy}=(event as CustomEvent<{dx:number;dy:number}>).detail;
+      const offset=orbit.object.position.clone().sub(orbit.target);
+      const spherical=new THREE.Spherical().setFromVector3(offset);
+      spherical.theta-=dx*.006;spherical.phi=THREE.MathUtils.clamp(spherical.phi+dy*.006,.12,Math.PI/2-.03);
+      orbit.object.position.copy(orbit.target).add(offset.setFromSpherical(spherical));orbit.update();
+    };
+    const zoom=(event:Event)=>{
+      const orbit=controlsRef.current;if(!orbit)return;
+      const factor=(event as CustomEvent<{factor:number}>).detail.factor;
+      const offset=orbit.object.position.clone().sub(orbit.target);
+      offset.setLength(THREE.MathUtils.clamp(offset.length()*factor,orbit.minDistance,orbit.maxDistance));
+      orbit.object.position.copy(orbit.target).add(offset);orbit.update();
+    };
+    window.addEventListener("physics-hand-rotate",rotate);window.addEventListener("physics-hand-zoom",zoom);
+    return()=>{window.removeEventListener("physics-hand-rotate",rotate);window.removeEventListener("physics-hand-zoom",zoom);};
+  },[]);
   const receive = useCallback((r: PhysicsResult) => {
     setResult(r);
     setTime(state.current.time);
@@ -526,6 +552,7 @@ export default function PhysicsWorkbench({
           className="studio-canvas"
           tabIndex={0}
           data-keyboard-workspace="physics"
+          data-bio-zoom-stage
           onPointerDownCapture={(event) => { if ((event.target as HTMLElement).tagName === "CANVAS") event.currentTarget.focus({preventScroll:true}); }}
           onKeyDown={(event) => {
             if (event.target !== event.currentTarget && (event.target as HTMLElement).tagName !== "CANVAS") return;
@@ -654,7 +681,7 @@ export default function PhysicsWorkbench({
           {result.status}
         </p>
       </section>
-      <aside className="studio-panel">
+      <aside className="studio-panel" data-hand-panel>
         <div
           className="studio-panel-tabs"
           role="tablist"
@@ -697,6 +724,7 @@ export default function PhysicsWorkbench({
         </div>
         <div
           id="physics-inspector"
+          data-bio-scroll
           role="tabpanel"
           aria-labelledby={`physics-tab-${tab}`}
           className="studio-panel-content"
@@ -738,8 +766,7 @@ export default function PhysicsWorkbench({
                 </label>
               }
               <p className="studio-footnote">
-                Đổi thông số sẽ dừng và đưa thí nghiệm về lúc bắt đầu. Các lần
-                đo đã ghi vẫn được giữ.
+                Giữ ngón trỏ để chọn nút; giữ rồi kéo thanh để đổi thông số. Hai ngón vuốt để cuộn bảng. Thí nghiệm đang chạy vẫn tiếp tục khi chỉnh.
               </p>
             </>
           )}

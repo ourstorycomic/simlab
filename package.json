@@ -22,7 +22,7 @@
     "test:reactions": "tsx scripts/test-reaction-presentation.tsx && tsx scripts/test-external-reaction-videos.tsx",
     "test:media:http": "node scripts/test-reaction-media-http.mjs",
     "test:physics:live": "tsx scripts/test-live-playback-ui.ts",
-    "test:biology:hand": "tsx scripts/test-biology-hands.tsx",
+    "test:biology:hand": "tsx scripts/test-biology-hands.tsx && tsx scripts/test-anatomy-picking.ts",
     "test:desktop": "tsx scripts/test-desktop-lab.tsx && tsx scripts/test-cabinet-voice.ts",
     "test:phone:http": "tsx scripts/test-phone-session-http.ts",
     "test:practice-ux": "tsx scripts/test-practice-ux.tsx && tsx scripts/test-first-practice.tsx",

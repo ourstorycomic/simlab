@@ -9,6 +9,8 @@ import React, {
   useMemo,
 } from "react";
 import * as THREE from "three";
+import {pickAnatomy} from "@/lib/anatomyPicking";
+import {HandDwell} from "@/lib/handDwell";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import * as pako from "pako";
 import { frameAnatomy, type AnatomyAngle } from "@/lib/anatomyView";
@@ -1036,91 +1038,38 @@ export default function HumanBodyAtlasViewer({
     window.addEventListener("bio-hand-rotate", handleHandRotate);
     window.addEventListener("bio-hand-zoom", handleHandZoom);
 
-    let hoveredMesh: THREE.Mesh | null = null;
-    let hoverStartTime = 0;
-    let pointSelectCooldown = 0;
-
+    const structureDwell=new HandDwell<THREE.Mesh>(750);
+    const preview=new THREE.BoxHelper(new THREE.Object3D(),0x208766);
+    preview.visible=false;scene.add(preview);
+    let lastPoint=0;
+    let confirmed:{mesh:THREE.Mesh;x:number;y:number}|null=null;
+    const reportSelection=(mesh:THREE.Mesh|null,progress=0,done=false)=>{
+      const name=mesh?translateAnatomyName(mesh.userData.name||mesh.name,mesh.userData.conceptId).viName:"Trỏ vào một cấu trúc";
+      window.dispatchEvent(new CustomEvent("bio-hand-selection",{detail:{name,progress,confirmed:done}}));
+    };
+    const clearPoint=()=>{structureDwell.reset();confirmed=null;preview.visible=false;reportSelection(null);};
     const handleHandPoint = (e: Event) => {
-      const now = performance.now();
-      const customEvent = e as CustomEvent<{
-        screenX: number;
-        screenY: number;
-        normalizedX: number;
-        normalizedY: number;
-      }>;
-      if (!cameraRef.current || !atlasRootRef.current || !container) return;
-
-      // TUYỆT ĐỐI KHÔNG CHỌN CẤU TRÚC KHI ĐANG XOAY MÔ HÌNH (CHUỘT HOẶC TAY)
-      if (
-        isOrbitingRef.current ||
-        now - lastOrbitEndTimeRef.current < 250 ||
-        now - lastHandRotateTimeRef.current < 400
-      ) {
-        hoveredMesh = null;
-        return;
-      }
-
-      const { screenX, screenY } = customEvent.detail;
-      if((customEvent.detail as {isPointing?:boolean}).isPointing===false){hoveredMesh=null;hoverStartTime=0;return;}
-
-      // Kiểm tra vị trí ngón tay có đang nằm trong khung nhìn 3D (không nằm trên thanh công cụ hoặc sidebar)
-      const rect = container.getBoundingClientRect();
-      if (
-        screenX < rect.left ||
-        screenX > rect.right ||
-        screenY < rect.top ||
-        screenY > rect.bottom
-      ) {
-        hoveredMesh = null;
-        return;
-      }
-
-      // Chuẩn hóa tọa độ NDC (-1 đến 1) chính xác tuyệt đối theo khung nhìn 3D thực tế
-      const viewNdcX = ((screenX - rect.left) / rect.width) * 2 - 1;
-      const viewNdcY = -((screenY - rect.top) / rect.height) * 2 + 1;
-
-      const raycaster = new THREE.Raycaster();
-      raycaster.setFromCamera(
-        new THREE.Vector2(viewNdcX, viewNdcY),
-        cameraRef.current,
-      );
-
-      const visibleMeshes = allMeshesRef.current.filter((m) => m.visible);
-      const intersects = raycaster.intersectObjects(visibleMeshes, false);
-
-      if (intersects.length > 0) {
-        const hit = intersects[0].object as THREE.Mesh;
-        if (hit && hit.userData) {
-          const trans = translateAnatomyName(
-            hit.userData.name || hit.name,
-            hit.userData.conceptId,
-          );
-          window.dispatchEvent(
-            new CustomEvent("bio-hand-hover-info", {
-              detail: { name: trans.viName, color: "#38bdf8" },
-            }),
-          );
-
-          // CẦN GIỮ NGUYÊN NGÓN TAY TRÊN CẤU TRÚC 650ms MỚI CHỌN (TRÁNH LƯỚT QUA TỰ ĐỘNG CHỌN KHI XOAY)
-          if (hit === hoveredMesh) {
-            if (now - hoverStartTime > 650 && now > pointSelectCooldown) {
-              pointSelectCooldown = now + 1200;
-              selectMeshRef.current(hit);
-              playLabSound("pick");
-            }
-          } else {
-            hoveredMesh = hit;
-            hoverStartTime = now;
-          }
-        }
-      } else {
-        hoveredMesh = null;
+      const now=performance.now();lastPoint=now;
+      const {screenX,screenY,isPointing}=(e as CustomEvent<{screenX:number;screenY:number;isPointing?:boolean}>).detail;
+      if(!cameraRef.current||!atlasRootRef.current||isPointing===false||isOrbitingRef.current||now-lastOrbitEndTimeRef.current<250||now-lastHandRotateTimeRef.current<400){clearPoint();return;}
+      const rect=container.getBoundingClientRect();
+      if(confirmed&&Math.hypot(screenX-confirmed.x,screenY-confirmed.y)<28){reportSelection(confirmed.mesh,1,true);return;}
+      confirmed=null;
+      const hit=pickAnatomy(cameraRef.current,atlasRootRef.current,rect,screenX,screenY,7);
+      const selection=structureDwell.update(hit,now);
+      preview.visible=Boolean(hit);
+      if(hit)preview.setFromObject(hit);
+      reportSelection(hit,selection.progress);
+      if(hit&&selection.confirmed){
+        confirmed={mesh:hit,x:screenX,y:screenY};preview.visible=false;
+        selectMeshRef.current(hit);playLabSound("pick");reportSelection(hit,1,true);
       }
     };
     window.addEventListener("bio-hand-point", handleHandPoint);
 
     const animate = () => {
       if (isDisposed) return;
+      if(lastPoint&&performance.now()-lastPoint>250){lastPoint=0;clearPoint();}
       animId = requestAnimationFrame(animate);
 
       if (cameraAnimRef.current && cameraAnimRef.current.active) {
@@ -1184,6 +1133,7 @@ export default function HumanBodyAtlasViewer({
       window.removeEventListener("bio-hand-rotate", handleHandRotate);
       window.removeEventListener("bio-hand-zoom", handleHandZoom);
       window.removeEventListener("bio-hand-point", handleHandPoint);
+      scene.remove(preview);preview.geometry.dispose();(preview.material as THREE.Material).dispose();
       controls.dispose();
       allMeshesRef.current.forEach((mesh) => mesh.geometry.dispose());
       allMeshesRef.current = [];
@@ -1312,38 +1262,7 @@ export default function HumanBodyAtlasViewer({
     );
     if (dragDist > 14) return;
 
-    const rect = containerRef.current.getBoundingClientRect();
-    const x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-    const y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
-
-    const raycaster = new THREE.Raycaster();
-    raycaster.setFromCamera(new THREE.Vector2(x, y), cameraRef.current);
-
-    // 1. Thử bắt các mesh nhìn thấy trực tiếp trong atlasRoot
-    const intersects = raycaster.intersectObjects(
-      atlasRootRef.current.children,
-      true,
-    );
-    const validHit = intersects.find(
-      (it) =>
-        it.object && (it.object as THREE.Mesh).isMesh && it.object.visible,
-    );
-
-    if (validHit) {
-      selectMesh(validHit.object as THREE.Mesh);
-    } else {
-      // 2. Thử bắt danh sách allMeshes dự phòng
-      const visibleMeshes = allMeshesRef.current.filter((m) => m.visible);
-      const fallbackIntersects = raycaster.intersectObjects(
-        visibleMeshes,
-        false,
-      );
-      if (fallbackIntersects.length > 0) {
-        selectMesh(fallbackIntersects[0].object as THREE.Mesh);
-      } else {
-        selectMesh(null);
-      }
-    }
+    selectMesh(pickAnatomy(cameraRef.current,atlasRootRef.current,containerRef.current.getBoundingClientRect(),e.clientX,e.clientY));
   };
 
   // Preset Handlers

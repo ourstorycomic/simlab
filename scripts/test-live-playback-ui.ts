@@ -70,3 +70,15 @@ for(const [query,expected] of [["lấy đồng","cu"],["lấy CuSO4","cuso4"],["
   assert.equal(all(tutor.render()).find(n=>n.type==="input"&&n.props.placeholder).props.value,"");
 }
 console.log("PASS tutor command integration: final text resolves directly into the reagent callback, clears the command and never guesses an unknown chemical.");
+
+for(const experiment of ["pendulum","spring","waves"]){
+  const app=mount("src/components/lab3d/PhysicsWorkbench.tsx",{experiment,handStateRef:{current:{}}});
+  let tree=app.render();
+  all(tree).find(n=>n.type==="button"&&n.props.className==="studio-primary").props.onClick();
+  tree=app.render();assert.ok(all(tree).some(n=>n.props.running===true),"3D lesson starts");
+  for(const input of all(tree).filter(n=>n.props.variable&&n.props.onChange)){
+    input.props.onChange(input.props.variable.key,input.props.variable.min);
+    assert.ok(all(app.render()).some(n=>n.props.running===true),experiment+" native slider handler preserves running simulation");
+  }
+}
+console.log("PASS Physics 3D: actual parameter callbacks keep pendulum, spring and waves running.");

@@ -474,7 +474,7 @@ function Studio() {
     setTools(null);
   };
   return (
-    <main data-bio-hand-surface={subject==="biology"?true:undefined}
+    <main data-bio-hand-surface={subject!=="chemistry"?true:undefined}
       className={`lab-studio subject-${subject} ${selected ? "is-practicing" : "is-catalog"}`}
     >
       <WorkspaceGuide
@@ -595,7 +595,7 @@ function Studio() {
           </div>
         </>
       ) : (
-        <div data-hand-panel={subject==="biology"?true:undefined} data-bio-scroll={subject==="biology"?true:undefined} className="studio-catalog-container">
+        <div data-hand-panel={subject!=="chemistry"?true:undefined} data-bio-scroll={subject!=="chemistry"?true:undefined} className="studio-catalog-container">
           <div className="studio-catalog-heading">
             <div>
               <p className="studio-kicker">KHÔNG GIAN THỰC HÀNH 3D</p>
@@ -740,15 +740,15 @@ function Studio() {
         <p>Dùng cảm biến điện thoại để nghiêng bình và kéo hình bình để đặt vị trí. Có thể bật thêm webcam để theo dõi tay.</p>
         <DeviceControls subject={subject} className="studio-device-inline" />
       </div>
-      {handActive && subject!=="biology" && (
+      {handActive && subject==="chemistry" && (
         <HandOverlay
           handStateRef={hand}
           subject={subject}
           onIndexTipUpdate={indexTip}
         />
       )}
-      {handActive && subject==="biology" && <BioHandControls handStateRef={hand} tabMode={selected?.id||"catalog"}/>}
-      {handActive && subject!=="biology" && <LabPanelHands handStateRef={hand}/>}
+      {handActive && subject!=="chemistry" && <BioHandControls handStateRef={hand} tabMode={selected?.id||"catalog"} physics={subject==="physics"}/>}
+      {handActive && subject==="chemistry" && <LabPanelHands handStateRef={hand}/>}
       {handActive && pointingFeedback && <div className="studio-pointing-confirm" role="status"><strong>{pointingFeedback.label}</strong><span>Giữ ngón trỏ để chọn · rời mục để hủy</span><progress aria-label="Tiến trình xác nhận bằng ngón trỏ" max={1} value={pointingFeedback.progress}/></div>}
     </main>
   );

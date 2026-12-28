@@ -26,7 +26,7 @@ const hand=createHandState(),h=hand.rightHand;
 Object.assign(h,{detected:true,isIndexExtended:true,lastUpdateTime:at,landmarks:Array.from({length:21},()=>({x:.78,y:.18,z:0}))});
 const code=ts.transpileModule(readFileSync("src/components/biology/BioLive3DHandCanvas.tsx","utf8"),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020,jsx:ts.JsxEmit.ReactJSX}}).outputText;
 const module={exports:{} as any};
-runInNewContext(code,{module,exports:module.exports,require:(id:string)=>id==="react"?{useRef:()=>({current:refIndex++===0?pointer:label}),useEffect:(fn:()=>()=>void)=>{effect=()=>{cleanup=fn();};}}:id==="react/jsx-runtime"?{jsx:()=>null,jsxs:()=>null}:id.includes("handDwell")?{HandDwell}:{biologyHandPoint,biologyScrollBody,biologyRangeValue,moveBiologyRange},performance:{now:()=>at},innerWidth:1000,innerHeight:800,document:{elementFromPoint:()=>hit},window:{dispatchEvent:(e:any)=>events.push(e)},CustomEvent:class{constructor(public type:string,public options:any){}get detail(){return this.options.detail;}},requestAnimationFrame:(fn:()=>void)=>{raf=fn;return 1;},cancelAnimationFrame:()=>{raf=null;}});
+runInNewContext(code,{module,exports:module.exports,require:(id:string)=>id==="react"?{useRef:()=>({current:refIndex++===0?pointer:label}),useEffect:(fn:()=>()=>void)=>{effect=()=>{cleanup=fn();};}}:id==="react/jsx-runtime"?{jsx:()=>null,jsxs:()=>null}:id.includes("handDwell")?{HandDwell}:{biologyHandPoint,biologyScrollBody,biologyRangeValue,moveBiologyRange},performance:{now:()=>at},innerWidth:1000,innerHeight:800,document:{elementFromPoint:()=>hit},window:{dispatchEvent:(e:any)=>events.push(e),addEventListener(){},removeEventListener(){}},CustomEvent:class{constructor(public type:string,public options:any){}get detail(){return this.options.detail;}},requestAnimationFrame:(fn:()=>void)=>{raf=fn;return 1;},cancelAnimationFrame:()=>{raf=null;}});
 module.exports.default({handStateRef:{current:hand},active:true,tabMode:"cell"});effect!();
 function tick(dt=50,fresh=true){at+=dt;if(fresh){h.lastUpdateTime=at;hand.leftHand.lastUpdateTime=at;}raf!();}
 tick();assert.equal(pointer.style.left,"12px","left specimen list is reachable while the finger stays at x=.78 in the webcam");
@@ -92,6 +92,14 @@ assert.equal(biologyRangeValue(35,-200,200,0,100,1),0);
 assert.equal(biologyRangeValue(2,25,200,1,5,.25),2.5);
 assert.equal(biologyRangeValue(35,100,0,0,100,1),35);
 cleanup!();assert.equal(raf,null);assert.equal(pointer.hidden,true);
+// Physics uses this same controller, with exclusive camera events and real range edits.
+refIndex=0;hit=button;h.detected=true;h.isIndexExtended=true;h.isMiddleExtended=h.isRingExtended=h.isPinkyExtended=h.isThumbExtended=false;
+module.exports.default({handStateRef:{current:hand},active:true,tabMode:"pendulum",physics:true});effect!();
+const beforePhysics=clicks;for(let i=0;i<27;i++)tick();assert.equal(clicks,beforePhysics+1,"Physics buttons execute through the same comfortable screen pointer");
+hit=range;range.value="35";for(let i=0;i<12;i++)tick();h.landmarks[8].x=.43;for(let i=0;i<8;i++)tick();assert.notEqual(range.value,"35","Physics parameters receive native drag changes");
+h.isIndexExtended=false;h.gesture="GRAB";h.gripStrength=.8;hit=stage;events.length=0;tick();h.palmPos[0]+=.05;tick();
+assert.ok(events.some(e=>e.type==="physics-hand-rotate"));assert.ok(!events.some(e=>e.type==="bio-hand-rotate"),"Physics cannot rotate an unrelated Biology viewer");
+cleanup!();
 // Mobile: visible overflowing text scrolls its containing sheet, not an inert inner body.
 const outer:any={scrollHeight:1000,clientHeight:300,scrollWidth:200,clientWidth:200,matches:()=>false,parentElement:null};
 const inner:any={scrollHeight:500,clientHeight:500,scrollWidth:200,clientWidth:200,matches:()=>false,parentElement:outer};
