@@ -1061,6 +1061,7 @@ export default function HumanBodyAtlasViewer({
       }
 
       const { screenX, screenY } = customEvent.detail;
+      if((customEvent.detail as {isPointing?:boolean}).isPointing===false){hoveredMesh=null;hoverStartTime=0;return;}
 
       // Kiểm tra vị trí ngón tay có đang nằm trong khung nhìn 3D (không nằm trên thanh công cụ hoặc sidebar)
       const rect = container.getBoundingClientRect();
@@ -1573,7 +1574,7 @@ export default function HumanBodyAtlasViewer({
       <div className="atlas-layout w-full min-h-0 flex-1 flex flex-col lg:flex-row overflow-hidden relative">
         {/* Left: Navigation Panel (Desktop: Sidebar, Mobile: Full slide-up / drawer) */}
         <div
-          id="atlas-systems-panel"
+          data-hand-panel id="atlas-systems-panel"
           className={`atlas-systems-panel fixed lg:relative inset-x-0 bottom-14 top-0 lg:top-0 z-30 lg:z-20 w-full lg:w-72 flex-shrink-0 bg-[#f7f9f4] border-b lg:border-b-0 lg:border-r border-[#dce4d5] flex flex-col h-[calc(100%-3.5rem)] lg:h-full overflow-hidden ${
             mobileActiveTab === "systems"
               ? "translate-x-0 shadow-2xl"
@@ -1656,7 +1657,7 @@ export default function HumanBodyAtlasViewer({
 
             {/* Search Results Dropdown */}
             {searchQuery.trim().length > 0 && (
-              <div className="absolute top-full left-2 right-2 mt-1 z-30 max-h-56 overflow-y-auto bg-[#f7f9f4] backdrop-blur-md rounded-xl border border-[#dce4d5] shadow-2xl p-1 space-y-1">
+              <div data-bio-scroll className="absolute top-full left-2 right-2 mt-1 z-30 max-h-56 overflow-y-auto bg-[#f7f9f4] backdrop-blur-md rounded-xl border border-[#dce4d5] shadow-2xl p-1 space-y-1">
                 {(() => {
                   const q = searchQuery.toLowerCase().trim();
                   const results = allMeshesRef.current
@@ -1772,7 +1773,7 @@ export default function HumanBodyAtlasViewer({
           </div>
 
           {/* Left Panel Body: Regions or Systems */}
-          <div className="flex-1 overflow-y-auto p-3 space-y-2 custom-scrollbar">
+          <div data-bio-scroll className="flex-1 overflow-y-auto p-3 space-y-2 custom-scrollbar">
             {leftTab === "regions" ? (
               <div className="space-y-3">
                 <p className="text-[11px] text-[#3d584a] leading-relaxed px-1">
@@ -1979,7 +1980,7 @@ export default function HumanBodyAtlasViewer({
                 </div>
 
                 {/* Systems List */}
-                <div className="space-y-1 max-h-[calc(100vh-320px)] overflow-y-auto custom-scrollbar pr-0.5">
+                <div data-bio-scroll className="space-y-1 max-h-[calc(100vh-320px)] overflow-y-auto custom-scrollbar pr-0.5">
                   {filteredSystems.map((sys) => {
                     const isVisible = activeSystems.has(sys.id);
                     return (
@@ -2428,7 +2429,7 @@ export default function HumanBodyAtlasViewer({
 
         {/* Right: Structure Inspector Sidebar (Desktop: Sidebar, Mobile: Slide-up Drawer) */}
         <div
-          id="atlas-details-panel"
+          data-hand-panel id="atlas-details-panel"
           className={`atlas-details-panel fixed lg:relative inset-x-0 bottom-14 top-0 lg:top-0 z-30 lg:z-20 w-full lg:w-80 flex-shrink-0 bg-[#f7f9f4] border-t lg:border-t-0 lg:border-l border-[#dce4d5] flex flex-col h-[calc(100%-3.5rem)] lg:h-full overflow-hidden ${
             mobileActiveTab === "details"
               ? "translate-x-0 shadow-2xl"
@@ -2513,7 +2514,7 @@ export default function HumanBodyAtlasViewer({
           </div>
 
           {/* Body Content */}
-          <div className="flex-1 overflow-y-auto p-4 custom-scrollbar text-xs">
+          <div data-bio-scroll className="flex-1 overflow-y-auto p-4 custom-scrollbar text-xs">
             {selectedStructure ? (
               /* Selected Structure Details (Ảnh 4) */
               <div className="h-full flex flex-col justify-between space-y-4">

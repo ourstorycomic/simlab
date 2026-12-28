@@ -4,8 +4,9 @@ import type { HandState } from "@/lib/handTracking";
 import { labCommandSign, type LabSign } from "@/lib/labGestures";
 import "./HandGestureGuide.css";
 
-type GuideSign = LabSign | "phone" | "fist" | "shaka";
+type GuideSign = LabSign | "phone" | "fist" | "shaka" | "twoHands";
 export function SymbolDrawing({ sign }: { sign: GuideSign }) {
+  if(sign==="twoHands")return <svg viewBox="0 0 76 76" aria-hidden="true">{[8,43].map(x=><g key={x} transform={`translate(${x} 5)`} fill="#dfb99c" stroke="#755c47" strokeWidth="1.5"><rect x="0" y="29" width="24" height="28" rx="7"/>{[0,6,12,18].map((f,i)=><rect key={f} x={f} y={10+Math.abs(i-1)*4} width="6" height={28-Math.abs(i-1)*4} rx="3"/>)}<path d="M0 45l-5-8q-5-4-6 1l6 14"/></g>)}</svg>;
   if (sign === "phone")
     return (
       <svg viewBox="0 0 76 76" aria-hidden="true">
@@ -82,6 +83,7 @@ export default function HandGestureGuide({
     const timer = setInterval(() => {
       setDetected(hand.current.detected);
       if (subject === "biology") {
+        if(hand.current.leftHand.detected&&hand.current.rightHand.detected){setSign("twoHands");return;}
         const h = hand.current.rightHand?.detected
           ? hand.current.rightHand
           : hand.current.leftHand?.detected
@@ -131,21 +133,21 @@ export default function HandGestureGuide({
           },
           {
             sign: "victory",
-            title: "Hai ngón V · phóng to",
+            title: "Hai ngón · cuộn bảng",
             detail:
-              "Duỗi ngón trỏ và ngón giữa, gập hai ngón còn lại. Giữ ký hiệu để tiến gần; hạ tay khi đạt kích thước mong muốn.",
+              "Duỗi ngón trỏ và giữa, đưa con trỏ lên bảng rồi vuốt lên hoặc xuống để cuộn. Gập ngón giữa để dừng; thao tác này không phóng to mô hình.",
           },
           {
-            sign: "shaka",
-            title: "Ngón cái + ngón út · thu nhỏ",
+            sign: "twoHands",
+            title: "Hai bàn tay · thu phóng",
             detail:
-              "Duỗi ngón cái và ngón út, gập ba ngón giữa. Giữ ký hiệu để lùi xa; hạ tay để dừng.",
+              "Đưa hai tay vào vùng mô hình rồi mở rộng hoặc khép lại để phóng to hoặc thu nhỏ.",
           },
           {
             sign: "point",
             title: "Ngón trỏ · xem cấu trúc",
             detail:
-              "Chỉ duỗi ngón trỏ. Đưa con trỏ tới bào quan hoặc bộ phận cơ thể và giữ yên khoảng 0,7 giây để mở chú giải.",
+              "Chỉ duỗi ngón trỏ, giữ tay trong vùng giữa webcam. Trỏ nút chọn mẫu và giữ 1,2 giây để xác nhận; rời nút để hủy. Trỏ cấu trúc trên mô hình để mở chú giải.",
           },
         ]
       : [

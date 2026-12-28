@@ -278,6 +278,7 @@ export default function BiologyBench({
         </div>
       </div>
 
+      {(hideHandTracker?externalHandActive:isHandTrackingEnabled)&&<div className="bio-hand-help" role="note">Giữ tay trong vùng giữa webcam · Trỏ một ngón và giữ để chọn · Hai ngón vuốt ↑ ↓ để cuộn bảng · Nắm tay để xoay · Mở/khép hai tay để thu phóng</div>}
       <div className="biology-practice-prompt" role="note">
         <span><b>1</b> {tabMode === "cell" ? "Chọn mẫu tế bào" : tabMode === "human" ? "Chọn vùng hoặc hệ cơ quan" : "Chọn cơ quan"}</span>
         <span><b>2</b> Kéo để xoay · Cuộn để phóng to</span>
@@ -323,7 +324,7 @@ export default function BiologyBench({
         )}
 
         {/* Unified 3D Hand Overlay & Gesture Dispatcher cho Tế bào, Toàn thân & Nội tạng (Tim, Thận...) */}
-        {(hideHandTracker ? externalHandActive : isHandTrackingEnabled) && (
+        {!studioMode && (hideHandTracker ? externalHandActive : isHandTrackingEnabled) && (
           <BioLive3DHandCanvas
             handStateRef={activeHandStateRef}
             active={true}

@@ -586,3 +586,16 @@
   .biology-workspace-actions .ui-button,.cell-view-toolbar .ui-button {font-size:12px!important;min-height:40px;}
   .cell-details-panel {max-height:84dvh;top:auto!important;bottom:0;border-radius:12px 12px 0 0;box-shadow:0 -8px 30px #183e3020;}
 }
+
+.bio-hand-help {flex:none;padding:7px 14px;background:#edf5f0;border-bottom:1px solid #d5e3da;color:#285c46;font-size:12px;line-height:1.6;}
+.bio-reach-cursor {position:fixed;z-index:10002;pointer-events:none;transform:translate(-50%,-50%);}
+.bio-reach-cursor i {display:block;width:26px;height:26px;border-radius:50%;background:conic-gradient(#247b55 var(--dwell,0%),#d9e6de 0);border:2px solid white;box-shadow:0 1px 8px #123b3340;}
+.bio-reach-cursor i:after {content:"";position:absolute;inset:8px;border-radius:50%;background:#247b55;}
+.bio-reach-cursor span {position:absolute;left:34px;top:3px;width:max-content;max-width:min(260px,65vw);padding:6px 9px;background:#fff;color:#214e3a;border:1px solid #b8d2c2;border-radius:5px;font-size:12px;line-height:1.5;}
+.bio-reach-cursor[data-edge="left"] span {left:auto;right:34px;}
+[data-bio-hand-hover] {outline:3px solid #2c835e!important;outline-offset:2px;}
+.bio-hand-guide {position:fixed;top:130px;right:16px;z-index:100;max-height:65dvh;overflow-y:auto;width:min(345px,calc(100vw - 32px));padding:15px;background:white;border:1px solid #cddfd2;border-radius:8px;}
+.bio-hand-guide>header {display:flex;align-items:center;justify-content:space-between;}
+.biology-workspace [data-bio-scroll] {overscroll-behavior:contain;scrollbar-gutter:stable;}
+
+.bio-reach-cursor[data-bottom="true"] span {top:auto;bottom:3px;}

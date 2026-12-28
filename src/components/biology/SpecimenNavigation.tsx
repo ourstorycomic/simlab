@@ -17,7 +17,7 @@ export default function SpecimenNavigation({
 }) {
   return (
     <nav
-      id="cell-specimen-navigation"
+      data-hand-panel data-bio-scroll id="cell-specimen-navigation"
       className="specimen-navigation"
       aria-label="Danh mục mẫu Sinh học"
     >
@@ -33,7 +33,7 @@ export default function SpecimenNavigation({
               const specimen = CELL_TYPES.find((item) => item.id === id)!;
               return (
                 <button
-                  key={id}
+                  data-hand-action aria-label={`Chọn mẫu ${specimen.name}`} key={id}
                   aria-pressed={selectedId === id}
                   onClick={() => onSelect(id)}
                 >

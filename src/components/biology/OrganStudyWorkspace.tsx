@@ -25,12 +25,12 @@ export function OrganCatalog({
   onSelect: (id: string) => void;
 }) {
   return (
-    <nav className="organ-catalog" aria-label="Danh mục cơ quan">
+    <nav data-hand-panel className="organ-catalog" aria-label="Danh mục cơ quan">
       <div className="organ-panel-heading">
         <h2>Cơ quan</h2>
         <span>{organs.length} mô hình</span>
       </div>
-      <div className="organ-catalog-scroll">
+      <div data-bio-scroll className="organ-catalog-scroll">
         {ORGAN_GROUPS.map((group) => (
           <section key={group.name}>
             <h3>{group.name}</h3>
@@ -92,12 +92,12 @@ export function OrganInspector({
     ["Mô", organ.specs.tissue],
   ];
   return (
-    <aside className="organ-inspector" aria-label={`Thông tin ${organ.name}`}>
+    <aside data-hand-panel className="organ-inspector" aria-label={`Thông tin ${organ.name}`}>
       <div className="organ-panel-heading">
         <h2>Quan sát & tìm hiểu</h2>
         <Layers size={16} />
       </div>
-      <div className="organ-inspector-scroll">
+      <div data-bio-scroll className="organ-inspector-scroll">
         <header className="organ-introduction">
           <p className="organ-eyebrow">{organ.systems[0]}</p>
           <h2>{organ.name}</h2>
@@ -180,7 +180,6 @@ export default function OrganStudyWorkspace({
   onSelectOrgan,
   onSelectStructure,
   onBackToBody,
-  handStateRef,
   light = true,
   className = "",
 }: {
@@ -231,7 +230,6 @@ export default function OrganStudyWorkspace({
             onHotspotClick={onSelectStructure}
             selectedHotspotId={selected?.id ?? null}
             onClearSelection={() => onSelectStructure(null)}
-            handStateRef={handStateRef}
           />
         </div>
       </main>

@@ -106,6 +106,7 @@ const Biology = dynamic(() => import("@/components/BiologyBench"), {
   ssr: false,
   loading: Loading,
 });
+const BioHandControls = dynamic(()=>import("@/components/biology/BioLive3DHandCanvas"),{ssr:false});
 const HandTracker = dynamic(
   () => import("@/components/lab3d/Lab3DHandTracker"),
   { ssr: false },
@@ -333,8 +334,12 @@ function Studio() {
     swipeState = useRef({ x: 0, t: 0, ready: false, cooldown: 0 });
   const [pointingFeedback,setPointingFeedback] = useState<{label:string;progress:number}|null>(null);
   const lastPointingUpdate = useRef(0);
+  const activeHandSubject=useRef(subject);
   useEffect(() => {
-    setTools(null);setHandActive(false);setPointingFeedback(null);dwell.current.reset();
+    const previousSubject=activeHandSubject.current;activeHandSubject.current=subject;
+    setTools(null);setPointingFeedback(null);dwell.current.reset();
+    if(previousSubject==="biology"&&subject==="biology")return;
+    setHandActive(false);
     setCameraMounted(false);setCameraAutoStart(false);
     Object.assign(hand.current,createHandState());
   },[subject,selected?.id]);
@@ -384,6 +389,7 @@ function Studio() {
   }, []);
   const indexTip = useCallback(
     (tip: IndexTipInfo | null) => {
+      if(subject==="biology")return;
       const phone = deviceSensors.getData();
       if (!tip || (phone.trackingMode === "hand" && phoneMotionFresh(phone.lastUpdated, Date.now()))) {
         dwell.current.reset();
@@ -398,8 +404,6 @@ function Studio() {
         isPointing: tip.isPointing,
       };
       window.dispatchEvent(new CustomEvent("hand-index-tip", { detail }));
-      if (subject === "biology")
-        window.dispatchEvent(new CustomEvent("bio-hand-point", { detail }));
       const now = performance.now(),
         el = tip.isPointing
           ? document
@@ -470,7 +474,7 @@ function Studio() {
     setTools(null);
   };
   return (
-    <main
+    <main data-bio-hand-surface={subject==="biology"?true:undefined}
       className={`lab-studio subject-${subject} ${selected ? "is-practicing" : "is-catalog"}`}
     >
       <WorkspaceGuide
@@ -591,7 +595,7 @@ function Studio() {
           </div>
         </>
       ) : (
-        <div className="studio-catalog-container">
+        <div data-hand-panel={subject==="biology"?true:undefined} data-bio-scroll={subject==="biology"?true:undefined} className="studio-catalog-container">
           <div className="studio-catalog-heading">
             <div>
               <p className="studio-kicker">KHÔNG GIAN THỰC HÀNH 3D</p>
@@ -736,14 +740,15 @@ function Studio() {
         <p>Dùng cảm biến điện thoại để nghiêng bình và kéo hình bình để đặt vị trí. Có thể bật thêm webcam để theo dõi tay.</p>
         <DeviceControls subject={subject} className="studio-device-inline" />
       </div>
-      {handActive && (
+      {handActive && subject!=="biology" && (
         <HandOverlay
           handStateRef={hand}
           subject={subject}
           onIndexTipUpdate={indexTip}
         />
       )}
-      {handActive && <LabPanelHands handStateRef={hand}/>}
+      {handActive && subject==="biology" && <BioHandControls handStateRef={hand} tabMode={selected?.id||"catalog"}/>}
+      {handActive && subject!=="biology" && <LabPanelHands handStateRef={hand}/>}
       {handActive && pointingFeedback && <div className="studio-pointing-confirm" role="status"><strong>{pointingFeedback.label}</strong><span>Giữ ngón trỏ để chọn · rời mục để hủy</span><progress aria-label="Tiến trình xác nhận bằng ngón trỏ" max={1} value={pointingFeedback.progress}/></div>}
     </main>
   );

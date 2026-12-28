@@ -665,6 +665,7 @@ export default function PlantCellViewer({
       }>;
       if (!container || !cameraRef.current || !cellRootRef.current) return;
       const { screenX, screenY } = customEvent.detail;
+      if((customEvent.detail as {isPointing?:boolean}).isPointing===false){hoveredOrgId=null;hoverStartTime=0;return;}
 
       // 1. Kiểm tra vị trí ngón tay có đang nằm trong khung nhìn 3D (không nằm trên sidebar hoặc header)
       const rect = container.getBoundingClientRect();
@@ -1391,7 +1392,7 @@ export default function PlantCellViewer({
 
         {/* Right Details Panel (Desktop: Sidebar, Mobile: Full slide-up drawer) */}
         <div
-          id="cell-details-panel"
+          data-hand-panel id="cell-details-panel"
           className={`cell-details-panel fixed lg:relative inset-x-0 bottom-0 top-14 lg:top-0 z-30 lg:z-10 w-full h-[calc(100%-3.5rem)] lg:h-full bg-[#f7f9f4] border-t lg:border-t-0 lg:border-l border-[#dce4d5] flex flex-col flex-shrink-0 transition-transform duration-300 ease-in-out ${
             infoVisible
               ? "translate-y-0 shadow-2xl"
@@ -1456,7 +1457,7 @@ export default function PlantCellViewer({
           </div>
 
           {/* Organelle Details */}
-          <div className="flex-1 overflow-y-auto p-4 space-y-4 custom-scrollbar">
+          <div data-bio-scroll className="flex-1 overflow-y-auto p-4 space-y-4 custom-scrollbar">
             {/* List of Organelles */}
             <div className="pt-3 border-t border-[#dce4d5]">
               <div className="text-[11px] font-semibold uppercase text-[#3d584a] tracking-wider mb-2 font-mono">
