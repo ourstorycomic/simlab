@@ -1,6 +1,7 @@
 export const HAND_DWELL_MS = 1200;
 /** Continuous, observed pointing only. A stalled/background frame cannot finish a selection. */
 export class HandDwell<T> {
+  constructor(private readonly duration = HAND_DWELL_MS) {}
   private target: T | null = null;
   private elapsed = 0;
   private last = 0;
@@ -15,7 +16,7 @@ export class HandDwell<T> {
     if(now-this.last>200||now<this.last){this.elapsed=0;this.last=now;return {progress:this.fired?1:0,confirmed:false};}
     if(this.fired){this.last=now;return {progress:1,confirmed:false};}
     this.elapsed += Math.min(100,Math.max(0,now-this.last));this.last=now;
-    const progress=Math.min(1,this.elapsed/HAND_DWELL_MS);
+    const progress=Math.min(1,this.elapsed/this.duration);
     const confirmed=progress===1&&!this.fired;
     if(confirmed)this.fired=true;
     return {progress,confirmed};

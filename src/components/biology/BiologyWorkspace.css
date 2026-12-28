@@ -599,3 +599,6 @@
 .biology-workspace [data-bio-scroll] {overscroll-behavior:contain;scrollbar-gutter:stable;}
 
 .bio-reach-cursor[data-bottom="true"] span {top:auto;bottom:3px;}
+
+.atlas-air-range {display:flex;align-items:center;flex:1;min-width:80px;min-height:36px;padding:4px 0;}
+.atlas-air-range input {width:100%;min-width:0;}

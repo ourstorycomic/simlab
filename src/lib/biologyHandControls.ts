@@ -14,3 +14,22 @@ export function biologyScrollBody(hit:HTMLElement,panel:HTMLElement){
   }
   return body;
 }
+
+/** Relative drag prevents jumping to an arbitrary value when a finger enters the slider. */
+export function biologyRangeValue(start:number,dx:number,width:number,min:number,max:number,step:number){
+  if(![start,dx,width,min,max].every(Number.isFinite)||width<=0||max<min)return start;
+  const raw=Math.max(min,Math.min(max,start+dx/width*(max-min)));
+  const snapped=step>0&&Number.isFinite(step)?min+Math.round((raw-min)/step)*step:raw;
+  return Number(Math.max(min,Math.min(max,snapped)).toFixed(8));
+}
+export function moveBiologyRange(el:HTMLInputElement,start:number,dx:number,width:number){
+  if(el.disabled||!el.isConnected)return;
+  const min=el.min===""?0:Number(el.min),max=el.max===""?100:Number(el.max),step=el.step==="any"?0:el.step===""?1:Number(el.step);
+  const next=biologyRangeValue(start,dx,width,min,max,step);
+  if(String(next)===el.value)return;
+  const view=el.ownerDocument.defaultView;
+  const setter=view&&Object.getOwnPropertyDescriptor(view.HTMLInputElement.prototype,"value")?.set;
+  if(setter)setter.call(el,String(next));else el.value=String(next);
+  el.dispatchEvent(new Event("input",{bubbles:true}));
+  el.dispatchEvent(new Event("change",{bubbles:true}));
+}

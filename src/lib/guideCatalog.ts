@@ -152,7 +152,7 @@ export const guides = {
       [
         ".atlas-navigation-dock",
         "Góc nhìn và phân tách",
-        "Chọn mặt trước, sau, bên hoặc phối cảnh. Kéo Phân tách cấu trúc để xem các phần tách xa nhau; dùng Thu về để khôi phục.",
+        "Chọn mặt trước, sau, bên hoặc phối cảnh. Với camera tay, giơ ngón trỏ trên cơ thể để phóng gần, ngón út để thu xa. Giữ ngón trỏ trên thanh Phân tách khoảng nửa giây rồi kéo trái/phải; gập ngón để thả. Thu về khôi phục vị trí ban đầu.",
         "record",
       ],
     ],

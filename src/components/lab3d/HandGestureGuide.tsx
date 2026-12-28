@@ -97,11 +97,9 @@ export default function HandGestureGuide({
                 !h.isRingExtended &&
                 !h.isPinkyExtended
               ? "victory"
-              : h.isPinkyExtended &&
-                  h.isThumbExtended &&
-                  !h.isIndexExtended &&
-                  !h.isMiddleExtended
-                ? "shaka"
+              : h.isPinkyExtended && !h.isRingExtended &&
+                  !h.isIndexExtended && !h.isMiddleExtended
+                ? "pinky"
                 : h.isIndexExtended &&
                     !h.isMiddleExtended &&
                     !h.isRingExtended &&
@@ -143,11 +141,12 @@ export default function HandGestureGuide({
             detail:
               "Đưa hai tay vào vùng mô hình rồi mở rộng hoặc khép lại để phóng to hoặc thu nhỏ.",
           },
+          {sign:"pinky",title:"Ngón út · thu xa",detail:"Chỉ giơ ngón út khi con trỏ ở vùng mô hình toàn thân để thu xa. Hạ ngón để dừng. Không áp dụng trên bảng thông tin hoặc thanh trượt."},
           {
             sign: "point",
-            title: "Ngón trỏ · xem cấu trúc",
+            title: "Ngón trỏ · chọn hoặc phóng gần",
             detail:
-              "Chỉ duỗi ngón trỏ, giữ tay trong vùng giữa webcam. Trỏ nút chọn mẫu và giữ 1,2 giây để xác nhận; rời nút để hủy. Trỏ cấu trúc trên mô hình để mở chú giải.",
+              "Trong Giải phẫu toàn thân, giữ ngón trỏ trên vùng cơ thể để phóng gần. Trên nút, giữ 1,2 giây để chọn. Trên thanh Phân tách, giữ khoảng nửa giây rồi kéo trái/phải; gập ngón để thả.",
           },
         ]
       : [

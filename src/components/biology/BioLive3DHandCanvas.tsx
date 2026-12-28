@@ -2,7 +2,7 @@
 import {useEffect,useRef,type MutableRefObject} from "react";
 import type {HandState} from "@/lib/handTracking";
 import {HandDwell} from "@/lib/handDwell";
-import {biologyHandPoint,biologyScrollBody} from "@/lib/biologyHandControls";
+import {biologyHandPoint,biologyScrollBody,moveBiologyRange} from "@/lib/biologyHandControls";
 import "./BiologyWorkspace.css";
 
 /** One pointer for standalone Biology and the studio; no extra WebGL context. */
@@ -10,13 +10,15 @@ export default function BioLive3DHandCanvas({handStateRef,active=true,tabMode}:{
   const pointer=useRef<HTMLDivElement>(null),label=useRef<HTMLSpanElement>(null);
   useEffect(()=>{
     if(!active)return;
-    const dwell=new HandDwell<HTMLElement>();
+    const dwell=new HandDwell<HTMLElement>(),rangeDwell=new HandDwell<HTMLInputElement>(450);
+    let grip:{el:HTMLInputElement;x:number;value:number;width:number}|null=null;
+    let zoom:{direction:number;since:number}|null=null;
     let frame=0,side="",outlined:HTMLElement|null=null,pointing=false,lastTime=0,lastModelPoint=0;
     let smooth:{x:number;y:number}|null=null;
     let previous:{x:number;y:number;panel:HTMLElement;body:HTMLElement}|null=null;
     let palm:{x:number;y:number}|null=null,span:number|null=null;
     const clearModel=()=>{if(pointing)window.dispatchEvent(new CustomEvent("bio-hand-point",{detail:{screenX:-1,screenY:-1,isPointing:false}}));pointing=false;};
-    const reset=()=>{dwell.reset();previous=null;palm=null;span=null;smooth=null;clearModel();outlined?.removeAttribute("data-bio-hand-hover");outlined=null;if(pointer.current)pointer.current.hidden=true;};
+    const reset=()=>{dwell.reset();rangeDwell.reset();grip=null;zoom=null;previous=null;palm=null;span=null;smooth=null;clearModel();outlined?.removeAttribute("data-bio-hand-hover");outlined=null;if(pointer.current)pointer.current.hidden=true;};
     const tick=()=>{
       const now=performance.now(),hs=handStateRef.current;
       const hands=[hs.rightHand,hs.leftHand].filter(h=>h.detected&&now-h.lastUpdateTime<350&&h.landmarks.length===21);
@@ -24,7 +26,8 @@ export default function BioLive3DHandCanvas({handStateRef,active=true,tabMode}:{
       const hand=pointers.find(h=>h.handedness===side)||pointers[0]||hands.find(h=>h.handedness===side)||hands[0];
       if(!hand){reset();frame=requestAnimationFrame(tick);return;}
       if(side!==hand.handedness){reset();side=hand.handedness;}
-      const tip=hand.landmarks[8];
+      const pinky=hand.isPinkyExtended&&!hand.isIndexExtended&&!hand.isMiddleExtended&&!hand.isRingExtended;
+      const tip=hand.landmarks[pinky?20:8];
       if(!Number.isFinite(tip.x)||!Number.isFinite(tip.y)){reset();frame=requestAnimationFrame(tick);return;}
       const target=biologyHandPoint(tip,innerWidth,innerHeight),dt=Math.min(.05,Math.max(0,(now-lastTime)/1000));lastTime=now;
       if(!smooth)smooth=target;else{const blend=1-Math.exp(-dt/.045);smooth.x+=(target.x-smooth.x)*blend;smooth.y+=(target.y-smooth.y)*blend;}
@@ -36,6 +39,18 @@ export default function BioLive3DHandCanvas({handStateRef,active=true,tabMode}:{
       if(cursor){cursor.hidden=false;cursor.style.left=`${x}px`;cursor.style.top=`${y}px`;cursor.dataset.edge=x>innerWidth*.65?"left":"right";cursor.dataset.bottom=y>innerHeight-70?"true":"false";cursor.style.setProperty("--dwell","0%");}
       if(!workspace){reset();frame=requestAnimationFrame(tick);return;}
       const say=(text:string)=>{if(label.current&&label.current.textContent!==text)label.current.textContent=text;};
+      const range=hit?.closest<HTMLInputElement>("input[data-bio-hand-range]")||hit?.closest("[data-bio-range-zone]")?.querySelector<HTMLInputElement>("input[data-bio-hand-range]")||null;
+      const enabledRange=range&&!range.disabled&&range.isConnected?range:null;
+      const zoomStage=Boolean(hit?.closest("[data-bio-zoom-stage]"));
+      const updateZoom=(direction:number)=>{
+        clearModel();dwell.reset();rangeDwell.reset();palm=null;span=null;
+        if(!zoom||zoom.direction!==direction)zoom={direction,since:hand.lastUpdateTime};
+        if(hand.lastUpdateTime-zoom.since>=350)window.dispatchEvent(new CustomEvent("bio-hand-zoom",{detail:{factor:Math.exp(direction*.55*dt)}}));
+        say(direction<0?"Ngón trỏ · phóng gần · hạ ngón để dừng":"Ngón út · thu xa · hạ ngón để dừng");
+      };
+      if(!point){rangeDwell.reset();grip=null;}
+      if(grip&&(!grip.el.isConnected||grip.el.disabled)){grip=null;rangeDwell.reset();}
+      if(!(point||pinky)||!zoomStage)zoom=null;
       if(scroll){
         clearModel();dwell.reset();palm=null;span=null;outlined?.removeAttribute("data-bio-hand-hover");outlined=null;
         if(panel&&hit){
@@ -49,16 +64,32 @@ export default function BioLive3DHandCanvas({handStateRef,active=true,tabMode}:{
         }else{previous=null;say("Đưa hai ngón lên bảng cần cuộn");}
       }else if(point){
         previous=null;palm=null;span=null;
+        if(grip||enabledRange){
+          clearModel();dwell.reset();zoom=null;
+          const el=grip?.el||enabledRange!;
+          if(outlined!==el){outlined?.removeAttribute("data-bio-hand-hover");outlined=el;el.setAttribute("data-bio-hand-hover","");}
+          if(!grip){
+            const selection=rangeDwell.update(el,hand.lastUpdateTime);
+            cursor?.style.setProperty("--dwell",`${selection.progress*100}%`);
+            say(`Giữ để cầm thanh · ${Math.round(selection.progress*100)}%`);
+            if(selection.confirmed)grip={el,x,value:Number(el.value),width:Math.max(160,el.getBoundingClientRect().width)};
+          }
+          if(grip){moveBiologyRange(grip.el,grip.value,x-grip.x,grip.width);say(`Đang kéo thanh · ${grip.el.value}% · gập ngón trỏ để thả`);}
+          frame=requestAnimationFrame(tick);return;
+        }
+        rangeDwell.reset();
         const button=hit?.closest<HTMLElement>("button,summary,[data-hand-action]");
         const enabled=button&&!button.matches(":disabled,[aria-disabled=true]")?button:null;
         if(outlined!==enabled){outlined?.removeAttribute("data-bio-hand-hover");outlined=enabled;enabled?.setAttribute("data-bio-hand-hover","");}
         const selection=dwell.update(enabled,hand.lastUpdateTime);
-        if(enabled){clearModel();cursor?.style.setProperty("--dwell",`${selection.progress*100}%`);say(`${enabled.getAttribute("aria-label")||enabled.getAttribute("title")||enabled.innerText?.trim()||"Chọn"} · ${Math.round(selection.progress*100)}%`);if(selection.confirmed)enabled.click();}
-        else if(!panel){pointing=true;if(now-lastModelPoint>40){lastModelPoint=now;window.dispatchEvent(new CustomEvent("bio-hand-point",{detail:{screenX:x,screenY:y,normalizedX:x/innerWidth*2-1,normalizedY:1-y/innerHeight*2,isPointing:true}}));}say("Trỏ cấu trúc · giữ để chọn");}
+        if(enabled){zoom=null;clearModel();cursor?.style.setProperty("--dwell",`${selection.progress*100}%`);say(`${enabled.getAttribute("aria-label")||enabled.getAttribute("title")||enabled.innerText?.trim()||"Chọn"} · ${Math.round(selection.progress*100)}%`);if(selection.confirmed)enabled.click();}
+        else if(zoomStage&&!panel){updateZoom(-1);}
+        else if(!panel){zoom=null;pointing=true;if(now-lastModelPoint>40){lastModelPoint=now;window.dispatchEvent(new CustomEvent("bio-hand-point",{detail:{screenX:x,screenY:y,normalizedX:x/innerWidth*2-1,normalizedY:1-y/innerHeight*2,isPointing:true}}));}say("Trỏ cấu trúc · giữ để chọn");}
         else{clearModel();say("Một ngón: chọn · hai ngón: cuộn bảng");}
       }else{
         clearModel();dwell.reset();previous=null;outlined?.removeAttribute("data-bio-hand-hover");outlined=null;
-        if(panel){palm=null;span=null;say("Một ngón: chọn · hai ngón: cuộn bảng");}
+        if(pinky&&zoomStage&&!panel){updateZoom(1);}
+        else if(panel){palm=null;span=null;say("Một ngón: chọn · hai ngón: cuộn bảng");}
         else if(hands.length===2){
           const distance=Math.hypot(hands[0].palmPos[0]-hands[1].palmPos[0],hands[0].palmPos[1]-hands[1].palmPos[1]);
           if(span!==null&&Math.abs(distance-span)>.003)window.dispatchEvent(new CustomEvent("bio-hand-zoom",{detail:{factor:Math.max(.965,Math.min(1.035,1-(distance-span)*1.8))}}));

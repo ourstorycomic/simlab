@@ -2340,15 +2340,20 @@ export default function HumanBodyAtlasViewer({
                 >
                   -
                 </button>
+                <span data-bio-range-zone className="atlas-air-range">
                 <input
+                  data-bio-hand-range
+                  aria-label="Phân tách cấu trúc cơ thể"
                   type="range"
                   min="0"
                   max="100"
+                  step="1"
                   value={explodeLevel}
                   onChange={(e) => setExplodeLevel(Number(e.target.value))}
                   className="flex-1 h-3 bg-[#edf2e8] rounded-lg appearance-none cursor-pointer accent-sky-400 py-1"
-                  title="Kéo thanh trượt để phân tách các cấu trúc giải phẫu ra xa nhau"
+                  title="Giữ ngón trỏ trên thanh rồi kéo trái/phải để phân tách cấu trúc"
                 />
+                </span>
                 <button
                   onClick={() =>
                     setExplodeLevel((prev) => Math.min(100, prev + 15))
@@ -2417,7 +2422,7 @@ export default function HumanBodyAtlasViewer({
           </div>
 
           {/* Canvas Element Container */}
-          <div
+          <div data-bio-zoom-stage
             ref={containerRef}
             onPointerDown={(e) => {
               pointerDownPosRef.current = { x: e.clientX, y: e.clientY };
