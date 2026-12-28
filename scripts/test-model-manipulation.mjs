@@ -65,6 +65,7 @@ await runtime.link(link); await runtime.evaluate();
 const THREE = (await moduleAt(new URL("vendor/three/build/three.module.js", base))).namespace;
 const { createModelPose, applyModelPose, resetModelPose, installModelManipulation } = runtime.namespace;
 const supportModule = await moduleAt(new URL("model-support.mjs", base));
+await supportModule.link(link); await supportModule.evaluate();
 const { physicalBounds, surfaceAdjustment, translatePoseInFrame, manipulationTarget } = supportModule.namespace;
 const parent = new THREE.Group(); parent.scale.setScalar(1.3); parent.position.set(2, .4, -1);
 const mesh = new THREE.Mesh(new THREE.BoxGeometry(1, 2, 1), new THREE.MeshBasicMaterial());
@@ -96,139 +97,32 @@ const fixedDeck = new THREE.Group(); fixedDeck.userData.readerSupport=true;
 const deck = supported.clone(); fixedDeck.add(deck); transformedFrame.add(fixedDeck);
 assert.equal(manipulationTarget(deck,transformedFrame),null,"the supporting surface cannot be detached from its models");
 
-const group = new THREE.Group(), canvas = new Element("canvas"), wrap = new Element();
-const camera = new THREE.PerspectiveCamera(45, 800/600, .1, 100);
-camera.position.set(0, 3, 7); camera.lookAt(0, .5, 0); camera.updateMatrixWorld(true);
-let picked = 0, paused = 0;
-const a = new THREE.Group(), b = new THREE.Group();
-for (const [g,x] of [[a,-1],[b,1]]) {
-  g.position.set(x,.6,0); g.userData.readerMovable = true;
-  g.userData.onPick = () => picked++;
-  g.userData.pauseForManipulation = () => paused++;
-  g.add(new THREE.Mesh(new THREE.SphereGeometry(.4,16,12), new THREE.MeshBasicMaterial()));
-  group.add(g);
+for (const subject of ["physics", "chemistry", "biology"]) {
+  const group = new THREE.Group(), canvas = new Element("canvas"), wrap = new Element();
+  const object = new THREE.Mesh(new THREE.BoxGeometry(1,2,1),new THREE.MeshBasicMaterial());
+  object.position.set(.4,1,.2); group.add(object);
+  const stage = {ctx:{alive:true,group},canvas,wrap,isOpen:true,controls:{enabled:true,enablePan:true},ui:{controls:new Element()},frames:new Set()};
+  const before=object.matrix.clone(); object.updateMatrix(); before.copy(object.matrix);
+  const tools=installModelManipulation(stage);
+  let value=0;
+  canvas.addEventListener("pointermove",event=>{if(event.onHandle)value+=event.clientY;});
+  for(const type of ["pointerdown","pointermove","pointerup","wheel","keydown"]) {
+    const event=win.fire(type,{target:canvas,clientX:100,clientY:75,deltaY:150,key:"ArrowRight",shiftKey:true});
+    assert.ok(!event.stopped,`${subject}: no generic gesture layer takes native experiment events`);
+  }
+  canvas.fire("pointermove",{onHandle:true,clientY:20});
+  assert.equal(value,20,`${subject}: authored experiment handles remain reachable`);
+  for(const frame of stage.frames)frame(1/60);
+  object.updateMatrix();
+  assert.deepEqual([...object.matrix.elements],[...before.elements],`${subject}: swipes, scrolls and keys cannot relocate or resize the model`);
+  assert.equal(stage.controls.enablePan,false,`${subject}: camera panning cannot displace the scene`);
+  const controlArrow = win.fire("keydown",{target:new Element("button"),key:"ArrowRight"});
+  assert.ok(controlArrow.stopped && !controlArrow.prevented,"focused experiment controls keep native arrow behavior without turning pages");
+  assert.ok(tools.footer.children.includes(stage.ui.controls),"native parameter controls remain in the dock");
+  assert.equal(tools.footer.children.filter(child=>child.tagName==="button").length,0,"no free-movement or scaling buttons are exposed");
+  stage.isOpen=false;for(const frame of stage.frames)frame();
+  assert.equal(tools.footer.hidden,true,"the dock disappears with the closed book");
 }
-const ctx = { alive: true, readyAt: -10000, group };
-const stage = { ctx, canvas, wrap, camera, isOpen:true, controls:{enabled:true}, ui:{controls:new Element()}, frames:new Set() };
-const tools = installModelManipulation(stage);
-for (const fn of stage.frames) fn();
-function position(object) {
-  group.updateMatrixWorld(true);
-  const p = new THREE.Box3().setFromObject(object).getCenter(new THREE.Vector3()).project(camera);
-  return {clientX:(p.x+1)*400, clientY:(1-p.y)*300};
-}
-function fire(type, at, props={}) { return win.fire(type,{target:canvas,...at,...props}); }
-let start = position(a);
-const bStart = b.getWorldPosition(new THREE.Vector3());
-fire("pointerdown",start);
-assert.equal(stage.modelGesture,true); assert.equal(stage.controls.enabled,false);
-assert.ok(canvas.hasPointerCapture(1));
-fire("pointermove",{clientX:start.clientX+85,clientY:start.clientY-30});
-fire("pointerup",{clientX:start.clientX+85,clientY:start.clientY-30});
-assert.equal(picked,0,"dragging never selects a quiz answer");
-assert.ok(paused>0,"a manual drag takes over from autoplay");
-assert.equal(stage.controls.enabled,true); assert.equal(stage.modelGesture,false);
-assert.ok(tools.poses.get(a).offset.length()>.2,"captured pointer moves the actual object");
-assert.ok(bStart.distanceTo(b.getWorldPosition(new THREE.Vector3()))<1e-9,"other objects stay where they were");
-assert.deepEqual([...a.position],[-1,.6,0],"simulation coordinates are not overwritten");
-start = position(b); fire("pointerdown",start); fire("pointerup",start);
-assert.equal(picked,1,"a deliberate tap still selects an answer");
-fire("pointerdown",start,{shiftKey:true});
-fire("pointermove",{clientX:start.clientX+65,clientY:start.clientY+18});
-fire("pointerup",{clientX:start.clientX+65,clientY:start.clientY+18});
-assert.ok(Math.abs(tools.poses.get(b).yaw)>.5,"Shift drag rotates the selected object");
-assert.equal(picked,1);
-start = position(b);
-const scroll = fire("wheel",start,{deltaY:-90});
-assert.ok(scroll.prevented&&scroll.stopped,"object resizing doesn't zoom the entire book");
-assert.ok(tools.poses.get(b).scale>1);
-const before = tools.poses.get(b).offset.x;
-const key = win.fire("keydown",{key:"ArrowRight",target:canvas});
-if(!key.stopped) pageTurns++;
-assert.equal(pageTurns,0,"moving the selected model with arrows never flips a page");
-assert.ok(tools.poses.get(b).offset.x>before);
-const fieldKey = win.fire("keydown",{key:"ArrowLeft",target:new Element("input")});
-assert.ok(fieldKey.stopped&&!fieldKey.prevented,"sliders keep their arrows without triggering native page navigation");
-start = position(b); fire("pointerdown",start); win.fire("blur");
-assert.equal(stage.controls.enabled,true); assert.equal(canvas.hasPointerCapture(1),false);
-assert.equal(stage.modelGesture,false,"blur releases a captured model");
-
-// Handles are movable in the default mode; experiment mode explicitly hands
-// their native parameter gestures back to the lesson rather than swallowing it.
-b.userData.activityParameterHandle = true;
-start = position(b);
-fire("pointerdown",start); fire("pointermove",{clientX:start.clientX+25,clientY:start.clientY-15});
-fire("pointerup",{clientX:start.clientX+25,clientY:start.clientY-15});
-assert.ok(tools.poses.get(b).offset.length() > .01, "a parameter handle can also be picked up as an object");
-const toolbar = tools.footer.children[0];
-const descendants = node => [node, ...node.children.flatMap(descendants)];
-const button = text => descendants(toolbar).find(node => node.tagName === "button" && node.textContent === text);
-assert.ok(!toolbar.children.includes(button("Cả mô hình")), "advanced selection and scale controls do not squeeze the mobile primary row");
-button("Thử nghiệm").click();
-const passed = fire("pointerdown",position(b));
-assert.ok(!passed.stopped && !stage.modelGesture, "experiment mode leaves native lesson drag handlers reachable");
-button("Cầm vật").click();
-const alt = fire("pointerdown",position(b),{altKey:true});
-assert.ok(!alt.stopped, "Alt also exposes parameter gestures without a mode change");
-const rig = new THREE.Group(); group.add(rig);
-rig.attach(a.parent.userData.readerManipulation ? a.parent : a);
-rig.attach(b.parent.userData.readerManipulation ? b.parent : b);
-group.userData.readerSceneRig = rig;
-button("Cả mô hình").click();
-start = position(b); fire("pointerdown",start);
-fire("pointermove",{clientX:start.clientX+40,clientY:start.clientY-10});
-fire("pointerup",{clientX:start.clientX+40,clientY:start.clientY-10});
-assert.ok(tools.poses.get(rig).offset.length() > .01, "whole-model selection moves the assembly even when grabbing a nested child");
-assert.equal(picked,1,"whole-model movement never triggers a nested quiz option");
-button("Cầm vật").click();
-const sprite = new THREE.Sprite(new THREE.SpriteMaterial()); sprite.scale.setScalar(.4);
-const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-.3,0,0),new THREE.Vector3(.3,0,0)]),new THREE.LineBasicMaterial());
-const points = new THREE.Points(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3()]),new THREE.PointsMaterial({size:.15}));
-for (const [index,object] of [sprite,line,points].entries()) {
-  object.position.set((index-1)*2.5,3.2,0); object.userData.readerMovable = true; group.add(object);
-  start = position(object); fire("pointerdown",start);
-  fire("pointermove",{clientX:start.clientX+20,clientY:start.clientY-10});
-  fire("pointerup",{clientX:start.clientX+20,clientY:start.clientY-10});
-  assert.ok(tools.poses.get(object)?.offset.length() > .01, `${object.type}: non-mesh teaching objects can be dragged too`);
-}
-
-// A physical vessel is one assembly, including its contents. It may be held
-// above its support while dragging, but releasing it must put it down upright.
-const vessel = new THREE.Group();
-Object.assign(vessel.userData, { readerMovable: true, readerAssembly: true, readerGrounded: true });
-vessel.position.set(0, .14, 2);
-const glass = new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,.8,16),new THREE.MeshBasicMaterial());
-glass.position.y = .4;
-const grain = new THREE.Mesh(new THREE.SphereGeometry(.04),new THREE.MeshBasicMaterial()); grain.position.set(.1,.2,0);
-vessel.add(glass,grain); group.add(vessel);
-group.userData.readerSurface = { frame: group, y: .14, minX:-3,maxX:3,minZ:-3,maxZ:3 };
-start = position(glass); fire("pointerdown",start);
-fire("pointermove",{clientX:start.clientX+20,clientY:start.clientY-100});
-const held = tools.poses.get(vessel);
-assert.ok(held?.offset.y > .2, "a supported vessel can still be lifted while held");
-assert.deepEqual([...grain.position],[.1,.2,0], "the grain retains its vessel-local position");
-fire("pointerup",{clientX:start.clientX+20,clientY:start.clientY-100});
-for(let i=0;i<120;i++)for(const frame of stage.frames)frame(1/60);
-assert.ok(Math.abs(physicalBounds(vessel,group).min.y-.14)<1e-7,"release lands the vessel on its actual support instead of leaving it suspended");
-assert.equal(held.pitch,0);
-const landed = physicalBounds(vessel,group).min.y;
-start=position(glass); fire("pointerdown",start,{shiftKey:true});
-fire("pointermove",{clientX:start.clientX+60,clientY:start.clientY+35});
-fire("pointerup",{clientX:start.clientX+60,clientY:start.clientY+35});
-for(let i=0;i<120;i++)for(const frame of stage.frames)frame(1/60);
-assert.equal(held.pitch,0,"a released vessel settles upright after inspection");
-assert.ok(Math.abs(physicalBounds(vessel,group).min.y-landed)<1e-7);
-
-group.userData.readerPreferredMode = "experiment";
-stage.ctx = { ...ctx };
-for (const fn of stage.frames) fn(1/60);
-assert.ok(!fire("pointerdown", position(glass)).stopped, "Biology opens in direct experiment mode, leaving its native handles reachable");
-button("Cầm vật").click();
-assert.ok(fire("pointerdown", position(glass)).stopped, "learners can still explicitly pick up the complete model");
-fire("pointerup", position(glass));
-
-stage.ctx = null; for(const fn of stage.frames)fn();
-assert.equal(tools.poses.size,0,"page changes discard old selections");
 
 const pageModule = await moduleAt(new URL("page-drag.mjs",base));
 await pageModule.link(link); await pageModule.evaluate();
@@ -254,4 +148,4 @@ paperWrap.fire("pointerdown",bare);
 assert.equal(previews,1,"blank outer paper can still be deliberately dragged");
 win.fire("pointerup",bare);
 assert.equal(pageTurns,0,"a bare paper tap cannot turn a page");
-console.log("PASS model manipulation: centered poses, atomic vessels/contents, pointer lift/release onto support, upright landing, transformed-frame bounds, fixed work surfaces, tap/drag and page navigation isolation.");
+console.log("PASS fixed models: gestures cannot translate/resize objects in all three subjects; native experiment handles, controls and deliberate page turns remain available.");

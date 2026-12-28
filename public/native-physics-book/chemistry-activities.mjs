@@ -331,7 +331,7 @@ export function chemistryActivity(a) {
     const cup = a.cup([0, 0, 0]),
       dots = [];
     for (let i = 0; i < 16; i++) {
-      const dot = a.ball(0.05, C.blue, [
+      const dot = a.mesh(new THREE.IcosahedronGeometry(.05, 0), C.blue, [
           Math.cos(i * 2.4) * 0.34,
           0.22 + (i % 5) * 0.1,
           Math.sin(i * 2.4) * 0.3,

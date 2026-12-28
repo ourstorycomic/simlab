@@ -596,13 +596,11 @@ export default function NativePhysicsBook({
                 <div>
                   <h3>Thử ngay trên mô hình</h3>
                   <p>
-                    Animation tự chạy khi mở trang. Giữ một vật và kéo để đổi
-                    vị trí; giữ Shift hoặc chọn Xoay để xoay vật. Chọn Cả mô hình
-                    nếu vật nhỏ hoặc có nhiều bộ phận. Chế độ Thử nghiệm dùng
-                    để kéo bộ phận và đổi thông số. Cốc đi cùng mẫu bên trong;
-                    thả tay để đặt dụng cụ xuống mặt đỡ. Cuộn trên vật đã chọn để đổi
-                    kích thước. Phím mũi tên di chuyển vật;
-                    Escape bỏ chọn. Đặt lại vật đưa mô hình về vị trí đầu.
+                    Mô hình được cố định trên trang, không bị kéo lệch khi quẹt
+                    chuột hoặc màn hình. Animation tự chạy khi mở trang. Chỉ kéo
+                    bộ phận được chỉ dẫn, chẳng hạn quả nặng, chốt hoặc cơ hoành,
+                    để thay đổi thí nghiệm. Chạm cấu trúc để xem chú thích;
+                    dùng Xem gần hoặc thu phóng góc nhìn để quan sát rõ hơn.
                   </p>
                 </div>
               </li>
@@ -621,8 +619,8 @@ export default function NativePhysicsBook({
               <h3>Trên điện thoại</h3>
               <p>
                 Sách luôn chiếm trọn vùng xem. Chọn Xem gần để quan sát mô hình
-                lớn hơn; mở Bài đọc để đọc chữ rõ trong bảng riêng. Với Sinh học,
-                kéo phần được chỉ dẫn để thử ngay; chọn Cầm vật khi muốn di chuyển.
+                lớn hơn; mở Bài đọc để đọc chữ rõ trong bảng riêng. Chỉ kéo phần
+                được chỉ dẫn để thử; vị trí của cả mô hình luôn được giữ nguyên.
               </p>
             </div>
             <button

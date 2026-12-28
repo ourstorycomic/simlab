@@ -219,8 +219,24 @@ export function activityKit(ctx, lesson, spec) {
     const rim = api.ring(0.52, C.gray, [0, 1.295, 0], g);
     rim.rotation.x = Math.PI / 2;
     const liquid = api.cylinder(0.465, 0.7, color, [0, 0.4, 0], g, 0.5);
-    vessels.push(liquid);
-    return { group: g, liquid };
+    const meniscus = api.ring(.46, color, [0, .75, 0], g);
+    meniscus.material = meniscus.material.clone();
+    meniscus.name = "liquid-meniscus";
+    meniscus.rotation.x = Math.PI / 2;
+    const graduations = api.group("vessel-relative-graduations", [0, 0, 0], g);
+    api.text("Mức tương đối", [0, 1.45, 0], .09, graduations);
+    for (let i = 1; i <= 4; i++) {
+      const y = .05 + i * .3;
+      const points = [];
+      for (let j = 0; j <= 8; j++) {
+        const angle = -.28 + j * .07;
+        points.push(new THREE.Vector3(Math.sin(angle) * .525, y, Math.cos(angle) * .525));
+      }
+      graduations.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(points), new THREE.LineBasicMaterial({color:0x637c74})));
+      api.text(`${i * 25}%`, [.26, y, .49], .075, graduations);
+    }
+    vessels.push({liquid, meniscus});
+    return { group: g, liquid, meniscus };
   };
   api.pick = (object, id, title) => {
     object.traverse((child) => {
@@ -273,9 +289,11 @@ export function activityKit(ctx, lesson, spec) {
   };
   const draw = () => {
     for (const fn of updates) fn();
-    for (const liquid of vessels) {
+    for (const {liquid, meniscus} of vessels) {
       liquid.scale.y = clamp(liquid.scale.y, .001, 1.7);
       liquid.position.y = .05 + .35 * liquid.scale.y;
+      meniscus.position.y = .05 + .7 * liquid.scale.y;
+      meniscus.material.color.copy(liquid.material.color);
     }
   };
   api.setValue = (next) => {

@@ -209,7 +209,7 @@ export const SCIENCE_PAGE_ACTIVITIES: Partial<
     page(
       "settling",
       "Lắng xuống không phải hòa tan",
-      "Quan sát hạt tự lắng. Kéo cốc để nhấc cả mẫu, thả tay để đặt xuống mặt đỡ.",
+      "Quan sát hạt tự lắng xuống đáy; kéo thanh diễn tiến trong Khám phá để đối chiếu trước và sau.",
       "Khi các hạt lắng, chất rắn vẫn còn. Hòa tan là quá trình khác. Tốc độ lắng và kích thước hạt trong hình không theo số đo thực.",
       { control: range("Diễn tiến lắng", 0, 1, 0, 0.05, "phần") },
     ),

@@ -492,6 +492,19 @@ body {
   padding: 15px 18px;
   color: #6a786f;
 }
+.experiment-records.experiment-records-dialog { max-height: none; overflow: visible; border-top: 0; }
+.workspace-dialog.dialog-wide:has(.experiment-records-dialog) { width: min(1440px, calc(100vw - 24px)); }
+.experiment-records-dialog > .experiment-records-scroll {
+  display: block;
+  max-height: 55dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0;
+  scrollbar-gutter: stable;
+}
+.experiment-records-scroll:focus-visible { outline: 2px solid #287653; outline-offset: -2px; }
+.experiment-records-scroll thead { position: sticky; top: 0; z-index: 1; }
+.experiment-records-dialog :is(th, td) { font-size: 12px; padding: 11px 15px; }
 .experiment-focus {
   position: fixed;
   inset: 0;

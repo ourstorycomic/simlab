@@ -486,12 +486,18 @@ export function biologyActivity(a) {
       `Vị trí theo tuyến ${v().toFixed(2)}; hai vòng phổi và hệ thống mắc nối tiếp.`;
   } else if (kind === "cardiac-phases") {
     const chambers = [];
+    a.box(.07,1.6,.5,C.cream,[0,1.3,0]);
+    const chamberNames = ["Tâm nhĩ phải", "Tâm nhĩ trái", "Tâm thất phải", "Tâm thất trái"];
     for (let i = 0; i < 4; i++) {
       const x = i % 2 ? 0.65 : -0.65,
         y = i < 2 ? 1.8 : 0.75;
       chambers.push(
         a.ball(i < 2 ? 0.29 : 0.4, i % 2 ? C.red : C.blue, [x, y, 0]),
       );
+      const chamber = chambers[i];
+      chamber.name = `cardiac-chamber-${i}`;
+      a.text(["Nhĩ P", "Nhĩ T", "Thất P", "Thất T"][i], [0,.04,.35], .1, chamber);
+      a.ctx.pick(chamber, () => a.ctx.info(chamberNames[i], i < 2 ? "Buồng nhận máu trở về tim, phía trên van nhĩ–thất trong sơ đồ." : "Buồng tống máu ra động mạch. Theo dõi trạng thái van khi đổi pha của chu kỳ tim."));
     }
     a.text("Nhĩ", [-1.4, 1.8, 0]);
     a.text("Thất", [-1.4, 0.75, 0]);
@@ -503,6 +509,11 @@ export function biologyActivity(a) {
       a.rod([x, 0.9, -0.3], [x, 2.5, -0.3], 0.06, C.cream);
       return a.box(0.38, 0.05, 0.34, C.gold, [x, 2.48, -0.3]);
     });
+    for (const x of [-.65,.65]) {
+      a.rod([x,1.65,0],[x,.85,0],.07,x<0?C.blue:C.red);
+      a.flow([[x,1.65,.1],[x,1.25,.1],[x,.8,.1]], x<0?C.blue:C.red, () => Number(s.choice)!==1);
+      a.flow([[x,.85,-.3],[x,1.7,-.3],[x,2.5,-.3]], x<0?C.blue:C.red, () => Number(s.choice)===1);
+    }
     u.push(() => {
       const phase = Number(s.choice);
       chambers.forEach((o, i) =>

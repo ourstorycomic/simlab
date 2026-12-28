@@ -5,6 +5,7 @@ import PhysicsLessonSupport, {
   PhysicsHelpButton,
 } from "./PhysicsLessonSupport";
 import PracticeSteps from "./PracticeSteps";
+import Modal from "./Modal";
 import {
   Download,
   Expand,
@@ -12,7 +13,6 @@ import {
   Plus,
   RotateCcw,
   SlidersHorizontal,
-  X,
   Play,
   Pause,
 } from "lucide-react";
@@ -160,7 +160,7 @@ export default function ExperimentWorkspace({
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const escape = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
+      if (e.key === "Escape" && !document.querySelector("dialog[open]")) {
         setFocus(false);
         returnFocus.current?.focus();
       }
@@ -212,7 +212,7 @@ export default function ExperimentWorkspace({
     <section
       tabIndex={0}
       onPointerDownCapture={event=>{if((event.target as Element).closest("svg")&&!(event.target as Element).closest("button"))event.currentTarget.focus({preventScroll:true});}}
-      onKeyDown={event=>{if(playback&&event.code==="Space"&&!event.repeat&&!(event.target as Element).closest('input,select,textarea,button,[contenteditable="true"]')&&!document.querySelector('[role="dialog"][aria-modal="true"]')){event.preventDefault();playback.onToggle();}}}
+      onKeyDown={event=>{if(playback&&event.code==="Space"&&!event.repeat&&!(event.target as Element).closest('input,select,textarea,button,dialog,[contenteditable="true"]')&&!document.querySelector('dialog[open],[role="dialog"][aria-modal="true"]')){event.preventDefault();playback.onToggle();}}}
       className={`experiment-workspace ${focus ? "experiment-focus" : ""} ${settings ? "" : "settings-collapsed"}`}
       aria-label={title}
     >
@@ -296,14 +296,15 @@ export default function ExperimentWorkspace({
               onClick={() => setShowRecords(!showRecords)}
               className="text-action"
             >
-              {showRecords ? "Thu gọn" : "Xem số liệu đã ghi"}
+              Xem số liệu đã ghi
             </button>
             <span className="experiment-model-note">
               Mô hình lý tưởng · Đơn vị SI
             </span>
           </div>
           {showRecords && (
-            <div className="experiment-records">
+            <Modal wide title={`Sổ thực hành · ${title}`} description="Cuộn ngang để xem đủ cột; số liệu được giữ trong phiên thực hành." onClose={() => setShowRecords(false)}>
+            <div className="experiment-records experiment-records-dialog">
               <div>
                 <strong>Các lần đo</strong>
                 <button
@@ -314,16 +315,10 @@ export default function ExperimentWorkspace({
                   <Download size={14} />
                   Xuất CSV
                 </button>
-                <button
-                  className="ui-button icon-button"
-                  onClick={() => setShowRecords(false)}
-                  aria-label="Đóng bảng số liệu"
-                >
-                  <X size={14} />
-                </button>
               </div>
               {records.length ? (
-                <table>
+                <div className="experiment-records-scroll" tabIndex={0} role="region" aria-label="Bảng số liệu, có thể cuộn ngang và dọc"><table>
+                  <caption className="sr-only">Các lần đo của {title}</caption>
                   <thead>
                     <tr>
                       <th>Lần</th>
@@ -347,7 +342,7 @@ export default function ExperimentWorkspace({
                       </tr>
                     ))}
                   </tbody>
-                </table>
+                </table></div>
               ) : (
                 <p>
                   Chọn “Ghi số liệu” để lưu thông số và kết quả hiện tại. Số
@@ -355,6 +350,7 @@ export default function ExperimentWorkspace({
                 </p>
               )}
             </div>
+            </Modal>
           )}
         </div>
       </div>

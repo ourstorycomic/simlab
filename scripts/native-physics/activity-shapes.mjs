@@ -8,7 +8,10 @@ export function waterMolecule(
   angle = 104.5,
 ) {
   const g = a.group("water-molecule", pos, parent);
-  a.ball(0.22, C.red, [0, 0, 0], g);
+  const oxygen = a.ball(0.22, C.red, [0, 0, 0], g);
+  oxygen.name = "water-oxygen";
+  const detailed = ["water-angle", "lone-pairs", "dipole"].includes(a.spec.kind);
+  if (detailed) a.text("O", [0, .02, .24], .11, g);
   const arms = [];
   for (const sign of [-1, 1]) {
     const p = [
@@ -19,6 +22,7 @@ export function waterMolecule(
     const rod = a.rod([0, 0, 0], p, 0.035, C.gray, g),
       h = a.ball(0.14, C.white, p, g);
     arms.push({ rod, h, sign });
+    if (detailed) a.text("H", [0, .02, .15], .1, h);
   }
   return { group: g, arms };
 }
@@ -74,6 +78,14 @@ export function organelle(a, type, pos = [0, 1.05, 0], parent = a.root) {
   if (type === "nucleus") {
     const shell = a.ball(0.65, C.purple, [0, 0, 0], g, 0.28);
     covers.push(shell);
+    const envelope = a.ball(.62, C.purple, [0,0,0], g, .13);
+    envelope.name = "inner-nuclear-envelope";
+    for (let i = 0; i < 8; i++) {
+      const normal = new THREE.Vector3(Math.cos(i * Math.PI/4), .12, Math.sin(i * Math.PI/4)).normalize();
+      const pore = a.mesh(new THREE.TorusGeometry(.06,.015,4,12), C.gold, normal.clone().multiplyScalar(.65).toArray(), g);
+      pore.name = "nuclear-pore-complex";
+      pore.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1), normal);
+    }
     a.ball(0.21, C.purple, [0.1, 0.05, 0], g);
     for (let i = 0; i < 8; i++)
       a.rod(
@@ -93,21 +105,38 @@ export function organelle(a, type, pos = [0, 1.05, 0], parent = a.root) {
         0.35,
       );
       shell.scale.set(1.6, 0.72, 1);
+      shell.name = "organelle-outer-membrane";
+      const inner = a.mesh(shell.geometry.clone(), type === "chloroplast" ? 0x92b676 : 0xd3a18c, [0,0,0], shell, .19);
+      inner.name = "organelle-inner-membrane";
+      inner.scale.setScalar(.94);
       covers.push(shell);
     }
     if (type === "chloroplast") {
       for (let x = -0.65; x <= 0.66; x += 0.43) {
-        for (let j = 0; j < 4; j++)
-          a.cylinder(0.18, 0.045, C.green, [x, -0.13 + j * 0.07, 0], g);
+        const granum = a.group("granum-thylakoid-stack", [x,0,0], g);
+        for (let j = 0; j < 5; j++) {
+          a.cylinder(0.18, 0.045, 0x3f8056, [0, -0.16 + j * 0.07, 0], granum);
+          const rim = a.mesh(new THREE.TorusGeometry(.17,.009,4,20), 0xa7bd78, [0, -.14 + j*.07, 0], granum);
+          rim.rotation.x = Math.PI/2;
+        }
+        if (a.spec.kind === "chloroplast") a.ctx.pick(granum, () => a.ctx.info("Grana · Chồng túi thylakoid", "Các túi thylakoid xếp chồng. Chạm các chồng túi để nhận biết cấu trúc; đây là sơ đồ phóng đại, không theo tỉ lệ thật."));
       }
       a.rod([-0.8, -0.12, 0], [0.8, -0.12, 0], 0.025, C.green, g);
-    } else
-      for (let i = 0; i < 7; i++) {
-        const x = -0.8 + i * 0.26;
-        a.rod([x, -0.25, -0.3], [x, 0.25, 0.3], 0.035, C.gold, g);
-        if (i < 6)
-          a.rod([x, 0.25, 0.3], [x + 0.26, -0.25, -0.3], 0.035, C.gold, g);
+    } else {
+      const points = [], faces = [];
+      for (let i=0;i<=48;i++) {
+        const x = -.85 + i/48 * 1.7, y = .24 * Math.sin(i/48 * Math.PI * 10);
+        points.push(x,y,-.3,x,y,.3);
+        if (i<48) { const n=i*2; faces.push(n,n+1,n+2,n+1,n+3,n+2); }
       }
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute("position",new THREE.Float32BufferAttribute(points,3));
+      geometry.setIndex(faces); geometry.computeVertexNormals();
+      const cristae = a.mesh(geometry,0xd49a64,[0,0,0],g);
+      cristae.name = "mitochondrial-cristae";
+      cristae.material = cristae.material.clone(); cristae.material.side = THREE.DoubleSide;
+      if (a.spec.kind === "mitochondrion") a.ctx.pick(cristae, () => a.ctx.info("Mào ti thể", "Màng trong gấp nếp thành các mào. Phần nền bên trong và hai lớp màng được tách để quan sát; hình là sơ đồ cấu trúc."));
+    }
   } else if (type === "golgi") {
     for (let i = 0; i < 5; i++) {
       const o = a.mesh(
@@ -142,7 +171,10 @@ export function membrane(a, pos = [0, 1.2, 0], parent = a.root) {
         const y = (row - 2.5) * 0.28,
           z = (depth - 1) * 0.3;
         a.ball(0.085, C.gold, [x, y, z], g);
-        a.rod([x, y, z], [x * 0.2, y + 0.03, z + 0.02], 0.018, C.gray, g);
+        for (const offset of [-.035,.035]) {
+          const tail = a.rod([x, y + offset, z], [x * .08, y + offset, z + .025], .014, C.cream, g);
+          tail.name = "phospholipid-hydrophobic-tail";
+        }
       }
   return g;
 }

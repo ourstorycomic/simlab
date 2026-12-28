@@ -625,6 +625,19 @@ for (const book of catalog.books) {
       presentation.time = 0; ctx.readyAt = 0;
       animatedPages++;
       const activity = lesson.activities[leaf];
+      const vessels = [];
+      ctx.group.traverse(object => { if(object.name === "glass-vessel") vessels.push(object); });
+      for (const vessel of vessels) {
+        assert.ok(vessel.getObjectByName("vessel-relative-graduations"), `${activity.id}: beakers show relative graduations`);
+        assert.ok(vessel.getObjectByName("liquid-meniscus"), `${activity.id}: the liquid has an identifiable surface`);
+      }
+      if (["chloroplast", "mitochondrion"].includes(activity.kind)) {
+        assert.ok(ctx.group.getObjectByName("organelle-inner-membrane"), `${activity.id}: inner and outer membranes are distinct`);
+        assert.ok(ctx.group.getObjectByName(activity.kind === "chloroplast" ? "granum-thylakoid-stack" : "mitochondrial-cristae"),
+          `${activity.id}: detailed internal structure is actually modeled`);
+      }
+      if (activity.kind === "cardiac-phases") for(let chamber=0;chamber<4;chamber++)
+        assert.ok(ctx.group.getObjectByName(`cardiac-chamber-${chamber}`)?.userData.onPick, "all four chambers have structural explanations");
       if (book.id === "biology" && !controller.legacy) {
         assert.equal(controller.root.userData.readerAssembly, true, `${activity.id}: linked biological structures move together`);
         assert.equal(ctx.group.userData.readerPreferredMode, activity.control ? "experiment" : "move",

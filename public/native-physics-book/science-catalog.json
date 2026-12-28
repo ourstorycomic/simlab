@@ -691,7 +691,7 @@
               "id": "ket-tua-xanh/5",
               "kind": "settling",
               "title": "Lắng xuống không phải hòa tan",
-              "prompt": "Quan sát hạt tự lắng. Kéo cốc để nhấc cả mẫu, thả tay để đặt xuống mặt đỡ.",
+              "prompt": "Quan sát hạt tự lắng xuống đáy; kéo thanh diễn tiến trong Khám phá để đối chiếu trước và sau.",
               "why": "Khi các hạt lắng, chất rắn vẫn còn. Hòa tan là quá trình khác. Tốc độ lắng và kích thước hạt trong hình không theo số đo thực.",
               "control": {
                 "label": "Diễn tiến lắng",

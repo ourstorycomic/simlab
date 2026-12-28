@@ -22,7 +22,7 @@ function lessonReadingHtml(lesson, leaf) {
     `<div class="keybox"><div class="keybox-title">${e(title)}</div><p>${e(text)}</p></div>`;
   const source = `<p class="science-source"><a href="${e(lesson.source.url)}" target="_blank" rel="noopener noreferrer">Đối chiếu: ${e(lesson.source.title)} ↗</a></p>`;
   if (leaf === 0)
-    return `<p class="lead">${e(lesson.question)}</p>${note("Mục tiêu của bài", lesson.goal)}<h3>Dự đoán trước khi thử</h3><p>${e(lesson.task)}</p><p>Animation tự chạy khi mở trang. Chạm cấu trúc hoặc kéo vật thể để thử; thông số bổ sung nằm trong Khám phá.</p>${source}`;
+    return `<p class="lead">${e(lesson.question)}</p>${note("Mục tiêu của bài", lesson.goal)}<h3>Dự đoán trước khi thử</h3><p>${e(lesson.task)}</p><p>Mô hình cố định; animation tự chạy khi mở trang. Chạm cấu trúc để khám phá, chỉ kéo bộ phận được hướng dẫn. Thông số bổ sung nằm trong Khám phá.</p>${source}`;
   if (leaf === 1)
     return `<p>${e(lesson.paragraphs[0])}</p>${note("Thử ngay trên mô hình", lesson.action)}<p>Quan sát trạng thái đầu, thay đổi một thông số rồi so sánh. Lật trang để đọc lời giải thích.</p>${source}`;
   if (leaf === 2)
