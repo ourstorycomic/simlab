@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState, type MutableRefObject } from "react";
+import React, { useEffect, useState, type MutableRefObject } from "react";
 import type { HandState } from "@/lib/handTracking";
 import { labCommandSign, type LabSign } from "@/lib/labGestures";
 import "./HandGestureGuide.css";
@@ -170,7 +170,7 @@ export default function HandGestureGuide({
               : "Hai ngón · cuộn danh mục",
             detail: physics
               ? "Giơ ngón trỏ và ngón giữa, giữ 0,7 giây. Với bài đo tĩnh, ký hiệu này ghi một số đo."
-              : "Giơ ngón trỏ và ngón giữa; đưa lên vùng trên hoặc dưới danh mục để cuộn. Đưa về giữa để dừng.",
+              : "Giơ ngón trỏ và ngón giữa để lấy vị trí bắt đầu. Đưa tay lên: cuộn lên; đưa xuống: cuộn xuống. Hạ hai ngón để dừng, giơ lại để lấy vị trí mới. Ở đầu/cuối danh sách sẽ có thông báo.",
           },
           physics
             ? {

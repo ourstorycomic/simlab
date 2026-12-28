@@ -263,6 +263,7 @@
   gap: 20px;
 }
 .cabinet-register-list {
+  scroll-behavior: auto;
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -274,6 +275,12 @@
   flex: 1;
   min-height: 0;
 }
+.cabinet-scroll-signs {display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;padding:0 28px 12px;flex:0 0 auto;}
+.cabinet-scroll-signs > span {display:flex;align-items:center;gap:8px;font-size:11px;line-height:1.6;color:#55715e;}
+.cabinet-scroll-signs svg {width:36px;height:36px;flex:none;}
+.cabinet-scroll-signs strong {display:block;font-size:12px;color:#244c38;}
+.cabinet-scroll-signs small {font-size:10px;color:#62796b;}
+@media(max-width:600px){.cabinet-scroll-signs {padding:0 14px 10px;gap:6px 14px;}.cabinet-scroll-signs small {flex-basis:100%;}}
 .cabinet-register-empty {
   padding: 50px 0;
   font-size: 13px;

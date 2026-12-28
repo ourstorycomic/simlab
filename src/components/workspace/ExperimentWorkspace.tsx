@@ -39,7 +39,13 @@ export const ParameterControl = React.memo(function ParameterControl({
   onChange: (value: number) => void;
 }) {
   const [draft, setDraft] = useState(String(value));
-  useEffect(() => setDraft(String(value)), [value]);
+  const [slider,setSlider]=useState(value);
+  const editing=useRef(false),dragging=useRef(false),frame=useRef(0),pending=useRef<number|null>(null),change=useRef(onChange);
+  change.current=onChange;
+  useEffect(()=>{if(!editing.current)setDraft(String(value));if(!dragging.current)setSlider(value);},[value]);
+  useEffect(()=>()=>{if(frame.current)cancelAnimationFrame(frame.current);},[]);
+  const flush=()=>{if(frame.current)cancelAnimationFrame(frame.current);frame.current=0;const next=pending.current;pending.current=null;if(next!==null)change.current(next);};
+  const schedule=(next:number)=>{setSlider(next);setDraft(String(next));pending.current=next;if(!frame.current)frame.current=requestAnimationFrame(flush);};
   const commit = () => {
     const parsed = draft.trim() === "" ? NaN : Number(draft);
     const bounded = Number.isFinite(parsed)
@@ -69,7 +75,8 @@ export const ParameterControl = React.memo(function ParameterControl({
           step={step}
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
-          onBlur={commit}
+          onFocus={()=>{editing.current=true;}}
+          onBlur={()=>{editing.current=false;commit();}}
           onKeyDown={(e) => {
             if (e.key === "Enter") e.currentTarget.blur();
             if (e.key === "Escape") setDraft(String(value));
@@ -84,8 +91,14 @@ export const ParameterControl = React.memo(function ParameterControl({
         min={min}
         max={max}
         step={step}
-        value={value}
-        onChange={(e) => onChange(Number(e.target.value))}
+        value={slider}
+        onPointerDown={e=>{dragging.current=true;e.currentTarget.setPointerCapture(e.pointerId);}}
+        onPointerUp={()=>{dragging.current=false;flush();}}
+        onPointerCancel={()=>{dragging.current=false;flush();}}
+        onLostPointerCapture={()=>{dragging.current=false;flush();}}
+        onKeyUp={flush}
+        onBlur={flush}
+        onChange={(e) => schedule(Number(e.target.value))}
       />
       <span className="parameter-bounds">
         <span>

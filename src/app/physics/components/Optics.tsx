@@ -41,12 +41,11 @@ export default function Optics() {
   };
   useEffect(()=>{
     if(!running)return;
-    let frame=0,last=0;
+    let frame=0,last=0,lastPaint=0;
     const tick=(now:number)=>{
-      if(last){
+      if(last&&!drag.current){
         scan.current=Math.min(10,scan.current+physicsPlaybackDelta(last,now));
-        setScanTime(scan.current);
-        setD(Number((10+290*scan.current/10).toFixed(2)));
+        if(now-lastPaint>=1000/30||scan.current>=10){setScanTime(scan.current);setD(Number((10+290*scan.current/10).toFixed(2)));lastPaint=now;}
         if(scan.current>=10){setRunning(false);return;}
       }
       last=now;frame=requestAnimationFrame(tick);
@@ -120,7 +119,7 @@ export default function Optics() {
             min={10}
             max={150}
             value={f}
-            onChange={value=>{stopScan();scan.current=0;setScanTime(0);setF(value);}}
+            onChange={value=>{setF(value);setFrozen(running?opticsViewport(value,300,h):null);}}
           />
           <ParameterControl
             label="Khoảng cách vật"
@@ -129,7 +128,7 @@ export default function Optics() {
             min={10}
             max={300}
             value={d}
-            onChange={value=>{stopScan();scan.current=0;setScanTime(0);setD(value);}}
+            onChange={value=>{scan.current=(value-10)/290*10;setScanTime(scan.current);setD(value);}}
           />
           <ParameterControl
             label="Chiều cao vật"
@@ -138,7 +137,7 @@ export default function Optics() {
             min={10}
             max={100}
             value={h}
-            onChange={value=>{stopScan();scan.current=0;setScanTime(0);setH(value);}}
+            onChange={value=>{setH(value);setFrozen(running?opticsViewport(f,300,value):null);}}
           />
           <p className="experiment-guide">
             Đường liền: tia sáng truyền thực.
@@ -176,8 +175,7 @@ export default function Optics() {
             500,
           );
           if (p) {
-            setD(
-              Math.round(
+            const nextDistance=Math.round(
                 Math.max(
                   10,
                   Math.min(
@@ -185,8 +183,9 @@ export default function Optics() {
                     (drag.current.lensX - p.x) / drag.current.scale,
                   ),
                 ),
-              ),
-            );
+              );
+            scan.current=(nextDistance-10)/290*10;
+            setScanTime(scan.current);setD(nextDistance);
             setH(
               Math.round(
                 Math.max(
@@ -271,7 +270,6 @@ export default function Optics() {
         <g
           style={{ cursor: "grab" }}
           onPointerDown={(e) => {
-            setRunning(false);scan.current=0;setScanTime(0);
             drag.current = layout;
             setFrozen(layout);
             svg.current?.setPointerCapture(e.pointerId);

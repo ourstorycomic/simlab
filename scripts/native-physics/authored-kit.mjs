@@ -68,7 +68,7 @@ export function authoredKit(ctx,id,title) {
     const caption=document.createElement("span"),input=document.createElement("input");
     input.type="range";input.min=String(min);input.max=String(max);input.step=String(step);input.value=String(value);input.setAttribute("aria-label",label);
     const paint=()=>caption.textContent=`${label}: ${fmt(values[key],3)} ${unit}`;paint();
-    input.addEventListener("input",()=>{values[key]=Number(input.value);playing=false;dirty=true;paint();k.render();});
+    input.addEventListener("input",()=>{values[key]=Number(input.value);dirty=true;paint();});
     wrap.append(caption,input);widgets.push(wrap);return input;
   };
   k.button=(text,fn)=>{const b=document.createElement("button");b.type="button";b.className="pill";b.textContent=text;b.addEventListener("click",()=>{fn();dirty=true;k.render()});widgets.push(b);return b};

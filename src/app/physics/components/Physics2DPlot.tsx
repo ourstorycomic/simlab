@@ -22,7 +22,7 @@ export default function Physics2DPlot({
   const sweep=physicsSweepVariable(id);
   const curveKey=JSON.stringify(sweep?{...p,[sweep.key]:sweep.min}:p);
   const curveParameters=useMemo(()=>JSON.parse(curveKey) as Parameters,[curveKey]);
-  const curveState=useMemo(()=>({time:0,angle:state.angle,angularVelocity:state.angularVelocity}),[state.angle,state.angularVelocity]);
+  const curveState=useMemo(()=>({time:0,angle:state.angle,angularVelocity:state.angularVelocity,phaseOffset:state.phaseOffset}),[state.angle,state.angularVelocity,state.phaseOffset]);
   const graph = useMemo(() => {
     const definition = {...physics2DPlot(id, curveParameters, curveState),min:minimum,max:maximum},
       xs = Array.from(

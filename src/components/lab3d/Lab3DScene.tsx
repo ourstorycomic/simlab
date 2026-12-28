@@ -97,6 +97,7 @@ import {
   Maximize2,
   Smartphone,
   Zap,
+  Mic,
 } from "lucide-react";
 import {
   RealisticGlasswareMesh,
@@ -1502,10 +1503,12 @@ export default function Lab3DScene({
 
   // Handler chọn hóa chất từ Tủ Hóa Chất (GUI hoặc kệ 3D) -> Đặt ngay lên bàn thí nghiệm
   const handleSelectChemicalFromCabinet = useCallback((chem: Chemical) => {
-    if (pourActiveRef.current) return;
+    if (pourActiveRef.current) return false;
     cabinetCooldownRef.current = performance.now() + 3500;
     playLabSound("pick");
     setActiveChemical(chem);
+    setIsCabinetModalOpen(false);
+    setIsCabinetOpen(false);
 
     // Đồng bộ 2 chiều sang điện thoại di động
     remoteSyncService.sendActionToPhone({
@@ -1542,6 +1545,7 @@ export default function Lab3DScene({
           : it,
       ),
     );
+    return true;
   }, []);
 
   // Đồng bộ chọn hóa chất từ màn hình điều khiển điện thoại di động
@@ -2332,6 +2336,9 @@ export default function Lab3DScene({
             <Layers size={16} />
             Chọn hóa chất
           </button>
+          <button disabled={!!pourState} onClick={()=>window.dispatchEvent(new Event("start-lab-voice-command"))} title="Nói lấy đồng, lấy đồng sunfat hoặc tên chất khác">
+            <Mic size={16} /> Nói lấy chất
+          </button>
           <button onClick={handleResetWorkbench}>
             <RotateCcw size={16} />
             Làm sạch bàn
@@ -2609,6 +2616,7 @@ export default function Lab3DScene({
       </aside>
       <Lab3DAITutorVoice
         subject="chemistry"
+        onSelectChemical={handleSelectChemicalFromCabinet}
         activeChemical={activeChemical}
         reactionBeakerChemical={beakerItem?.chemical}
         reactionBeakerSolid={beakerItem?.solidChemical}

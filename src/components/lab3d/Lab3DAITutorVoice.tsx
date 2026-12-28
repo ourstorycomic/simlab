@@ -9,7 +9,7 @@
  *    - Chặn tuyệt đối fallback sang giọng nam Tây (Microsoft David) khi trên Windows không có voice tiếng Việt.
  * 2. Tương Tác Giọng Nói Tự Do:
  *    - Học sinh tự do hỏi bất kỳ thắc mắc nào về bài học/thí nghiệm.
- *    - Push-to-Talk bằng Cử chỉ bàn tay: Giơ 2 ngón tay ✌️ trước webcam để nói, hạ tay tự động gửi.
+ *    - Push-to-Talk bằng ký hiệu 3 ngón khi đã bật; hai ngón dành cho cuộn tủ.
  *    - Hoặc giữ nút "Giữ Nói" trên màn hình, hoặc gõ phím trực tiếp vào ô hỏi đáp.
  * 3. Ngữ cảnh Thí Nghiệm Sâu Sắc:
  *    - Phân tích trực tiếp các chất trên bàn, chất trong cốc trộn, hiện tượng hóa học/vật lý/sinh học.
@@ -45,6 +45,7 @@ import { ReactionResult } from "@/lib/reactions";
 import { HandState } from "@/lib/handTracking";
 import { deviceSensors } from "@/lib/deviceSensors";
 import { phoneMotionFresh } from "@/lib/phoneControl";
+import { resolveChemicalVoiceCommand } from "@/lib/chemicalVoiceCommands";
 
 function MicIcon({ className }: { className?: string }) {
   return (
@@ -87,6 +88,7 @@ interface Lab3DAITutorVoiceProps {
   reactionBeakerChemical?: Chemical | null;
   reactionBeakerSolid?: Chemical | null;
   activeReaction?: ReactionResult | null;
+  onSelectChemical?: (chemical: Chemical) => boolean | void;
   handStateRef?: React.MutableRefObject<HandState>;
   onTeacherModeChange?: (
     mode: "idle" | "speaking" | "warning" | "success" | "listening",
@@ -103,6 +105,7 @@ export default function Lab3DAITutorVoice({
   reactionBeakerChemical,
   reactionBeakerSolid,
   activeReaction,
+  onSelectChemical,
   handStateRef,
   onTeacherModeChange,
   onTeacherMessageChange,
@@ -115,6 +118,7 @@ export default function Lab3DAITutorVoice({
   const [isThinking, setIsThinking] = useState(false);
   const [voiceEnabled, setVoiceEnabled] = useState(true);
   const [gestureVoice, setGestureVoice] = useState(false);
+  const [recognitionError,setRecognitionError]=useState("");
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
   const [teacherResponse, setTeacherResponse] = useState<string>(
     "Em muốn giải thích hiện tượng hay kiểm tra một dự đoán? Hãy mô tả điều em vừa quan sát, cô sẽ cùng em tìm hiểu.",
@@ -390,6 +394,23 @@ export default function Lab3DAITutorVoice({
       const q = queryText.trim();
       if (!q) return;
 
+      if(subject==="chemistry" && onSelectChemical){
+        const command=resolveChemicalVoiceCommand(q);
+        if(command.type!=="none"){
+          let message="";
+          if(command.type==="select"){
+            const accepted=onSelectChemical(command.chemical)!==false;
+            message=accepted ? `Đã lấy ${command.chemical.name} (${command.chemical.formula}) ra bàn. Chất đã sẵn sàng trong lọ; em tự rót khi muốn.` : "Đang rót chất. Hãy chờ rót xong rồi yêu cầu lấy chất khác.";
+          }else if(command.type==="ambiguous"){
+            message=`Có nhiều chất phù hợp: ${command.candidates.map(c=>`${c.name} (${c.formula})`).join(", ")}. Hãy nói công thức đầy đủ.`;
+          }else message="Chưa nhận ra chất cần lấy. Hãy nói một tên hoặc công thức đầy đủ, ví dụ: lấy đồng, lấy đồng sunfat hoặc lấy CuSO4.";
+          setTeacherResponse(message);onTeacherMessageChange?.(message);
+          setInputQuery("");setTranscript("");transcriptRef.current="";
+          onTeacherModeChange?.("idle");
+          return;
+        }
+      }
+
       setIsThinking(true);
       if (onTeacherModeChange) onTeacherModeChange("listening");
 
@@ -472,6 +493,7 @@ export default function Lab3DAITutorVoice({
       reactionBeakerChemical,
       reactionBeakerSolid,
       activeReaction,
+      onSelectChemical,
       onTeacherModeChange,
       onTeacherMessageChange,
       speakText,
@@ -480,6 +502,11 @@ export default function Lab3DAITutorVoice({
 
   // ─── 3. Bắt đầu thu âm giọng nói ───
   const startVoiceRecognition = useCallback(() => {
+    setIsOpen(true);
+    setRecognitionError("");
+    if(!recognitionRef.current){setRecognitionError("Trình duyệt chưa hỗ trợ nhận giọng nói. Em có thể gõ “lấy đồng” trong ô bên dưới, hoặc dùng Chrome/Edge hỗ trợ giọng nói.");return;}
+    if(pendingSubmitTimeoutRef.current){clearTimeout(pendingSubmitTimeoutRef.current);pendingSubmitTimeoutRef.current=null;}
+    stopAllSpeech();
     // Kích hoạt AudioContext ngay khi bắt đầu nói để luôn sẵn sàng phát câu trả lời
     const ctx = getSharedAudioContext();
     if (ctx && ctx.state === "suspended") {
@@ -496,7 +523,14 @@ export default function Lab3DAITutorVoice({
         // Có thể recognition đang chạy
       }
     }
-  }, [isListening]);
+  }, [isListening,stopAllSpeech]);
+
+  useEffect(()=>{
+    if(subject!=="chemistry" || !onSelectChemical)return;
+    const start=()=>startVoiceRecognition();
+    window.addEventListener("start-lab-voice-command",start);
+    return ()=>window.removeEventListener("start-lab-voice-command",start);
+  },[subject,onSelectChemical,startVoiceRecognition]);
 
   // ─── Hàm xử lý gửi câu hỏi một lần duy nhất chống xung đột race condition ───
   const submitVoiceQuestion = useCallback(() => {
@@ -513,6 +547,8 @@ export default function Lab3DAITutorVoice({
       });
     }
   }, [handleAskAITutor, inputQuery]);
+  const submitVoiceRef=useRef(submitVoiceQuestion);
+  submitVoiceRef.current=submitVoiceQuestion;
 
   // ─── 4. Dừng thu âm & TỰ ĐỘNG GỬI CÂU HỎI NGAY LẬP TỨC (Không cần bấm nút gửi) ───
   const stopVoiceRecognitionAndSend = useCallback(() => {
@@ -526,9 +562,9 @@ export default function Lab3DAITutorVoice({
     }
     // Chờ 250ms cho Web Speech API hoàn tất từ cuối cùng rồi gửi một lần duy nhất
     pendingSubmitTimeoutRef.current = setTimeout(() => {
-      submitVoiceQuestion();
+      submitVoiceRef.current();
     }, 250);
-  }, [submitVoiceQuestion]);
+  }, []);
 
   // ─── 5. Khởi tạo Web Speech Recognition (Giọng nói Tiếng Việt vi-VN) ───
   useEffect(() => {
@@ -562,6 +598,8 @@ export default function Lab3DAITutorVoice({
       recognition.onerror = (event: any) => {
         console.warn("Lỗi nhận diện giọng nói:", event.error);
         setIsListening(false);
+        transcriptRef.current="";setTranscript("");setInputQuery("");
+        setRecognitionError(event.error==="not-allowed" ? "Chưa được cấp quyền micro. Cho phép micro trong trình duyệt hoặc gõ lệnh vào ô bên dưới." : event.error==="no-speech" ? "Chưa nghe rõ. Bấm Giữ nói và thử lại, ví dụ “lấy đồng”." : "Không nhận được giọng nói. Thử lại hoặc gõ lệnh bên dưới.");
         if (onTeacherModeChange) onTeacherModeChange("idle");
       };
 
@@ -570,14 +608,20 @@ export default function Lab3DAITutorVoice({
         // TỰ ĐỘNG GỬI khi người dùng nói xong nếu chưa có timer submit
         if (!pendingSubmitTimeoutRef.current && !isSubmittingVoiceRef.current) {
           pendingSubmitTimeoutRef.current = setTimeout(() => {
-            submitVoiceQuestion();
+            submitVoiceRef.current();
           }, 200);
         }
       };
 
       recognitionRef.current = recognition;
+      return ()=>{
+        recognition.onstart=null;recognition.onresult=null;recognition.onerror=null;recognition.onend=null;
+        recognition.abort();
+        if(recognitionRef.current===recognition)recognitionRef.current=null;
+        if(pendingSubmitTimeoutRef.current){clearTimeout(pendingSubmitTimeoutRef.current);pendingSubmitTimeoutRef.current=null;}
+      };
     }
-  }, [onTeacherModeChange, submitVoiceQuestion]);
+  }, [onTeacherModeChange]);
 
   // ─── 6. Cử chỉ Giơ 3 Ngón Tay Push-To-Talk (🤟 / 3 Fingers: Trỏ + Giữa + Áp út hoặc Cái + Trỏ + Giữa) ───
   useEffect(() => {
@@ -755,6 +799,8 @@ export default function Lab3DAITutorVoice({
               {transcript || "Đang lắng nghe… Thả nút để gửi."}
             </p>
           )}
+          {subject==="chemistry"&&onSelectChemical&&<p className="lab-voice-command-help">Nói hoặc gõ: “lấy đồng”, “lấy đồng sunfat”, “lấy CuSO4” để đưa chất ra bàn.</p>}
+          {recognitionError&&<p className="lab-voice-command-error" role="alert">{recognitionError}</p>}
           <div className="lab-tutor-compose">
             <button
               className="lab-tutor-mic"
@@ -790,7 +836,7 @@ export default function Lab3DAITutorVoice({
             >
               <input
                 aria-label="Câu hỏi cho cô giáo Mai"
-                placeholder="Hỏi về thí nghiệm…"
+                placeholder={subject==="chemistry"&&onSelectChemical ? "Lấy đồng / Hỏi về thí nghiệm…" : "Hỏi về thí nghiệm…"}
                 value={inputQuery}
                 onChange={(e) => setInputQuery(e.target.value)}
                 disabled={isThinking}

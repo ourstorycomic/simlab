@@ -28,8 +28,30 @@ import Pendulum from "../src/app/physics/components/Pendulum";
 import Circuit from "../src/app/physics/components/Circuit";
 import Optics from "../src/app/physics/components/Optics";
 import { PHYSICS_SWEEP_SECONDS,physicsPlaybackDelta,physicsSweepVariable,physicsSweepValue } from "../src/lib/physics2dPlayback";
+import {retunePhysicsState} from "../src/lib/physicsLiveParameters";
 
 let passed = 0;
+test("live parameter changes preserve clock/state and spring phase; changed launch conditions start a fresh trajectory",()=>{
+  const p=physics2DDefaults("spring"),s={...initialSimulation(p),time:3.71};
+  const next:Parameters={...p,stiffness:p.stiffness*1.8};
+  const tuned=retunePhysicsState("spring",p,next,s,"stiffness");
+  assert.equal(tuned.time,s.time);
+  assert.ok(Math.abs(evaluate("spring",p,s).pose.x-evaluate("spring",next,tuned).pose.x)<1e-10,"changing frequency cannot jump spring position");
+  const again={...next,mass:next.mass*1.3},second=retunePhysicsState("spring",next,again,tuned,"mass");
+  assert.ok(Math.abs(evaluate("spring",next,tuned).pose.x-evaluate("spring",again,second).pose.x)<1e-10);
+  const later=stepPhysics2D("spring",again,second,.1);
+  assert.ok(later.time>second.time&&Number.isFinite(evaluate("spring",again,later).pose.x));
+  const pendulum=physics2DDefaults("pendulum"),motion={time:4,angle:.4,angularVelocity:.8};
+  assert.deepEqual(retunePhysicsState("pendulum",pendulum,{...pendulum,length:2},motion,"length"),motion);
+  const gas=physics2DDefaults("gas"),sweep=physicsSweepVariable("gas")!;
+  const gasNext={...gas,volume:(sweep.min+sweep.max)/2};
+  const midway=retunePhysicsState("gas",gas,gasNext,motion,"volume");
+  assert.equal(midway.time,PHYSICS_SWEEP_SECONDS/2);
+  assert.equal(physicsSweepValue("gas",midway.time)?.value,gasNext.volume,"auto sweep continues from manually chosen value");
+  const shot=physics2DDefaults("projectile");
+  assert.equal(retunePhysicsState("projectile",shot,{...shot,speed:shot.speed+1},motion,"speed").time,0);
+  for(const lesson of PHYSICS_2D_LESSONS){const before=physics2DDefaults(lesson.id);for(const variable of lesson.variables){const next={...before,[variable.key]:variable.min};const s=retunePhysicsState(lesson.id,before,next,initialSimulation(before),variable.key);assert.ok(Object.values(s).every(Number.isFinite),lesson.id);}}
+});
 function test(name: string, run: () => void) {
   run();
   passed++;

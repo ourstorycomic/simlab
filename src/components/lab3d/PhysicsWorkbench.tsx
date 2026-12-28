@@ -1,4 +1,5 @@
 "use client";
+import {retunePhysicsState} from "@/lib/physicsLiveParameters";
 import DesktopCameraControls from "./DesktopCameraControls";
 import { ExperimentVideoLibrary } from "@/components/ExperimentMedia";
 import { labCommandSign, SignLatch } from "@/lib/labGestures";
@@ -71,7 +72,7 @@ function CameraFit({
   const dirty = useRef(true);
   useEffect(() => {
     dirty.current = true;
-  }, [id, p, size.width, size.height]);
+  }, [id, size.width, size.height]);
   useFrame(() => {
     if (!dirty.current || !apparatus.current) return;
     apparatus.current.updateWorldMatrix(true, true);
@@ -378,12 +379,12 @@ export default function PhysicsWorkbench({
   const change = useCallback(
     (key: string, value: number) => {
       const next = { ...parametersRef.current, [key]: value };
+      if(parametersRef.current[key]===value)return;
+      state.current=retunePhysicsState(experiment,parametersRef.current,next,state.current,key);
       parametersRef.current = next;
-      state.current = initialSimulation(next);
       setParameters(next);
       setResult(evaluatePhysics(experiment, next, state.current));
-      setRunning(false);
-      setTime(0);
+      setTime(state.current.time);
       setPoints([]);
       lastPlot.current = -1;
     },

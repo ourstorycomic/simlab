@@ -247,6 +247,7 @@ export const defaultsFor = (id: PhysicsId): Parameters =>
     ]),
   );
 export interface SimulationState {
+  phaseOffset?: number;
   time: number;
   angle: number;
   angularVelocity: number;
@@ -335,8 +336,8 @@ export function evaluatePhysics(
     }
     case "spring": {
       const w = Math.sqrt(p.stiffness / p.mass),
-        x = p.amplitude * Math.cos(w * t),
-        speed = -p.amplitude * w * Math.sin(w * t);
+        x = p.amplitude * Math.cos(w * t+(s.phaseOffset||0)),
+        speed = -p.amplitude * w * Math.sin(w * t+(s.phaseOffset||0));
       return {
         readings: [
           r("Chu kỳ", (2 * Math.PI) / w, "s"),
@@ -517,9 +518,9 @@ export function evaluatePhysics(
           r("Bước sóng", (2 * p.length) / p.mode, "m"),
           r("Tốc độ truyền sóng", speed, "m/s"),
         ],
-        pose: { phase: (2 * Math.PI * f * t) / 20, mode: p.mode },
+        pose: { phase: (2 * Math.PI * f * t) / 20+(s.phaseOffset||0), mode: p.mode },
         status: "Chuyển động chậm 20×; số đo là giá trị thực",
-        plot: 0.08 * Math.cos((2 * Math.PI * f * t) / 20),
+        plot: 0.08 * Math.cos((2 * Math.PI * f * t) / 20+(s.phaseOffset||0)),
         plotLabel: "Li độ tại một bụng",
         plotUnit: "m",
       };

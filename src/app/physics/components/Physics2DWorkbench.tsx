@@ -18,6 +18,7 @@ import {
 import { initialSimulation, formatReading } from "@/lib/physicsStudio";
 import Physics2DViewport, {type Physics2DViewportHandle} from "./Physics2DViewport";
 import { PHYSICS_SWEEP_SECONDS,physicsPlaybackDelta,physicsSweepVariable,physicsSweepValue } from "@/lib/physics2dPlayback";
+import {retunePhysicsState} from "@/lib/physicsLiveParameters";
 
 export default function Physics2DWorkbench({
   lesson,
@@ -40,9 +41,11 @@ export default function Physics2DWorkbench({
   },[]);
   const reset=useCallback(()=>{setRunning(false);live.current=initialSimulation(parametersRef.current);publish();},[publish]);
   const set=useCallback((key:string,value:number)=>{
-    setRunning(false);
-    parametersRef.current=normalizePhysics2DParameters(lesson.id,{...parametersRef.current,[key]:value});
-    live.current=initialSimulation(parametersRef.current);publish();
+    const before=parametersRef.current;
+    const next=normalizePhysics2DParameters(lesson.id,{...before,[key]:value});
+    if(next[key]===before[key])return;
+    parametersRef.current=next;
+    live.current=retunePhysicsState(lesson.id,before,next,live.current,key);publish();
   },[lesson.id,publish]);
   const toggle=()=>{
     if(running){setRunning(false);publish();return;}
@@ -85,7 +88,7 @@ export default function Physics2DWorkbench({
       title={lesson.title}
       instruction={
         dynamic
-          ? "Đặt thông số, chọn Chạy. Có thể tạm dừng hoặc kéo thời gian để đo; đổi thông số sẽ bắt đầu lại."
+          ? "Đổi thông số ngay khi đang chạy. Đổi điều kiện ban đầu của bài chuyển động sẽ bắt đầu lượt mới và tiếp tục chạy; kéo thanh thời gian để tạm dừng đo."
           : lesson.id === "gas"
             ? "Chạy khảo sát để nén/giãn khí, hoặc kéo piston. Mở Đồ thị để khảo sát P–V khi giữ nhiệt độ và lượng khí."
             : `Chạy khảo sát để tự thay đổi ${sweep?.label.toLowerCase()||"thông số"}, hoặc chỉnh thủ công. So sánh sơ đồ, đồ thị rồi ghi số liệu.`

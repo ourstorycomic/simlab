@@ -199,3 +199,6 @@
     max-height: 190px;
   }
 }
+.lab-voice-command-help,.lab-voice-command-error {font-size:12px;line-height:1.7;padding:10px 16px;margin:0;color:#365b4b;overflow-wrap:anywhere;}
+.lab-voice-command-help {background:#eef5f0;border-top:1px solid #d6e5dc;}
+.lab-voice-command-error {color:#8d3f29;background:#fff5ec;}

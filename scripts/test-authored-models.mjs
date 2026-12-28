@@ -38,6 +38,12 @@ for(const chapter of metadata){
     for(let frame=0;frame<30;frame++)for(const tick of ctx.frames)tick(1/30);
     const inputs=ctx.buttons.flatMap(e=>e.children||[]).filter(e=>e.type==='range');
     for(const input of inputs)for(const value of [input.min,input.max]){input.value=value;for(const fn of input.listeners.input||[])fn();}
+    assert.equal(model.playing,true,`${factory.modelId}: editing a parameter must not pause the running page`);
+    const beforeEditTick=model.time;for(const fn of ctx.frames)fn(1/30);assert.ok(model.time>beforeEditTick);
+    const pause=ctx.buttons.find(e=>e.textContent==="Tạm dừng / tiếp tục");for(const fn of pause.listeners.click||[])fn();
+    assert.equal(model.playing,false);
+    if(inputs[0])for(const fn of inputs[0].listeners.input||[])fn();
+    assert.equal(model.playing,false,`${factory.modelId}: editing never restarts a deliberately paused page`);
     assert.ok(ctx.statusText.length>80 && !/NaN|Infinity/.test(ctx.statusText),factory.modelId+" finite readings");
     ctx.group.updateMatrixWorld(true);let count=0;
     ctx.group.traverse(o=>{assert.ok(o.matrixWorld.elements.every(Number.isFinite));if(o.isMesh)count+=o.geometry.attributes.position.count});

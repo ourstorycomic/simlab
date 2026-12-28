@@ -15,6 +15,8 @@ import { playLabSound } from "./ChemistryRealisticModels";
 import "./ChemicalRegister.css";
 import { listNavigationIndex } from "@/lib/desktopLabControls";
 import { HandDwell, HAND_DWELL_MS } from "@/lib/handDwell";
+import { CabinetHandScroll, cabinetScrollTarget } from "@/lib/cabinetHandScroll";
+import { SymbolDrawing } from "./HandGestureGuide";
 
 export type ChemCabinetCategory =
   | "all"
@@ -136,6 +138,7 @@ export default function Lab3DChemicalCabinetModal({
     let mustReleasePinky = true;
     const dwell = new HandDwell<HTMLElement>();
     const closeLatch = new SignLatch();
+    const scroll = new CabinetHandScroll();
     const update = () => {
       const now = performance.now(),
         dt = Math.min(0.05, (now - lastFrame) / 1000);
@@ -150,7 +153,8 @@ export default function Lab3DChemicalCabinetModal({
         callbacks.current.onClose();
         return;
       }
-      const pointer = [state.rightHand, state.leftHand, state].find(
+      const scrolling=scroll.update(state,now,dt);
+      const pointer = scrolling.active ? undefined : [state.rightHand, state.leftHand, state].find(
         (hand) => hand?.detected && labSign(hand) === "point",
       );
       const tip = pointer?.landmarks[8];
@@ -183,24 +187,16 @@ export default function Lab3DChemicalCabinetModal({
       } else {
         if (cursor.current) cursor.current.style.display = "none";
         dwell.reset();
-        if (sign === "victory" && list.current) {
-          const hand = [state.rightHand, state.leftHand, state].find(
-            (hand) => hand?.detected && labSign(hand) === "victory",
-          );
-          const tip = hand?.landmarks[8];
-          if (tip) {
-            const y = tip.y * innerHeight,
-              rect = list.current.getBoundingClientRect();
-            const direction =
-              y < rect.top + 65 ? -1 : y > rect.bottom - 65 ? 1 : 0;
-            list.current.scrollTop += direction * dt * 420;
-            message =
-              direction < 0
-                ? "Đang cuộn lên · đưa tay về giữa để dừng"
-                : direction > 0
-                  ? "Đang cuộn xuống · đưa tay về giữa để dừng"
-                  : "Hai ngón V · đưa lên / xuống để cuộn";
-          }
+        if (scrolling.active && list.current) {
+          const el=list.current;
+          const target=cabinetScrollTarget(el.scrollTop,el.scrollHeight,el.clientHeight,scrolling.delta);
+          el.scrollTop=target.top;
+          message=!target.hasOverflow ? "Đã hiện đủ kết quả · không cần cuộn"
+            : scrolling.delta<0 && target.atStart ? "Đã ở đầu danh sách · đưa tay xuống để cuộn xuống"
+            : scrolling.delta>0 && target.atEnd ? "Đã ở cuối danh sách · đưa tay lên để cuộn lên"
+            : scrolling.delta<0 ? "↑ Đang cuộn lên · hạ hai ngón để dừng"
+            : scrolling.delta>0 ? "↓ Đang cuộn xuống · hạ hai ngón để dừng"
+            : "Hai ngón V: đưa tay lên để cuộn lên, xuống để cuộn xuống · hạ hai ngón để dừng";
         }
       }
       if (now - lastRead > 70) {
@@ -295,6 +291,11 @@ export default function Lab3DChemicalCabinetModal({
             </button>
           ))}
         </nav>
+        <div className="cabinet-scroll-signs" aria-label="Ký hiệu cuộn danh sách">
+          <span><SymbolDrawing sign="victory"/><span><strong>↑ Cuộn lên</strong>Giơ hai ngón, đưa tay lên</span></span>
+          <span><SymbolDrawing sign="victory"/><span><strong>↓ Cuộn xuống</strong>Giơ hai ngón, đưa tay xuống</span></span>
+          <small>Hạ hai ngón để dừng; giơ lại để lấy vị trí tay mới.</small>
+        </div>
         <div className="cabinet-register-status" role="status">
           <div><span>{status}</span>{pointed && <div className="cabinet-confirm-progress" role="progressbar" aria-label="Giữ ngón trỏ để xác nhận lựa chọn" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress*100)}><span style={{width:`${progress*100}%`}}/></div>}</div>
           <span>{filtered.length} chất</span>

@@ -52,7 +52,6 @@ export default function Pendulum() {
     gravity,
   );
   const setAngle = useCallback((degrees: number) => {
-    setPlaying(false);
     const next = { angle: degrees * Math.PI / 180, velocity: 0 };
     motionRef.current = next;
     viewport.current?.clearTrace();
@@ -142,9 +141,9 @@ export default function Pendulum() {
             value={friction}
             onChange={setFriction}
           />
-          <div onFocusCapture={pause}><ParameterControl
+          <div><ParameterControl
             label="Đặt góc lệch"
-            symbol="α · thay đổi sẽ tạm dừng"
+            symbol="α · áp dụng ngay"
             unit="°"
             min={-90}
             max={90}
